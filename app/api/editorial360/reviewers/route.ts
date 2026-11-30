@@ -189,6 +189,117 @@ const DEFAULT_REVIEWER_HISTORY: ReviewerHistoryItem[] = [
     invitedDate: "2026-10-01",
     status: "Rescinded",
     deadline: "2026-10-15"
+  },
+  // --- SOCHEM-26-RW101 Reviewer Cohort (10 Invited Reviewers for MOF Dye Adsorption) ---
+  {
+    id: "REV-HIST-SOCHEM-01",
+    paperId: "SOCHEM-26-RW101",
+    paperTitle: "Recent advances in the application of MOF-based adsorbents for toxic dye removal from wastewater and their mechanism ",
+    journal: "Scholarly Open: Chemistry",
+    reviewerName: "Soumi Dutta",
+    reviewerEmail: "s.dutta@india.edu",
+    invitedDate: "2026-11-30",
+    status: "Invited",
+    deadline: "2026-12-14"
+  },
+  {
+    id: "REV-HIST-SOCHEM-02",
+    paperId: "SOCHEM-26-RW101",
+    paperTitle: "Recent advances in the application of MOF-based adsorbents for toxic dye removal from wastewater and their mechanism ",
+    journal: "Scholarly Open: Chemistry",
+    reviewerName: "Prof. Omar M. Yaghi",
+    reviewerEmail: "yaghi@berkeley.edu",
+    invitedDate: "2026-11-30",
+    status: "Invited",
+    deadline: "2026-12-14"
+  },
+  {
+    id: "REV-HIST-SOCHEM-03",
+    paperId: "SOCHEM-26-RW101",
+    paperTitle: "Recent advances in the application of MOF-based adsorbents for toxic dye removal from wastewater and their mechanism ",
+    journal: "Scholarly Open: Chemistry",
+    reviewerName: "Wenxiong Sun, Ph.D. (孙文雄)",
+    reviewerEmail: "102500216@hbut.edu.cn",
+    invitedDate: "2026-11-30",
+    status: "Invited",
+    deadline: "2026-12-14"
+  },
+  {
+    id: "REV-HIST-SOCHEM-04",
+    paperId: "SOCHEM-26-RW101",
+    paperTitle: "Recent advances in the application of MOF-based adsorbents for toxic dye removal from wastewater and their mechanism ",
+    journal: "Scholarly Open: Chemistry",
+    reviewerName: "Bolutife Olofinjana, Ph.D.",
+    reviewerEmail: "b.olofinjana@oauife.edu.ng",
+    invitedDate: "2026-11-30",
+    status: "Invited",
+    deadline: "2026-12-14"
+  },
+  {
+    id: "REV-HIST-SOCHEM-05",
+    paperId: "SOCHEM-26-RW101",
+    paperTitle: "Recent advances in the application of MOF-based adsorbents for toxic dye removal from wastewater and their mechanism ",
+    journal: "Scholarly Open: Chemistry",
+    reviewerName: "Prof. Dr. Benjamin List",
+    reviewerEmail: "b.list@kofo.mpg.de",
+    invitedDate: "2026-11-30",
+    status: "Invited",
+    deadline: "2026-12-14"
+  },
+  {
+    id: "REV-HIST-SOCHEM-06",
+    paperId: "SOCHEM-26-RW101",
+    paperTitle: "Recent advances in the application of MOF-based adsorbents for toxic dye removal from wastewater and their mechanism ",
+    journal: "Scholarly Open: Chemistry",
+    reviewerName: "Prof. Ben L. Feringa",
+    reviewerEmail: "b.l.feringa@rug.nl",
+    invitedDate: "2026-11-30",
+    status: "Invited",
+    deadline: "2026-12-14"
+  },
+  {
+    id: "REV-HIST-SOCHEM-07",
+    paperId: "SOCHEM-26-RW101",
+    paperTitle: "Recent advances in the application of MOF-based adsorbents for toxic dye removal from wastewater and their mechanism ",
+    journal: "Scholarly Open: Chemistry",
+    reviewerName: "Prof. Dr. Markus Antonietti",
+    reviewerEmail: "markus.antonietti@mpikg.mpg.de",
+    invitedDate: "2026-11-30",
+    status: "Invited",
+    deadline: "2026-12-14"
+  },
+  {
+    id: "REV-HIST-SOCHEM-08",
+    paperId: "SOCHEM-26-RW101",
+    paperTitle: "Recent advances in the application of MOF-based adsorbents for toxic dye removal from wastewater and their mechanism ",
+    journal: "Scholarly Open: Chemistry",
+    reviewerName: "Hossein Shahriyari Far",
+    reviewerEmail: "h_shahriyari@iust.ac.ir",
+    invitedDate: "2026-11-30",
+    status: "Invited",
+    deadline: "2026-12-14"
+  },
+  {
+    id: "REV-HIST-SOCHEM-09",
+    paperId: "SOCHEM-26-RW101",
+    paperTitle: "Recent advances in the application of MOF-based adsorbents for toxic dye removal from wastewater and their mechanism ",
+    journal: "Scholarly Open: Chemistry",
+    reviewerName: "Mahdi Hasanzadeh, Ph.D.",
+    reviewerEmail: "hasanzadeh@yazd.ac.ir",
+    invitedDate: "2026-11-30",
+    status: "Invited",
+    deadline: "2026-12-14"
+  },
+  {
+    id: "REV-HIST-SOCHEM-10",
+    paperId: "SOCHEM-26-RW101",
+    paperTitle: "Recent advances in the application of MOF-based adsorbents for toxic dye removal from wastewater and their mechanism ",
+    journal: "Scholarly Open: Chemistry",
+    reviewerName: "Prof. A. A. El-Bindary",
+    reviewerEmail: "abindary@yahoo.com",
+    invitedDate: "2026-11-30",
+    status: "Invited",
+    deadline: "2026-12-14"
   }
 ]
 
