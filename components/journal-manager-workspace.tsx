@@ -2581,19 +2581,17 @@ scholarlyopen@gmail.com | https://scholarlyopen.org`
     }
   }, [isTrackModalOpen, trackingManuscript?.id])
 
-  // Fetch global reviewer history for the Registry view
+  // Fetch global reviewer history so status and active agreements are available across all views
   useEffect(() => {
-    if (activeTab === "users") {
-      fetch("/api/editorial360/reviewers")
-        .then(res => res.json())
-        .then(data => {
-          if (data?.ok && Array.isArray(data.history)) {
-            setGlobalReviewerHistory(data.history)
-          }
-        })
-        .catch(e => console.error("Failed to load global reviewer history:", e))
-    }
-  }, [activeTab, reviewerRegistryTab])
+    fetch("/api/editorial360/reviewers")
+      .then(res => res.json())
+      .then(data => {
+        if (data?.ok && Array.isArray(data.history)) {
+          setGlobalReviewerHistory(data.history)
+        }
+      })
+      .catch(e => console.error("Failed to load global reviewer history:", e))
+  }, [isTrackModalOpen, reviewerRegistryTab])
 
   // Deduplicated and sanitized reviewer history - placed with accepted/completed reviewers above
   const cleanReviewerHistory = useMemo(() => {
@@ -2983,30 +2981,15 @@ scholarlyopen@gmail.com | https://scholarlyopen.org`
           reviewers: cleanRev
         }
       }
-      // Ensure SOCHEM-26-RW101 preserves Francesco Cacciola and all 10 reviewers
+      // Ensure SOCHEM-26-RW101 preserves Francesco Cacciola and maintains active agreed reviewers only
       if (m.id === "SOCHEM-26-RW101") {
-        const defaultChemRevs = [
-          "Soumi Dutta",
-          "Prof. Omar M. Yaghi",
-          "Wenxiong Sun, Ph.D. (孙文雄)",
-          "Bolutife Olofinjana, Ph.D.",
-          "Prof. Dr. Benjamin List",
-          "Prof. Ben L. Feringa",
-          "Prof. Dr. Markus Antonietti",
-          "Hossein Shahriyari Far",
-          "Mahdi Hasanzadeh, Ph.D.",
-          "Prof. A. A. El-Bindary"
-        ]
-        const chemRevs = (m.reviewers && m.reviewers.length >= 10) 
-          ? m.reviewers 
-          : Array.from(new Set([...(m.reviewers || []), ...defaultChemRevs]))
         return {
           ...m,
           assignedEditorName: m.assignedEditorName || "Francesco Cacciola, Ph.D.",
           editorAssigned: true,
           status: (m.status === "Awaiting Initial Check" || m.status === "Submitted" || m.status === "Draft") ? "Under Review" : m.status,
           submissionStage: (m.submissionStage === "Initial Submission" || !m.submissionStage) ? "Under Peer Review" : m.submissionStage,
-          reviewers: chemRevs
+          reviewers: m.reviewers || []
         }
       }
       // Ensure SOEAS-26-RS102 has 2 reviewers under Prof. Clara Zhang
@@ -5069,14 +5052,50 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                                 </div>
                                 <div>
                                   <span className="text-slate-400 font-medium">Reviewers:</span>{" "}
-                                  <span className="font-semibold text-[#0b99ff]">
-                                    {(() => {
-                                      const revList = (ms.reviewers && ms.reviewers.length > 0)
-                                        ? ms.reviewers
-                                        : globalReviewerHistory.filter(h => h.paperId?.toLowerCase() === ms.id.toLowerCase() && h.status !== "Rescinded").map(h => h.reviewerName)
-                                      return revList.length > 0 ? revList.map(r => r.toLowerCase().includes("aziza") ? "Dr. Ragab Aziza" : r).join(", ") : "None assigned"
-                                    })()}
-                                  </span>
+                                  {(() => {
+                                    const pId = ms.id?.toLowerCase().trim()
+                                    // 1. Check history for confirmed agreements
+                                    const mHistory = globalReviewerHistory.filter(h => 
+                                      h.paperId?.toLowerCase().trim() === pId && h.status !== "Rescinded"
+                                    )
+                                    const agreedFromHistory = mHistory
+                                      .filter(h => h.status === "Accepted" || h.status === "In Progress" || h.status === "Completed")
+                                      .map(h => h.reviewerName.trim())
+
+                                    // For SOMED or SOEAS, reviews may already be confirmed in ms.reviewers
+                                    const confirmedReviewers = Array.from(new Set([
+                                      ...agreedFromHistory,
+                                      ...(ms.id === "SOMED-26-RW01" || ms.id === "SOEAS-26-RS102" ? (ms.reviewers || []) : [])
+                                    ]))
+
+                                    const invitedCount = mHistory.filter(h => h.status === "Invited").length
+
+                                    if (confirmedReviewers.length > 0) {
+                                      return (
+                                        <span className="inline-flex items-center flex-wrap gap-1">
+                                          <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                                            {confirmedReviewers.map(r => r.toLowerCase().includes("aziza") ? "Dr. Ragab Aziza" : r).join(", ")}
+                                          </span>
+                                          {invitedCount > 0 && (
+                                            <span className="text-[10px] text-slate-400 font-normal">
+                                              ({invitedCount} more invited)
+                                            </span>
+                                          )}
+                                        </span>
+                                      )
+                                    }
+
+                                    if (invitedCount > 0) {
+                                      return (
+                                        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded border border-amber-200 dark:border-amber-800/60">
+                                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+                                          Awaiting acceptance ({invitedCount} invited)
+                                        </span>
+                                      )
+                                    }
+
+                                    return <span className="font-semibold text-slate-400 italic">None assigned</span>
+                                  })()}
                                 </div>
                               </div>
                             )}
