@@ -271,7 +271,7 @@ export async function upsertDbManuscript(manuscript: Partial<DbManuscript>): Pro
 }
 
 // Server-side helper to update manuscript status
-export async function updateDbManuscriptStatus(id: string, updates: Partial<DbManuscript>): Promise<boolean> {
+export async function updateDbManuscriptStatus(id: string, updates: Partial<DbManuscript> & Record<string, any>): Promise<boolean> {
   const localList = getLocalManuscripts()
   const idx = localList.findIndex(m => m.id === id)
   if (idx >= 0) {
@@ -282,6 +282,43 @@ export async function updateDbManuscriptStatus(id: string, updates: Partial<DbMa
     }
     saveLocalManuscripts(localList)
   }
+
+  const validColumns = new Set([
+    "id", "title", "journal", "status", "date",
+    "author_first_name", "author_last_name", "author_name", "author_email",
+    "author_affiliation", "author_country", "author_orcid", "co_authors",
+    "article_type", "submission_stage", "abstract", "keywords",
+    "file_name", "file_size", "file_url", "revised_file_url", "rebuttal_file_url",
+    "cover_letter", "ethics_irb", "funding_grant", "data_doi",
+    "integrity_status", "plagiarism_score", "ai_score",
+    "editor_assigned", "assigned_editor_name", "reviewers",
+    "created_at", "updated_at"
+  ])
+
+  const sanitized: Record<string, any> = {}
+  for (const [k, v] of Object.entries(updates)) {
+    const snakeK = k
+      .replace(/assignedEditorName/g, "assigned_editor_name")
+      .replace(/editorAssigned/g, "editor_assigned")
+      .replace(/submissionStage/g, "submission_stage")
+      .replace(/articleType/g, "article_type")
+      .replace(/authorName/g, "author_name")
+      .replace(/authorEmail/g, "author_email")
+      .replace(/authorAffiliation/g, "author_affiliation")
+      .replace(/authorCountry/g, "author_country")
+      .replace(/authorOrcid/g, "author_orcid")
+      .replace(/fileName/g, "file_name")
+      .replace(/fileSize/g, "file_size")
+      .replace(/fileUrl/g, "file_url")
+      .replace(/revisedFileUrl/g, "revised_file_url")
+      .replace(/rebuttalFileUrl/g, "rebuttal_file_url")
+      .replace(/updatedAt/g, "updated_at")
+
+    if (validColumns.has(snakeK)) {
+      sanitized[snakeK] = v
+    }
+  }
+  sanitized.updated_at = new Date().toISOString()
 
   const now = Date.now()
   if (now - lastRestrictedTime >= RESTRICTION_COOLDOWN_MS) {
@@ -294,7 +331,7 @@ export async function updateDbManuscriptStatus(id: string, updates: Partial<DbMa
           "Content-Type": "application/json",
           Prefer: "return=representation",
         },
-        body: JSON.stringify({ ...updates, updated_at: new Date().toISOString() }),
+        body: JSON.stringify(sanitized),
         cache: "no-store",
       })
 

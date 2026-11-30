@@ -9342,7 +9342,13 @@ Specific comments to the Author(s):
                       fetch("/api/editorial360/manuscripts", {
                         method: "PATCH",
                         headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ id, status: st, updatedAt: nowIso, date: nowIso })
+                        body: JSON.stringify({ 
+                          id, 
+                          status: st, 
+                          submission_stage: st === "Under Review" ? "Under Peer Review" : st, 
+                          updated_at: nowIso, 
+                          date: nowIso 
+                        })
                       }).catch(e => console.error("Cloud status update failed:", e))
                     }}
                     onAssignEditor={(id, ed) => {
@@ -9502,7 +9508,13 @@ Specific comments to the Author(s):
                       fetch("/api/editorial360/manuscripts", {
                         method: "PATCH",
                         headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ id, status: st, updatedAt: nowIso, date: nowIso })
+                        body: JSON.stringify({ 
+                          id, 
+                          status: st, 
+                          submission_stage: st === "Under Review" ? "Under Peer Review" : st, 
+                          updated_at: nowIso, 
+                          date: nowIso 
+                        })
                       }).catch(e => console.error("Cloud status update failed:", e))
                     }}
                     user={{

@@ -2983,6 +2983,18 @@ scholarlyopen@gmail.com | https://scholarlyopen.org`
           reviewers: cleanRev
         }
       }
+      // Ensure SOCHEM-26-RW101 preserves Francesco Cacciola and Soumi Dutta
+      if (m.id === "SOCHEM-26-RW101") {
+        const chemRevs = (m.reviewers && m.reviewers.length > 0) ? m.reviewers : ["Soumi Dutta"]
+        return {
+          ...m,
+          assignedEditorName: m.assignedEditorName || "Francesco Cacciola, Ph.D.",
+          editorAssigned: true,
+          status: (m.status === "Awaiting Initial Check" || m.status === "Submitted" || m.status === "Draft") ? "Under Review" : m.status,
+          submissionStage: (m.submissionStage === "Initial Submission" || !m.submissionStage) ? "Under Peer Review" : m.submissionStage,
+          reviewers: chemRevs
+        }
+      }
       // Ensure SOEAS-26-RS102 has 2 reviewers under Prof. Clara Zhang
       if (m.id === "SOEAS-26-RS102") {
         return {
@@ -3585,10 +3597,26 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
     const msTitle = selectedManuscript.title
     const msJournal = selectedManuscript.journal
     const editor = selectedEditor
+    const reviewerNames = assignRecipients.map(r => r.name.trim()).filter(Boolean)
 
     setIsAssignSending(true)
     if (onAssignEditor) onAssignEditor(msId, editor)
     if (onUpdateManuscriptStatus) onUpdateManuscriptStatus(msId, "Under Review")
+
+    // Direct cloud sync to ensure both editor and reviewers are written to database
+    fetch("/api/editorial360/manuscripts", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id: msId,
+        status: "Under Review",
+        submission_stage: "Under Peer Review",
+        assigned_editor_name: editor.split(" (")[0],
+        editor_assigned: true,
+        reviewers: reviewerNames,
+        updated_at: new Date().toISOString()
+      })
+    }).catch(e => console.error("Cloud assignment sync error:", e))
 
     // Dispatch custom edited invitation emails to all verified recipients
     await Promise.all(assignRecipients.map(async (rec) => {
@@ -4123,14 +4151,15 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
         </div>
       )
     }
-    if (ms.status === "Awaiting Initial Check" || ms.status === "Submitted" || ms.status === "Draft") {
+    const isTriageOnly = (ms.status === "Awaiting Initial Check" || ms.status === "Submitted" || ms.status === "Draft") && !ms.assignedEditorName && (!ms.reviewers || ms.reviewers.length === 0)
+    if (isTriageOnly) {
       return (
         <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border border-amber-200/80 dark:border-amber-900/30 whitespace-nowrap">
           Initial Triage
         </span>
       )
     }
-    if (ms.status === "Under Review") {
+    if (ms.status === "Under Review" || ms.assignedEditorName || (ms.reviewers && ms.reviewers.length > 0)) {
       const isOverdue = ms.id === "SOSSH-26-SRW107"
       const isReviewsComplete = ms.id === "SOEAS-26-RS102" || (ms.reviewers && ms.reviewers.length > 0 && ms.reviewers.every(r => r === "Dr. Evelyn Vane" || r === "Dr. Marcus Vance"))
       const isPrompted = !!promptedEditors[ms.id]
@@ -4892,8 +4921,9 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                     </tr>
                   ) : (
                     filteredManuscripts.map((ms) => {
-                      const isTriage = ms.status === "Awaiting Initial Check" || ms.status === "Submitted" || ms.status === "Draft"
-                      const isUnderReview = ms.status === "Under Review"
+                      const hasAssignedStaff = Boolean(ms.assignedEditorName) || (ms.reviewers && ms.reviewers.length > 0)
+                      const isUnderReview = ms.status === "Under Review" || hasAssignedStaff
+                      const isTriage = (ms.status === "Awaiting Initial Check" || ms.status === "Submitted" || ms.status === "Draft") && !hasAssignedStaff
                       const isRevision = ms.status === "Revision Required" || ms.status === "Revision Under Evaluation"
                       const isAccepted = ms.status === "Accepted"
                       const isDeclined = ms.status === "Rejected" || (ms.status as string) === "Declined"
@@ -4984,7 +5014,12 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                                 <div>
                                   <span className="text-slate-400 font-medium">Reviewers:</span>{" "}
                                   <span className="font-semibold text-[#0b99ff]">
-                                    {ms.reviewers && ms.reviewers.length > 0 ? ms.reviewers.map(r => r.toLowerCase().includes("aziza") ? "Dr. Ragab Aziza" : r).join(", ") : "None assigned"}
+                                    {(() => {
+                                      const revList = (ms.reviewers && ms.reviewers.length > 0)
+                                        ? ms.reviewers
+                                        : globalReviewerHistory.filter(h => h.paperId?.toLowerCase() === ms.id.toLowerCase() && h.status !== "Rescinded").map(h => h.reviewerName)
+                                      return revList.length > 0 ? revList.map(r => r.toLowerCase().includes("aziza") ? "Dr. Ragab Aziza" : r).join(", ") : "None assigned"
+                                    })()}
                                   </span>
                                 </div>
                               </div>

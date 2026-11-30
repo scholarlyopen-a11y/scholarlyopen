@@ -274,7 +274,7 @@ export async function GET(req: Request) {
 
         // Must have an explicit manuscript ID associated with it (NEVER fallback to SOMED-26-RW01)
         const matchPid = (s.paperId && s.paperId !== "SO-POOL-2026" ? s.paperId : null) || 
-          (s.subject ? s.subject.match(/([A-Z]{3,5}-\d{2}-[A-Z0-9]+)/)?.[1] : null)
+          (s.subject ? s.subject.match(/([A-Z]{2,10}-\d{2}-[A-Z0-9]+)/)?.[1] : null)
 
         if (isReviewInv && matchPid && s.recipientName && s.recipientEmail) {
           const sStatus: "Invited" | "Accepted" | "Declined" | "Completed" = 
