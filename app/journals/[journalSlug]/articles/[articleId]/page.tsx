@@ -141,7 +141,9 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
     .join(" ")
     .replace("And", "&")
 
-  const citationString = isSample
+  const citationString = isUnderReview
+    ? `[Authors Redacted for Double-Blind Peer Review] (${article.publishedDate.split("-")[0]}). ${article.title}. Scholarly Open: ${journalName}, Track: ${article.trackId || article.id}.`
+    : isSample
     ? `${article.authors.join(", ")} (${article.publishedDate.split("-")[0]}). ${article.title}. Scholarly Open: ${journalName} [Demonstration Layout Preview · Inaugural Volume in Formation].`
     : `${article.authors.join(", ")} (${article.publishedDate.split("-")[0]}). ${article.title}. Scholarly Open: ${journalName}, DOI: ${article.doi}.`
 
@@ -466,9 +468,9 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                     <div className="flex items-center gap-2 shrink-0">
                       {article.pdfUrl && (
                         <Button size="sm" variant="default" asChild className="text-xs font-semibold shadow-xs">
-                          <a href={article.pdfUrl} target="_blank" rel="noopener noreferrer">
+                          <a href={isUnderReview && article.id === "SOCHEM-26-RW101" ? "/manuscripts/SOCHEM-26-RW101-manuscript-blinded.docx" : article.pdfUrl} target="_blank" rel="noopener noreferrer">
                             <Download className="w-3.5 h-3.5 mr-1.5" />
-                            Download Manuscript
+                            {isUnderReview ? "Download Blinded Manuscript" : "Download Manuscript"}
                           </a>
                         </Button>
                       )}
@@ -544,9 +546,20 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                   {article.title}
                 </h1>
 
-                <div className="flex items-center gap-2 pt-2 text-sm md:text-base font-medium text-muted-foreground">
-                  <Users className="h-4 w-4 shrink-0 text-primary" />
-                  <span>{article.authors.join(" • ")}</span>
+                <div className="flex items-center gap-2 pt-2 text-sm font-medium text-muted-foreground">
+                  {isUnderReview ? (
+                    <>
+                      <ShieldCheck className="h-4 w-4 shrink-0 text-slate-400" />
+                      <span className="italic">
+                        [Authors redacted for double-blind peer review · {article.authors.length} contributing authors]
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <Users className="h-4 w-4 shrink-0 text-primary" />
+                      <span>{article.authors.join(" • ")}</span>
+                    </>
+                  )}
                 </div>
               </div>
 
@@ -581,9 +594,9 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                   <div className="flex gap-2">
                     {article.pdfUrl ? (
                       <Button asChild variant="default" size="sm">
-                        <a href={article.pdfUrl} target="_blank" rel="noopener noreferrer">
+                        <a href={isUnderReview && article.id === "SOCHEM-26-RW101" ? "/manuscripts/SOCHEM-26-RW101-manuscript-blinded.docx" : article.pdfUrl} target="_blank" rel="noopener noreferrer">
                           <Download className="h-4 w-4 mr-2" />
-                          Download PDF
+                          {isUnderReview ? "Download Blinded Manuscript" : "Download PDF"}
                         </a>
                       </Button>
                     ) : (

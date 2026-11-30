@@ -32,45 +32,38 @@ export function ArticleCard({ article, journalSlug }: ArticleCardProps) {
   }
 
   return (
-    <Card className={`transition-all duration-200 ${
-      isUnderReview 
-        ? "border-blue-200 dark:border-blue-900/50 bg-gradient-to-br from-white via-blue-50/20 to-slate-50 dark:from-[#111216] dark:via-blue-950/10 dark:to-[#16181d] hover:border-blue-400 dark:hover:border-blue-700/60 shadow-xs" 
-        : "border-border hover:border-primary/30"
+    <Card className={`transition-all duration-200 border-border hover:border-primary/30 ${
+      isUnderReview ? "bg-muted/15 shadow-2xs" : ""
     }`}>
-      <CardHeader>
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <CardHeader className="pb-2">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 pb-1">
           <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="outline" className="shrink-0">
+            <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
               {articleTypeLabels[article.articleType] || "Research Article"}
-            </Badge>
-
+            </span>
+            <span className="text-border">•</span>
             {isUnderReview ? (
-              <Badge variant="outline" className="bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/30 text-[11px] font-semibold flex items-center gap-1.5 py-0.5">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
-                </span>
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-blue-700 dark:text-blue-300">
+                <span className="h-1.5 w-1.5 rounded-full bg-blue-500"></span>
                 {article.reviewStatusText || "Under Peer Review · Round 1"}
-              </Badge>
-            ) : isSample ? (
-              <Badge variant="outline" className="bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30 text-[10px] font-semibold">
-                Format Preview
-              </Badge>
-            ) : (
-              <Badge variant="outline" className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 text-[10px] font-semibold">
-                Version of Record (VoR)
-              </Badge>
-            )}
-
-            {isUnderReview && (
-              <span className="text-[11px] font-mono font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
-                Track: {article.trackId || article.id}
               </span>
+            ) : isSample ? (
+              <span className="text-[11px] text-amber-700 dark:text-amber-400 font-medium">Inaugural Volume In Formation</span>
+            ) : (
+              <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">Version of Record</span>
+            )}
+            {isUnderReview && (
+              <>
+                <span className="text-border">•</span>
+                <span className="text-[11px] font-mono text-muted-foreground">
+                  Track: {article.trackId || article.id}
+                </span>
+              </>
             )}
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Calendar className="h-3.5 w-3.5" />
+          <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+            <Calendar className="h-3 w-3 text-muted-foreground/70" />
             <span>
               {isUnderReview 
                 ? `Submitted ${article.submissionDate || article.publishedDate}`
@@ -81,107 +74,76 @@ export function ArticleCard({ article, journalSlug }: ArticleCardProps) {
           </div>
         </div>
 
-        {isUnderReview && article.handlingEditor && (
-          <div className="mt-2 text-xs flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
-            <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span className="text-muted-foreground">Handling Editor:</span>
-            {article.handlingEditorSlug ? (
-              <Link href={`/editors/${article.handlingEditorSlug}`} className="font-semibold text-primary hover:underline">
-                {article.handlingEditor}
-              </Link>
-            ) : (
-              <span className="font-semibold">{article.handlingEditor}</span>
-            )}
-          </div>
-        )}
-
-        <CardTitle className="text-lg leading-tight mt-2.5 hover:text-primary transition-colors">
+        <CardTitle className="text-base sm:text-lg font-bold leading-snug hover:text-primary transition-colors mt-1">
           <Link href={`/journals/${journalSlug}/articles/${article.id}`}>
             {article.title}
           </Link>
         </CardTitle>
 
-        <CardDescription className="flex items-center gap-1.5 pt-1">
-          <Users className="h-3.5 w-3.5" />
-          <span>{article.authors.join(", ")}</span>
+        <CardDescription className="flex items-center gap-1.5 pt-0.5 text-xs">
+          {isUnderReview ? (
+            <span className="italic text-muted-foreground flex items-center gap-1.5">
+              <ShieldCheck className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+              [Authors redacted for double-blind peer review · {article.authors.length} contributing authors]
+            </span>
+          ) : (
+            <span className="text-foreground/80 flex items-center gap-1.5">
+              <Users className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+              {article.authors.join(", ")}
+            </span>
+          )}
         </CardDescription>
       </CardHeader>
 
-      <CardContent>
-        <p className="text-sm text-muted-foreground line-clamp-3 mb-4 leading-relaxed">
+      <CardContent className="pt-0">
+        <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 mb-3 leading-relaxed">
           {article.abstract}
         </p>
 
-        <div className="flex flex-wrap gap-1.5 mb-4">
-          {article.keywords.slice(0, 5).map((keyword) => (
+        <div className="flex flex-wrap gap-1.5 mb-3.5">
+          {article.keywords.slice(0, 3).map((keyword) => (
             <Link href={`/topics/${slugify(keyword)}`} key={keyword}>
-              <Badge variant="secondary" className="text-xs hover:bg-secondary/70 transition-colors cursor-pointer">
+              <span className="inline-block px-2 py-0.5 rounded text-[11px] bg-secondary/50 hover:bg-secondary text-secondary-foreground transition-colors cursor-pointer">
                 {keyword}
-              </Badge>
+              </span>
             </Link>
           ))}
         </div>
 
-        {isUnderReview && (
-          <div className="mb-4 flex flex-wrap items-center gap-2 text-[11px] text-muted-foreground">
-            <span className="inline-flex items-center gap-1 font-medium text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/40 px-2 py-0.5 rounded border border-blue-200/60 dark:border-blue-900/40">
-              <Activity className="h-3 w-3 text-blue-600 dark:text-blue-400" />
-              Preprint (CC BY 4.0)
-            </span>
-            <span className="inline-flex items-center gap-1 font-medium bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded text-slate-700 dark:text-slate-300">
-              Double-Blind Peer Review
-            </span>
-            {article.openScienceBadges?.openData && (
-              <span className="inline-flex items-center gap-1 font-medium bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded text-slate-700 dark:text-slate-300">
-                Data Repository Available
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2.5 border-t border-border/70 text-xs">
+          <div className="flex flex-wrap items-center gap-2.5 text-muted-foreground">
+            {isUnderReview && article.handlingEditor && (
+              <span className="flex items-center gap-1 text-[11.5px]">
+                <span className="text-muted-foreground/70">Editor:</span>
+                {article.handlingEditorSlug ? (
+                  <Link href={`/editors/${article.handlingEditorSlug}`} className="font-medium text-foreground hover:text-primary transition-colors">
+                    {article.handlingEditor}
+                  </Link>
+                ) : (
+                  <span className="font-medium text-foreground">{article.handlingEditor}</span>
+                )}
               </span>
             )}
-          </div>
-        )}
-
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-border">
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <span className="font-medium">
-              {isUnderReview ? "Preprint Identifier:" : "DOI:"}
+            {isUnderReview && article.handlingEditor && <span className="text-border">•</span>}
+            <span className="font-mono text-[11px]">
+              {isUnderReview ? (article.openScienceBadges?.preprintDoi || article.trackId || article.id) : article.doi}
             </span>
-            {isUnderReview ? (
-              <span className="font-mono text-[11px] text-blue-700 dark:text-blue-300 font-semibold">
-                {article.openScienceBadges?.preprintDoi || article.trackId || article.id}
-              </span>
-            ) : isSample || article.doi?.includes("Pending") ? (
-              <span className="font-mono text-[11px] text-muted-foreground/80 flex items-center gap-1" title="Official Crossref DOI assignment upon inaugural volume publication">
-                {article.doi || "Deposit Pending"}
-              </span>
-            ) : (
-              <a 
-                href={`https://doi.org/${article.doi}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-primary hover:underline font-mono text-[11px]"
-              >
-                {article.doi}
-              </a>
-            )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {article.pdfUrl && (
-              <Button variant="outline" size="sm" asChild className="text-xs">
-                <a href={article.pdfUrl} target="_blank" rel="noopener noreferrer">
+              <Button variant="outline" size="sm" asChild className="h-7 text-xs px-2.5">
+                <a href={isUnderReview && article.id === "SOCHEM-26-RW101" ? "/manuscripts/SOCHEM-26-RW101-manuscript-blinded.docx" : article.pdfUrl} target="_blank" rel="noopener noreferrer">
                   <FileText className="h-3.5 w-3.5 mr-1" />
-                  {isUnderReview ? "Preprint PDF (v1)" : "PDF"}
+                  {isUnderReview ? "Blinded Manuscript" : "Manuscript"}
                 </a>
               </Button>
             )}
 
-            <Button variant={isUnderReview ? "default" : "ghost"} size="sm" asChild className="text-xs font-semibold">
+            <Button variant="default" size="sm" asChild className="h-7 text-xs font-semibold px-3">
               <Link href={`/journals/${journalSlug}/articles/${article.id}`}>
-                {isUnderReview 
-                  ? "Track Review & Read" 
-                  : isSample 
-                  ? "View Preview" 
-                  : (t("articles.readMore") || "Read Article")}
-                <ExternalLink className="h-3.5 w-3.5 ml-1" />
+                {isUnderReview ? "Track Review & Read" : "Read Article"}
+                <ArrowRight className="h-3 w-3 ml-1" />
               </Link>
             </Button>
           </div>
@@ -274,22 +236,15 @@ export function ArticleList({ articles, journalSlug }: { articles: Article[]; jo
       {/* Active Tab View */}
       {activeTab === "under_review" ? (
         <div className="space-y-4">
-          {/* Open Science & Research Transparency Statement */}
-          <div className="p-4 sm:p-5 rounded-2xl bg-muted/40 border border-border flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <div className="space-y-1.5 max-w-2xl">
-              <div className="flex items-center gap-2 text-xs font-bold text-foreground">
-                <Globe className="w-4 h-4 text-primary shrink-0" />
-                <span>Open Science & Research Transparency</span>
-              </div>
-              <p className="text-xs text-muted-foreground leading-relaxed">
-                Scholarly Open is guided by the principle of being <strong className="text-foreground font-medium">as open as possible, as closed as required</strong>. To accelerate scientific discovery, safeguard author priority, and ensure research transparency, manuscripts under active evaluation are made accessible as open-access preprints under CC BY 4.0 alongside transparent peer-review tracking.
-              </p>
-            </div>
-            <Button size="sm" variant="outline" asChild className="shrink-0 text-xs font-semibold">
-              <Link href="/open-access">
-                Open Access & Transparency Policy <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
-              </Link>
-            </Button>
+          {/* Sober International Standard Policy Note */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1 py-1 text-xs text-muted-foreground border-b border-border/60 pb-3">
+            <span className="flex items-center gap-1.5">
+              <Globe className="w-3.5 h-3.5 text-muted-foreground/80 shrink-0" />
+              <span>Preprints under active double-blind peer review · Open access under CC BY 4.0</span>
+            </span>
+            <Link href="/open-access" className="text-primary hover:underline inline-flex items-center gap-1 font-medium text-[11px] shrink-0">
+              Transparency Policy <ArrowRight className="w-3 h-3" />
+            </Link>
           </div>
 
           {underReviewArticles.length > 0 ? (
