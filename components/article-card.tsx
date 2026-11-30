@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { Calendar, ExternalLink, FileText, Users, Clock, ShieldCheck, Sparkles, Activity, FileCheck, ArrowRight } from "lucide-react"
+import { Calendar, ExternalLink, FileText, Users, Clock, ShieldCheck, Globe, Activity, FileCheck, ArrowRight } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -274,20 +274,20 @@ export function ArticleList({ articles, journalSlug }: { articles: Article[]; jo
       {/* Active Tab View */}
       {activeTab === "under_review" ? (
         <div className="space-y-4">
-          {/* Open Research Policy Callout Box */}
+          {/* Open Science & Research Transparency Statement */}
           <div className="p-4 sm:p-5 rounded-2xl bg-muted/40 border border-border flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-            <div className="space-y-1 max-w-2xl">
-              <div className="flex items-center gap-2 text-xs font-semibold text-foreground">
-                <Sparkles className="w-3.5 h-3.5 text-primary shrink-0" />
-                <span>Open Research & Pre-Publication Review</span>
+            <div className="space-y-1.5 max-w-2xl">
+              <div className="flex items-center gap-2 text-xs font-bold text-foreground">
+                <Globe className="w-4 h-4 text-primary shrink-0" />
+                <span>Open Science & Research Transparency</span>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                To foster rapid scientific communication, submitted manuscripts are made accessible as open-access preprints during peer review under CC BY 4.0. Article processing charges (APCs) apply only after formal editorial acceptance of the final Version of Record.
+                Scholarly Open is guided by the principle of being <strong className="text-foreground font-medium">as open as possible, as closed as required</strong>. To accelerate scientific discovery, safeguard author priority, and ensure research transparency, manuscripts under active evaluation are made accessible as open-access preprints under CC BY 4.0 alongside transparent peer-review tracking.
               </p>
             </div>
-            <Button size="sm" variant="outline" asChild className="shrink-0 text-xs">
-              <Link href="/author-guidelines">
-                Review Guidelines <ArrowRight className="w-3 h-3 ml-1" />
+            <Button size="sm" variant="outline" asChild className="shrink-0 text-xs font-semibold">
+              <Link href="/open-access">
+                Open Access & Transparency Policy <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
               </Link>
             </Button>
           </div>

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation"
 import Link from "next/link"
 import { 
   Calendar, FileText, Users, ExternalLink, ArrowLeft, 
-  Quote, Tag, BookOpen, Download, Check, Sparkles, Send, 
+  Quote, Tag, BookOpen, Download, Check, Globe, Send, 
   AlertCircle, ShieldCheck, Clock, CheckCircle2, Activity
 } from "lucide-react"
 import { Header } from "@/components/header"
@@ -251,7 +251,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                     <div className="p-3.5 rounded-xl bg-white/70 dark:bg-slate-900/60 border border-blue-100 dark:border-blue-900/30 space-y-1">
                       <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block">Publication Status</span>
                       <div className="flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+                        <Globe className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
                         <span className="text-sm font-bold text-foreground">Open Access Preprint</span>
                         <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 font-semibold border border-blue-200 dark:border-blue-800">
                           CC BY 4.0
@@ -407,7 +407,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                     <div className="p-3.5 rounded-xl bg-white/70 dark:bg-slate-900/60 border border-blue-100 dark:border-blue-900/30 space-y-1">
                       <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block">Publication Status</span>
                       <div className="flex items-center gap-2">
-                        <Sparkles className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+                        <Globe className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
                         <span className="text-sm font-bold text-foreground">Open Access Preprint</span>
                         <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 font-semibold border border-blue-200 dark:border-blue-800">
                           CC BY 4.0
@@ -495,7 +495,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                     This entry is an illustrative sample showcasing the open-access publication layout, typography, and citation metadata for <strong>Scholarly Open: {journalName}</strong>. Peer-reviewed research submissions are actively invited for the inaugural issue.
                   </p>
                   <p className="text-xs text-muted-foreground font-medium flex items-center gap-1.5 pt-0.5">
-                    <Sparkles className="h-3.5 w-3.5 text-primary shrink-0" />
+                    <Check className="h-3.5 w-3.5 text-primary shrink-0" />
                     <span>Inaugural APC fee waivers and priority editorial evaluation are currently active for founding submissions.</span>
                   </p>
                 </div>
@@ -657,7 +657,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                 <Card className="border-primary/20 bg-primary/5 shadow-sm">
                   <CardHeader className="pb-3">
                     <div className="flex items-center gap-2">
-                      <Sparkles className="h-4 w-4 text-primary" />
+                      <BookOpen className="h-4 w-4 text-primary" />
                       <CardTitle className="text-sm font-bold text-foreground">Call for Papers: Volume 1</CardTitle>
                     </div>
                     <CardDescription className="text-xs">
