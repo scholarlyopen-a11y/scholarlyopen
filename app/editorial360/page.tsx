@@ -1595,11 +1595,23 @@ export default function Editorial360Page() {
                        ))
         const isJustice = (edName && edName.toLowerCase().includes("justice")) || (edEmail && edEmail.toLowerCase().includes("justice"))
         const isSafaaAction = (edName && (edName.toLowerCase().includes("safaa") || edName.toLowerCase().includes("elnahas"))) || (edEmail && (edEmail.toLowerCase().includes("safaa") || edEmail.toLowerCase().includes("elnahas") || edEmail.toLowerCase() === "safaa.elnahas@sci.svu.edu.eg"))
+        const isCacciola = (edName && (edName.toLowerCase().includes("cacciola") || edName.toLowerCase().includes("francesco"))) || (edEmail && (edEmail.toLowerCase().includes("cacciola") || edEmail.toLowerCase().includes("unime.it")))
 
         let targetEditorName = "Handling Editor"
         let targetEditorEmail = edEmail || "editor@scholarlyopen.org"
 
-        if (isGong) {
+        if (isCacciola) {
+          targetEditorName = "Francesco Cacciola, Ph.D."
+          targetEditorEmail = edEmail || "cacciolaf@unime.it"
+          setEditorName(targetEditorName)
+          setEditorRank("Associate Editor & Handling Editor")
+          setEditorJournal("Scholarly Open: Chemistry")
+          setEditorInstitution("University of Messina, Italy")
+          setEditorCountry("Italy")
+          setEditorOrcid("0000-0002-1246-8804")
+          setEditorEmail(targetEditorEmail)
+          setEmail(targetEditorEmail)
+        } else if (isGong) {
           targetEditorName = "Weihua Gong, M.D., Ph.D."
           targetEditorEmail = edEmail || "126010@sh9hospital.org.cn"
           setEditorName(targetEditorName)

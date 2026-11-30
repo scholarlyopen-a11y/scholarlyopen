@@ -2459,6 +2459,25 @@ ${journalEmail} | https://www.scholarlyopen.org`
       const baseUrl = typeof window !== "undefined" && window.location.origin ? window.location.origin : "https://www.scholarlyopen.org"
       const directAccessUrl = `${baseUrl}/editorial360?action=handling_editor&id=${encodeURIComponent(msId)}&email=${encodeURIComponent(edEmail || "editor.med@scholarlyopen.org")}&name=${encodeURIComponent(edName)}&journal=${encodeURIComponent(journalName)}`
       setCustomEditorSubject(`[${journalName}] Handling Editor Appointment & Review Oversight: ${msId}`)
+      
+      const isMedAortic = msId === "SOMED-26-RW01" || msTitle.toLowerCase().includes("prevent earlier")
+      const peerReviewStatusBlock = isMedAortic
+        ? `Peer Review Status:
+• Reviewer #1: Dr. Praveen Nagula has completed evaluation and submitted an Electronic Reviewer's Assessment Form (Recommendation: Re-write and Re-submit, Priority Rating: 6/10).
+• Reviewer #2: Dr. Ragab Aziza is actively conducting review (evaluation in progress, report pending).
+• Reviewer #3: Dr. Chaud GJ has completed evaluation and submitted an Electronic Reviewer's Assessment Form (Recommendation: Re-review and Accept with Major Changes, Priority Rating: 4/10).
+• Reviewer #4: Ikeda N is actively conducting review (evaluation in progress, report pending).`
+        : `Peer Review Status:
+• 10 expert reviewers invited across the discipline. Review invitations are awaiting referee confirmations under standard double-blind peer review protocol.`
+
+      const documentsAccessBlock = isMedAortic
+        ? `1. Complete manuscript documents (.docx / Word & PDF).
+2. Submitted peer evaluation forms from Dr. Praveen Nagula and Dr. Chaud GJ.
+3. Editorial decision synthesis tools (Accept, Revise, Reject) and confidential communication channels.`
+        : `1. Complete manuscript documents (.docx / Word & PDF).
+2. Active peer evaluations and scorecards as referees confirm and submit assessments.
+3. Editorial decision synthesis tools (Accept, Revise, Reject) and confidential communication channels.`
+
       setCustomEditorBody(
 `Dear ${edName},
 
@@ -2466,14 +2485,10 @@ On behalf of the Editorial Office of ${journalName}, I am pleased to cordially i
 
 Manuscript ID: ${msId}
 Title: ${msTitle}
-Article Type: Review Article
+Article Type: ${trackingManuscript.articleType || "Review Article"}
 Current Stage: Under Peer Review (Double-Blind)
 
-Peer Review Status:
-• Reviewer #1: Dr. Praveen Nagula has completed evaluation and submitted an Electronic Reviewer's Assessment Form (Recommendation: Re-write and Re-submit, Priority Rating: 6/10).
-• Reviewer #2: Dr. Ragab Aziza is actively conducting review (evaluation in progress, report pending).
-• Reviewer #3: Dr. Chaud GJ has completed evaluation and submitted an Electronic Reviewer's Assessment Form (Recommendation: Re-review and Accept with Major Changes, Priority Rating: 4/10).
-• Reviewer #4: Ikeda N is actively conducting review (evaluation in progress, report pending).
+${peerReviewStatusBlock}
 
 As Handling Editor, you will oversee this peer review round, synthesize reviewer remarks, and issue the official editorial decision (Accept, Minor Revision, Major Revision, Re-write & Re-submit, or Reject) with guidance for the authors.
 
@@ -2486,9 +2501,7 @@ Click the secure link below to open your workspace. No separate registration or 
 ${directAccessUrl}
 
 Within your workspace, you will have immediate access to:
-1. Complete manuscript documents (.docx / Word & PDF).
-2. Submitted peer evaluation forms from Dr. Praveen Nagula and Dr. Chaud GJ.
-3. Editorial decision synthesis tools (Accept, Revise, Reject) and confidential communication channels.
+${documentsAccessBlock}
 
 Thank you for your academic leadership and dedicated service to our scientific community.
 
@@ -12506,9 +12519,26 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                 <span>Active Review Status</span>
                 <span className="text-[11px] font-semibold text-[#0b99ff]">{trackingManuscript?.journal}</span>
               </div>
-              <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                4 reviewers assigned to peer review. <strong>Dr. Praveen Nagula</strong> (Reviewer #1) and <strong>Dr. Chaud GJ</strong> (Reviewer #3) have submitted evaluation reports. <strong>Dr. Ragab Aziza</strong> (Reviewer #2) and <strong>Ikeda N</strong> (Reviewer #4) are in progress. Appointing a Handling Editor will allow them to synthesize evaluations and render the editorial verdict.
-              </p>
+              {trackingManuscript?.id === "SOMED-26-RW01" ? (
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                  4 reviewers assigned to peer review. <strong>Dr. Praveen Nagula</strong> (Reviewer #1) and <strong>Dr. Chaud GJ</strong> (Reviewer #3) have submitted evaluation reports. <strong>Dr. Ragab Aziza</strong> (Reviewer #2) and <strong>Ikeda N</strong> (Reviewer #4) are in progress. Appointing a Handling Editor will allow them to synthesize evaluations and render the editorial verdict.
+                </p>
+              ) : (
+                <p className="text-[11px] text-slate-600 dark:text-slate-400">
+                  {(() => {
+                    const mHistory = globalReviewerHistory.filter(h => h.paperId?.toLowerCase() === trackingManuscript?.id?.toLowerCase())
+                    const invitedCount = mHistory.filter(h => h.status === "Invited").length
+                    const acceptedCount = mHistory.filter(h => h.status === "Accepted" || h.status === "In Progress" || h.status === "Completed").length
+                    if (acceptedCount > 0) {
+                      return `${acceptedCount} reviewer(s) agreed and active. ${invitedCount > 0 ? `${invitedCount} additional invitation(s) pending response.` : ""} Appointing a Handling Editor allows them to supervise peer review and synthesize evaluations.`
+                    }
+                    if (invitedCount > 0) {
+                      return `${invitedCount} expert reviewers have been invited and are awaiting confirmation. Appointing a Handling Editor allows them to oversee incoming evaluations and synthesize the editorial verdict.`
+                    }
+                    return "Manuscript is under peer review. Appointing a Handling Editor ensures dedicated oversight across peer evaluations."
+                  })()}
+                </p>
+              )}
             </div>
 
             {/* Selection Mode */}
