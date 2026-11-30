@@ -9764,30 +9764,80 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
             </div>
 
             {/* Manual Check list */}
-            <div className="space-y-1.5 pt-1.5 border-t border-slate-100 dark:border-slate-800">
-              <span className="font-bold text-slate-800 dark:text-slate-200 text-xs">
-                Verification Checklist:
-              </span>
-              <div className="space-y-1.5">
-                {[
-                  { key: "manuscriptFile", label: "Format & double-blind anonymization verified" },
-                  { key: "figuresTables", label: "High-resolution figures & clear captions present" },
-                  { key: "supplementary", label: "Data availability & supplementary materials complete" },
-                  { key: "ethicsDeclaration", label: "IRB approval and ethics declaration signed" },
-                  { key: "scopeFit", label: "Scope & aim matches journal discipline" }
-                ].map(item => (
-                  <label key={item.key} className="flex items-center gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 cursor-pointer hover:border-slate-300 transition-all text-xs">
-                    <input 
-                      type="checkbox" 
-                      checked={preCheckChecks[item.key]} 
-                      onChange={() => setPreCheckChecks(prev => ({ ...prev, [item.key]: !prev[item.key] }))}
-                      className="rounded text-[#0b99ff] h-3.5 w-3.5 shrink-0"
-                    />
-                    <span className="text-slate-700 dark:text-slate-300">{item.label}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
+            {(() => {
+              const mArticleType = (
+                selectedManuscript?.articleType ||
+                (selectedManuscript as any)?.type ||
+                (selectedManuscript as any)?.article_type ||
+                ""
+              ).toLowerCase()
+
+              const isReviewOrSecondary = Boolean(
+                !mArticleType ||
+                mArticleType.includes("review") ||
+                mArticleType.includes("perspective") ||
+                mArticleType.includes("commentary") ||
+                mArticleType.includes("editorial") ||
+                mArticleType.includes("theoretical") ||
+                mArticleType.includes("opinion") ||
+                mArticleType.includes("systematic") ||
+                mArticleType.includes("meta-analysis") ||
+                selectedManuscript?.id?.includes("-RW") ||
+                selectedManuscript?.id?.includes("-PERS") ||
+                selectedManuscript?.title?.toLowerCase().includes("a review") ||
+                selectedManuscript?.title?.toLowerCase().includes("systematic review") ||
+                selectedManuscript?.title?.toLowerCase().includes("critical review")
+              )
+
+              const checklistItems = [
+                { key: "manuscriptFile", label: "Format & double-blind anonymization verified", badge: null },
+                { key: "figuresTables", label: "High-resolution figures & clear captions present", badge: null },
+                { key: "supplementary", label: "Data availability & supplementary materials complete", badge: null },
+                {
+                  key: "ethicsDeclaration",
+                  label: isReviewOrSecondary
+                    ? "Publication ethics & conflict of interest declared (Consent, IRB & permissions Not Required for Review / Secondary Articles)"
+                    : "IRB approval and ethics declaration signed (Consent, IRB & permissions Not Required for Review / Secondary Articles)",
+                  badge: isReviewOrSecondary ? "IRB & Consent N/A" : null
+                },
+                { key: "scopeFit", label: "Scope & aim matches journal discipline", badge: null }
+              ]
+
+              return (
+                <div className="space-y-1.5 pt-1.5 border-t border-slate-100 dark:border-slate-800">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-slate-800 dark:text-slate-200 text-xs">
+                      Verification Checklist:
+                    </span>
+                    {isReviewOrSecondary && (
+                      <span className="text-[10px] text-slate-500 italic">
+                        * Review & secondary articles: Consent, IRB & permissions are exempt
+                      </span>
+                    )}
+                  </div>
+                  <div className="space-y-1.5">
+                    {checklistItems.map(item => (
+                      <label key={item.key} className="flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 cursor-pointer hover:border-slate-300 transition-all text-xs">
+                        <div className="flex items-center gap-2">
+                          <input 
+                            type="checkbox" 
+                            checked={Boolean(preCheckChecks[item.key])} 
+                            onChange={() => setPreCheckChecks(prev => ({ ...prev, [item.key]: !prev[item.key] }))}
+                            className="rounded text-[#0b99ff] h-3.5 w-3.5 shrink-0"
+                          />
+                          <span className="text-slate-700 dark:text-slate-300">{item.label}</span>
+                        </div>
+                        {item.badge && (
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 shrink-0">
+                            {item.badge}
+                          </span>
+                        )}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )
+            })()}
           </div>
 
           <DialogFooter className="flex flex-row items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
