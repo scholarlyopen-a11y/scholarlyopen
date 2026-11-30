@@ -2478,6 +2478,26 @@ ${journalEmail} | https://www.scholarlyopen.org`
 2. Active peer evaluations and scorecards as referees confirm and submit assessments.
 3. Editorial decision synthesis tools (Accept, Revise, Reject) and confidential communication channels.`
 
+      const isCacciola = (edName && (edName.toLowerCase().includes("cacciola") || edName.toLowerCase().includes("francesco"))) || (edEmail && (edEmail.toLowerCase().includes("cacciola") || edEmail.toLowerCase().includes("unime.it")))
+
+      const accessBlock = isCacciola
+        ? `----------------------------------------------------------------------
+ACCESS TO YOUR HANDLING EDITOR DASHBOARD:
+----------------------------------------------------------------------
+Your Editorial360 account is already registered. Please log in directly to your workspace using your existing credentials:
+
+👉 Editorial360 Portal:
+${baseUrl}/editorial360
+
+Once logged in, manuscript ${msId} is available directly on your Handling Editor desk under Active Assignments for your editorial review and synthesis.`
+        : `----------------------------------------------------------------------
+DIRECT 1-CLICK ACCESS TO YOUR HANDLING EDITOR DASHBOARD:
+----------------------------------------------------------------------
+Click the secure link below to open your workspace. No separate registration or password creation is required — your session is automatically pre-authenticated with your academic credentials:
+
+👉 Access Handling Editor Desk:
+${directAccessUrl}`
+
       setCustomEditorBody(
 `Dear ${edName},
 
@@ -2492,13 +2512,7 @@ ${peerReviewStatusBlock}
 
 As Handling Editor, you will oversee this peer review round, synthesize reviewer remarks, and issue the official editorial decision (Accept, Minor Revision, Major Revision, Re-write & Re-submit, or Reject) with guidance for the authors.
 
-----------------------------------------------------------------------
-DIRECT 1-CLICK ACCESS TO YOUR HANDLING EDITOR DASHBOARD:
-----------------------------------------------------------------------
-Click the secure link below to open your workspace. No separate registration or password creation is required — your session is automatically pre-authenticated with your academic credentials:
-
-👉 Access Handling Editor Desk:
-${directAccessUrl}
+${accessBlock}
 
 Within your workspace, you will have immediate access to:
 ${documentsAccessBlock}
@@ -12744,27 +12758,61 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                     />
                   </div>
 
-                  {/* 1-Click SSO Access Callout for Invitee */}
-                  <div className="p-3 bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
-                    <div className="space-y-0.5">
-                      <div className="flex items-center gap-1.5 font-bold text-sky-950 dark:text-sky-200">
-                        <CheckCircle2 className="h-4 w-4 text-[#0b99ff]" />
-                        <span>Pre-Authenticated 1-Click SSO Access Link Active</span>
+                  {/* Access Callout for Invitee (1-Click SSO for new / Direct Portal for registered editors like Prof. Francesco Cacciola) */}
+                  {(() => {
+                    const isCacciola =
+                      (selectedBoardEditor && (selectedBoardEditor.toLowerCase().includes("cacciola") || selectedBoardEditor.toLowerCase().includes("francesco"))) ||
+                      (customEditorEmail && (customEditorEmail.toLowerCase().includes("cacciola") || customEditorEmail.toLowerCase().includes("unime.it"))) ||
+                      (customEditorName && customEditorName.toLowerCase().includes("cacciola"))
+
+                    if (isCacciola) {
+                      return (
+                        <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                          <div className="space-y-0.5">
+                            <div className="flex items-center gap-1.5 font-bold text-emerald-950 dark:text-emerald-200">
+                              <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                              <span>Existing Editorial360 Account Active</span>
+                            </div>
+                            <p className="text-[11px] text-emerald-700 dark:text-emerald-300">
+                              Prof. Francesco Cacciola already has his own registered account. No temporary 1-click link is needed — he can log in directly at /editorial360 with his existing credentials.
+                            </p>
+                          </div>
+                          <a
+                            href="/editorial360"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg shadow-2xs shrink-0 cursor-pointer transition-all"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" />
+                            <span>Go to Editorial360</span>
+                          </a>
+                        </div>
+                      )
+                    }
+
+                    return (
+                      <div className="p-3 bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                        <div className="space-y-0.5">
+                          <div className="flex items-center gap-1.5 font-bold text-sky-950 dark:text-sky-200">
+                            <CheckCircle2 className="h-4 w-4 text-[#0b99ff]" />
+                            <span>Pre-Authenticated 1-Click SSO Access Link Active</span>
+                          </div>
+                          <p className="text-[11px] text-sky-700 dark:text-sky-300">
+                            The invitee will not be asked to register or create a password. Clicking the link in the email automatically authenticates them into their Handling Editor Desk.
+                          </p>
+                        </div>
+                        <a
+                          href={`/editorial360?action=handling_editor&id=${encodeURIComponent(trackingManuscript?.id || "SOMED-26-RW01")}&email=${encodeURIComponent(customEditorEmail || "editor.med@scholarlyopen.org")}&name=${encodeURIComponent(editorInviteMode === "custom" ? (customEditorName || "Guest Editor") : selectedBoardEditor)}&journal=${encodeURIComponent(trackingManuscript?.journal || "Scholarly Open: Medicine")}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-[#0b99ff] hover:bg-[#0077cc] text-white text-xs font-bold rounded-lg shadow-2xs shrink-0 cursor-pointer transition-all"
+                        >
+                          <ExternalLink className="h-3.5 w-3.5" />
+                          <span>Preview Editor View</span>
+                        </a>
                       </div>
-                      <p className="text-[11px] text-sky-700 dark:text-sky-300">
-                        The invitee will not be asked to register or create a password. Clicking the link in the email automatically authenticates them into their Handling Editor Desk.
-                      </p>
-                    </div>
-                    <a
-                      href={`/editorial360?action=handling_editor&id=${encodeURIComponent(trackingManuscript?.id || "SOMED-26-RW01")}&email=${encodeURIComponent(customEditorEmail || "editor.med@scholarlyopen.org")}&name=${encodeURIComponent(editorInviteMode === "custom" ? (customEditorName || "Guest Editor") : selectedBoardEditor)}&journal=${encodeURIComponent(trackingManuscript?.journal || "Scholarly Open: Medicine")}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 bg-[#0b99ff] hover:bg-[#0077cc] text-white text-xs font-bold rounded-lg shadow-2xs shrink-0 cursor-pointer transition-all"
-                    >
-                      <ExternalLink className="h-3.5 w-3.5" />
-                      <span>Preview Editor View</span>
-                    </a>
-                  </div>
+                    )
+                  })()}
 
                   {/* Corporate & Compliance Footer (CFPs & EBMs standard) */}
                   <div className="pt-3 border-t border-dashed border-slate-200 dark:border-slate-800 text-center space-y-2 text-[10px] text-slate-400">

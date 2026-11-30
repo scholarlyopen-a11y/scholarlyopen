@@ -1509,7 +1509,7 @@ Dr. Boakye-Appiah earned his M.D. (MBChB) and B.Sc. in Human Biology from Kwame 
     googleScholar: "https://scholar.google.com/citations?view_op=search_authors&mauthors=Karez+Namiq",
     researchGate: "https://www.researchgate.net/profile/Karez-Namiq",
     linkedin: "https://www.linkedin.com/in/karez-sarbast-namiq",
-    biography: `Dr. Karez Sarbast Namiq holds a Master's degree in Medical Oncology and is a Medical Oncology Specialist and clinical cancer researcher based in Erbil, Kurdistan Region, Iraq. She serves at Hawler Medical University and Nanakali Hospital for Blood Diseases and Cancer, and is an active member of the Iraqi Society of Clinical Oncology (ISCO). She graduated from the European School of Oncology (ESO) and holds international certifications in breast cancer management (ESO/Ulm University), palliative care (ESMO), and oncology nutrition (ONC).
+    biography: `Dr. Karez Sarbast Namiq holds a Master's degree in Medical Oncology and is a clinical cancer researcher based in Erbil, Kurdistan Region, Iraq. She serves at Hawler Medical University and Nanakali Hospital for Blood Diseases and Cancer, and is an active member of the Iraqi Society of Clinical Oncology (ISCO). She graduated from the European School of Oncology (ESO) and holds international certifications in breast cancer management (ESO/Ulm University), palliative care (ESMO), and oncology nutrition (ONC).
 
 Her clinical and academic research investigates neoadjuvant chemotherapy, breast cancer outcomes, resource-stratified multidisciplinary oncology care, and core outcome sets in clinical trials. She serves on the Early Career Editorial Board (ECEB) of Scholarly Open: Medicine, supporting peer-review rigor and mentored editorial curation.`,
     assignedSections: [
