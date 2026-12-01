@@ -4229,6 +4229,58 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
         </span>
       )
     }
+    if (ms.status === "Revision Under Evaluation") {
+      return (
+        <div className="space-y-1">
+          <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 whitespace-nowrap shadow-2xs">
+            Revised Submitted ✓
+          </span>
+          <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 block px-0.5 whitespace-nowrap">
+            Round 2 Evaluation
+          </span>
+        </div>
+      )
+    }
+    if (ms.status === "Revision Required") {
+      const extraDays = authorExtendedDays[ms.id] || 0
+      const remainingDays = 12 + extraDays
+      return (
+        <div className="space-y-1">
+          <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-900/30 whitespace-nowrap">
+            Author Revising
+          </span>
+          <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 block px-0.5 whitespace-nowrap">
+            Due in {remainingDays}d
+          </span>
+        </div>
+      )
+    }
+    if (ms.status === "Rejected" || (ms.status as string) === "Declined") {
+      return (
+        <div className="space-y-1">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-900/40 whitespace-nowrap shadow-2xs">
+            <XCircle className="h-3 w-3 text-rose-600 dark:text-rose-400" />
+            Declined ✗
+          </span>
+          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block px-0.5 whitespace-nowrap">
+            Decision Dispatched
+          </span>
+        </div>
+      )
+    }
+    if (ms.status === "Accepted") {
+      return (
+        <div className="space-y-1">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 whitespace-nowrap shadow-2xs">
+            <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
+            {selectedStageFilter === "production" ? "DOI Assigned ✓" : "Accepted ✓"}
+          </span>
+          <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 block px-0.5 whitespace-nowrap">
+            {selectedStageFilter === "production" ? "Ready for Publishing" : "Ready for Production"}
+          </span>
+        </div>
+      )
+    }
     if (ms.status === "Under Review" || ms.assignedEditorName || (ms.reviewers && ms.reviewers.length > 0)) {
       const isOverdue = ms.id === "SOSSH-26-SRW107"
       const isReviewsComplete = ms.id === "SOEAS-26-RS102" || (ms.reviewers && ms.reviewers.length > 0 && ms.reviewers.every(r => r === "Dr. Evelyn Vane" || r === "Dr. Marcus Vance"))
@@ -4270,53 +4322,6 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
             isOverdue ? "text-red-600 dark:text-red-400" : "text-emerald-600 dark:text-emerald-400"
           }`}>
             {isOverdue ? "Overdue (3d)" : `Due in ${ms.id === "SOEAS-26-RS106" ? "5d" : "11d"}`}
-          </span>
-        </div>
-      )
-    }
-    if (ms.status === "Revision Under Evaluation") {
-      return (
-        <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 whitespace-nowrap shadow-2xs">
-          Revised Submitted ✓
-        </span>
-      )
-    }
-    if (ms.status === "Revision Required") {
-      const extraDays = authorExtendedDays[ms.id] || 0
-      const remainingDays = 12 + extraDays
-      return (
-        <div className="space-y-1">
-          <span className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-900/30 whitespace-nowrap">
-            Author Revising
-          </span>
-          <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 block px-0.5 whitespace-nowrap">
-            Due in {remainingDays}d
-          </span>
-        </div>
-      )
-    }
-    if (ms.status === "Rejected" || (ms.status as string) === "Declined") {
-      return (
-        <div className="space-y-1">
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-900/40 whitespace-nowrap shadow-2xs">
-            <XCircle className="h-3 w-3 text-rose-600 dark:text-rose-400" />
-            Declined ✗
-          </span>
-          <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block px-0.5 whitespace-nowrap">
-            Decision Dispatched
-          </span>
-        </div>
-      )
-    }
-    if (ms.status === "Accepted") {
-      return (
-        <div className="space-y-1">
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 whitespace-nowrap shadow-2xs">
-            <Check className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
-            {selectedStageFilter === "production" ? "DOI Assigned ✓" : "Accepted ✓"}
-          </span>
-          <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 block px-0.5 whitespace-nowrap">
-            {selectedStageFilter === "production" ? "Ready for Publishing" : "Ready for Production"}
           </span>
         </div>
       )
@@ -4992,12 +4997,12 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                   ) : (
                     filteredManuscripts.map((ms) => {
                       const hasAssignedStaff = Boolean(ms.assignedEditorName) || (ms.reviewers && ms.reviewers.length > 0)
-                      const isUnderReview = ms.status === "Under Review" || hasAssignedStaff
-                      const isTriage = (ms.status === "Awaiting Initial Check" || ms.status === "Submitted" || ms.status === "Draft") && !hasAssignedStaff
                       const isRevision = ms.status === "Revision Required" || ms.status === "Revision Under Evaluation"
                       const isAccepted = ms.status === "Accepted"
                       const isDeclined = ms.status === "Rejected" || (ms.status as string) === "Declined"
                       const isDecided = isAccepted || isDeclined
+                      const isUnderReview = !isRevision && !isDecided && (ms.status === "Under Review" || hasAssignedStaff)
+                      const isTriage = (ms.status === "Awaiting Initial Check" || ms.status === "Submitted" || ms.status === "Draft") && !hasAssignedStaff && !isRevision && !isDecided
 
                       return (
                         <tr key={ms.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-900/50 transition-colors">
