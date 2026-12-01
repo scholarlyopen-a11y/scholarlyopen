@@ -2,6 +2,7 @@
 import fs from "fs"
 import path from "path"
 import { getActiveSupabaseUrl, getActiveSupabaseAnonKey, getActiveSupabaseServiceKey } from "@/lib/supabase-config"
+import { readEditorialData, writeEditorialData } from "@/lib/editorial-storage"
 
 const SUPABASE_URL = getActiveSupabaseUrl()
 const SUPABASE_ANON_KEY = getActiveSupabaseAnonKey()
@@ -9,6 +10,61 @@ const SUPABASE_SERVICE_KEY = getActiveSupabaseServiceKey()
 
 
 const LOCAL_MANUSCRIPTS_FILE = path.join(process.cwd(), "lib", "data", "manuscripts.json")
+
+// Exact columns present on the Supabase PostgreSQL 'manuscripts' table
+const VALID_SQL_MANUSCRIPT_COLUMNS = new Set([
+  "id", "title", "journal", "status", "date",
+  "author_first_name", "author_last_name", "author_name", "author_email",
+  "author_affiliation", "author_country", "author_orcid", "co_authors",
+  "article_type", "submission_stage", "abstract", "keywords",
+  "file_name", "file_size", "file_url",
+  "cover_letter", "ethics_irb", "funding_grant", "data_doi",
+  "integrity_status", "plagiarism_score", "ai_score",
+  "editor_assigned", "assigned_editor_name", "reviewers",
+  "created_at", "updated_at"
+])
+
+const REVISION_METADATA_KEYS = new Set([
+  "revised_file_name",
+  "revised_file_size",
+  "revised_file_url",
+  "rebuttal_file_name",
+  "rebuttal_file_size",
+  "rebuttal_file_url",
+  "rebuttal_text",
+  "supplementary_file_name",
+  "supplementary_file_size",
+  "supplementary_file_url",
+  "revision_date"
+])
+
+function toSnakeKey(k: string): string {
+  return k
+    .replace(/assignedEditorName/g, "assigned_editor_name")
+    .replace(/editorAssigned/g, "editor_assigned")
+    .replace(/submissionStage/g, "submission_stage")
+    .replace(/articleType/g, "article_type")
+    .replace(/authorName/g, "author_name")
+    .replace(/authorEmail/g, "author_email")
+    .replace(/authorAffiliation/g, "author_affiliation")
+    .replace(/authorCountry/g, "author_country")
+    .replace(/authorOrcid/g, "author_orcid")
+    .replace(/fileName/g, "file_name")
+    .replace(/fileSize/g, "file_size")
+    .replace(/fileUrl/g, "file_url")
+    .replace(/revisedFileName/g, "revised_file_name")
+    .replace(/revisedFileSize/g, "revised_file_size")
+    .replace(/revisedFileUrl/g, "revised_file_url")
+    .replace(/rebuttalFileName/g, "rebuttal_file_name")
+    .replace(/rebuttalFileSize/g, "rebuttal_file_size")
+    .replace(/rebuttalFileUrl/g, "rebuttal_file_url")
+    .replace(/rebuttalText/g, "rebuttal_text")
+    .replace(/supplementaryFileName/g, "supplementary_file_name")
+    .replace(/supplementaryFileSize/g, "supplementary_file_size")
+    .replace(/supplementaryFileUrl/g, "supplementary_file_url")
+    .replace(/revisionDate/g, "revision_date")
+    .replace(/updatedAt/g, "updated_at")
+}
 
 // Circuit breaker to avoid spamming restricted/sleeping Supabase instances
 let lastRestrictedTime = 0
@@ -163,11 +219,38 @@ function saveLocalManuscripts(manuscripts: DbManuscript[]) {
   }
 }
 
-// Server-side helper to fetch all manuscripts
+// Server-side helper to fetch all manuscripts (merged with rich revision/rebuttal/supplementary metadata)
 export async function getDbManuscripts(): Promise<DbManuscript[]> {
+  const revisionsMap = await readEditorialData<Record<string, Record<string, any>>>("revisions.json", {}).catch(() => ({}))
+
+  const mergeWithRevisions = (list: any[]): DbManuscript[] => {
+    return list.map((m: any) => {
+      const revMeta = revisionsMap[m.id] || {}
+      let file_url = m.file_url
+      if (!file_url) {
+        if (revMeta.revised_file_url) {
+          file_url = revMeta.revised_file_url
+        } else if (m.id === "SOCHEM-26-RW101" || m.title?.toLowerCase().includes("mof")) {
+          file_url = "https://lfnwqbzcwticwdjowsmv.supabase.co/storage/v1/object/public/manuscripts/SOCHEM-26-RW101/manuscript-MOFs_FV.docx"
+        } else if (m.id === "SOMED-26-RW01" || m.title?.toLowerCase().includes("prevent earlier") || m.title?.toLowerCase().includes("acute aortic")) {
+          file_url = "/manuscripts/SOMED-26-RW01-revised-manuscript.docx"
+        } else if (m.file_name) {
+          file_url = `/manuscripts/${m.file_name}`
+        }
+      }
+      return {
+        ...m,
+        ...revMeta,
+        file_url,
+        revised_file_url: revMeta.revised_file_url || m.revised_file_url || (m.id === "SOMED-26-RW01" ? "/manuscripts/SOMED-26-RW01-revised-manuscript.docx" : undefined),
+        rebuttal_file_url: revMeta.rebuttal_file_url || m.rebuttal_file_url || (m.id === "SOMED-26-RW01" ? "/manuscripts/SOMED-26-RW01-rebuttal.docx" : undefined)
+      }
+    })
+  }
+
   const now = Date.now()
   if (now - lastRestrictedTime < RESTRICTION_COOLDOWN_MS) {
-    return getLocalManuscripts()
+    return mergeWithRevisions(getLocalManuscripts())
   }
 
   try {
@@ -184,30 +267,12 @@ export async function getDbManuscripts(): Promise<DbManuscript[]> {
       if (res.status === 402 || res.status === 429) {
         lastRestrictedTime = now
       }
-      return getLocalManuscripts()
+      return mergeWithRevisions(getLocalManuscripts())
     }
 
     const remote = await res.json()
     if (Array.isArray(remote) && remote.length > 0) {
-      // Ensure file_url and file paths are populated for each manuscript
-      const enriched = remote.map((m: any) => {
-        let file_url = m.file_url
-        if (!file_url) {
-          if (m.id === "SOCHEM-26-RW101" || m.title?.toLowerCase().includes("mof")) {
-            file_url = "https://lfnwqbzcwticwdjowsmv.supabase.co/storage/v1/object/public/manuscripts/SOCHEM-26-RW101/manuscript-MOFs_FV.docx"
-          } else if (m.id === "SOMED-26-RW01" || m.title?.toLowerCase().includes("prevent earlier") || m.title?.toLowerCase().includes("acute aortic")) {
-            file_url = "/manuscripts/SOMED-26-RW01-revised-manuscript.docx"
-          } else if (m.file_name) {
-            file_url = `/manuscripts/${m.file_name}`
-          }
-        }
-        return {
-          ...m,
-          file_url,
-          revised_file_url: m.revised_file_url || (m.id === "SOMED-26-RW01" ? "/manuscripts/SOMED-26-RW01-revised-manuscript.docx" : undefined),
-          rebuttal_file_url: m.rebuttal_file_url || (m.id === "SOMED-26-RW01" ? "/manuscripts/SOMED-26-RW01-rebuttal.docx" : undefined)
-        }
-      })
+      const enriched = mergeWithRevisions(remote)
       // Sync local file with enriched records
       saveLocalManuscripts(enriched)
       return enriched
@@ -216,11 +281,11 @@ export async function getDbManuscripts(): Promise<DbManuscript[]> {
     lastRestrictedTime = now
     console.warn("Supabase fetch fallback to local:", error)
   }
-  return getLocalManuscripts()
+  return mergeWithRevisions(getLocalManuscripts())
 }
 
 // Server-side helper to insert or update a manuscript
-export async function upsertDbManuscript(manuscript: Partial<DbManuscript>): Promise<DbManuscript | null> {
+export async function upsertDbManuscript(manuscript: Partial<DbManuscript> & Record<string, any>): Promise<DbManuscript | null> {
   const localList = getLocalManuscripts()
   const existingIdx = localList.findIndex(m => m.id === manuscript.id)
   const fullRecord: DbManuscript = {
@@ -240,6 +305,29 @@ export async function upsertDbManuscript(manuscript: Partial<DbManuscript>): Pro
   }
   saveLocalManuscripts(localList)
 
+  // Extract SQL-safe payload and revision metadata
+  const sqlPayload: Record<string, any> = {}
+  const revPayload: Record<string, any> = {}
+  for (const [k, v] of Object.entries(fullRecord)) {
+    const snakeK = toSnakeKey(k)
+    if (VALID_SQL_MANUSCRIPT_COLUMNS.has(snakeK) && v !== undefined) {
+      sqlPayload[snakeK] = v
+    }
+    if (REVISION_METADATA_KEYS.has(snakeK) && v !== undefined) {
+      revPayload[snakeK] = v
+    }
+  }
+
+  if (Object.keys(revPayload).length > 0) {
+    try {
+      const revMap = await readEditorialData<Record<string, any>>("revisions.json", {})
+      revMap[fullRecord.id] = { ...(revMap[fullRecord.id] || {}), ...revPayload, updated_at: fullRecord.updated_at }
+      await writeEditorialData("revisions.json", revMap)
+    } catch (e) {
+      console.warn("Could not persist revision metadata:", e)
+    }
+  }
+
   // Try to sync to Supabase if not on restriction cooldown
   const now = Date.now()
   if (now - lastRestrictedTime >= RESTRICTION_COOLDOWN_MS) {
@@ -252,15 +340,21 @@ export async function upsertDbManuscript(manuscript: Partial<DbManuscript>): Pro
           "Content-Type": "application/json",
           Prefer: "resolution=merge-duplicates,return=representation",
         },
-        body: JSON.stringify(fullRecord),
+        body: JSON.stringify(sqlPayload),
         cache: "no-store",
       })
 
-      if (!res.ok && (res.status === 402 || res.status === 429)) {
-        lastRestrictedTime = now
-      } else if (res.ok) {
+      if (!res.ok) {
+        if (res.status === 402 || res.status === 429) {
+          lastRestrictedTime = now
+        } else {
+          const errTxt = await res.text().catch(() => "")
+          console.warn(`Supabase upsert returned HTTP ${res.status}:`, errTxt)
+        }
+      } else {
         const data = await res.json()
-        return Array.isArray(data) ? data[0] : data
+        const row = Array.isArray(data) ? data[0] : data
+        return { ...row, ...revPayload }
       }
     } catch (e) {
       console.warn("Could not sync upsert to Supabase, persisted locally:", e)
@@ -270,55 +364,48 @@ export async function upsertDbManuscript(manuscript: Partial<DbManuscript>): Pro
   return fullRecord
 }
 
-// Server-side helper to update manuscript status
+// Server-side helper to update manuscript status and/or revision files
 export async function updateDbManuscriptStatus(id: string, updates: Partial<DbManuscript> & Record<string, any>): Promise<boolean> {
+  const updatedAtIso = new Date().toISOString()
   const localList = getLocalManuscripts()
   const idx = localList.findIndex(m => m.id === id)
   if (idx >= 0) {
     localList[idx] = {
       ...localList[idx],
       ...updates,
-      updated_at: new Date().toISOString()
+      updated_at: updatedAtIso
     }
     saveLocalManuscripts(localList)
   }
 
-  const validColumns = new Set([
-    "id", "title", "journal", "status", "date",
-    "author_first_name", "author_last_name", "author_name", "author_email",
-    "author_affiliation", "author_country", "author_orcid", "co_authors",
-    "article_type", "submission_stage", "abstract", "keywords",
-    "file_name", "file_size", "file_url", "revised_file_url", "rebuttal_file_url",
-    "cover_letter", "ethics_irb", "funding_grant", "data_doi",
-    "integrity_status", "plagiarism_score", "ai_score",
-    "editor_assigned", "assigned_editor_name", "reviewers",
-    "created_at", "updated_at"
-  ])
+  const sanitizedSql: Record<string, any> = {}
+  const revisionUpdates: Record<string, any> = {}
 
-  const sanitized: Record<string, any> = {}
   for (const [k, v] of Object.entries(updates)) {
-    const snakeK = k
-      .replace(/assignedEditorName/g, "assigned_editor_name")
-      .replace(/editorAssigned/g, "editor_assigned")
-      .replace(/submissionStage/g, "submission_stage")
-      .replace(/articleType/g, "article_type")
-      .replace(/authorName/g, "author_name")
-      .replace(/authorEmail/g, "author_email")
-      .replace(/authorAffiliation/g, "author_affiliation")
-      .replace(/authorCountry/g, "author_country")
-      .replace(/authorOrcid/g, "author_orcid")
-      .replace(/fileName/g, "file_name")
-      .replace(/fileSize/g, "file_size")
-      .replace(/fileUrl/g, "file_url")
-      .replace(/revisedFileUrl/g, "revised_file_url")
-      .replace(/rebuttalFileUrl/g, "rebuttal_file_url")
-      .replace(/updatedAt/g, "updated_at")
-
-    if (validColumns.has(snakeK)) {
-      sanitized[snakeK] = v
+    const snakeK = toSnakeKey(k)
+    if (VALID_SQL_MANUSCRIPT_COLUMNS.has(snakeK) && v !== undefined) {
+      sanitizedSql[snakeK] = v
+    }
+    if (REVISION_METADATA_KEYS.has(snakeK) && v !== undefined && v !== null) {
+      revisionUpdates[snakeK] = v
     }
   }
-  sanitized.updated_at = new Date().toISOString()
+  sanitizedSql.updated_at = updatedAtIso
+
+  // Always persist extended revision/rebuttal/supplementary metadata to editorial360_data/revisions.json
+  if (Object.keys(revisionUpdates).length > 0) {
+    try {
+      const revMap = await readEditorialData<Record<string, any>>("revisions.json", {})
+      revMap[id] = {
+        ...(revMap[id] || {}),
+        ...revisionUpdates,
+        updated_at: updatedAtIso
+      }
+      await writeEditorialData("revisions.json", revMap)
+    } catch (e) {
+      console.warn("Could not save extended revision metadata to storage:", e)
+    }
+  }
 
   const now = Date.now()
   if (now - lastRestrictedTime >= RESTRICTION_COOLDOWN_MS) {
@@ -331,12 +418,17 @@ export async function updateDbManuscriptStatus(id: string, updates: Partial<DbMa
           "Content-Type": "application/json",
           Prefer: "return=representation",
         },
-        body: JSON.stringify(sanitized),
+        body: JSON.stringify(sanitizedSql),
         cache: "no-store",
       })
 
-      if (!res.ok && (res.status === 402 || res.status === 429)) {
-        lastRestrictedTime = now
+      if (!res.ok) {
+        if (res.status === 402 || res.status === 429) {
+          lastRestrictedTime = now
+        } else {
+          const errTxt = await res.text().catch(() => "")
+          console.warn(`Supabase PATCH returned HTTP ${res.status} for ${id}:`, errTxt)
+        }
       }
       return true
     } catch (e) {

@@ -774,6 +774,7 @@ export function EditorWorkspace({
         }
         return initialManuscripts.map(m => {
           if ((isGongUser || isKanthlalUser) && (m.id === "SOMED-26-RW01" || m.title?.toLowerCase().includes("prevent earlier"))) {
+            const keepStatus = m.status === "Accepted" || m.status === "Rejected" || m.status === "Revision Under Evaluation"
             return {
               ...m,
               assignedEditorName: isKanthlalUser ? "S. K. Kanthlal, M.Pharm., Ph.D." : "Weihua Gong, M.D., Ph.D.",
@@ -781,8 +782,8 @@ export function EditorWorkspace({
               previousEditorName: isKanthlalUser ? "Weihua Gong, M.D., Ph.D." : (m as any).previousEditorName,
               handlingEditorComments: isKanthlalUser ? DEFAULT_MEDICINE_MANUSCRIPT.handlingEditorComments : (m as any).handlingEditorComments,
               handlingEditorDecision: isKanthlalUser ? "Minor Revision Required" : (m as any).handlingEditorDecision,
-              status: m.status === "Accepted" || m.status === "Rejected" ? m.status : "Revision Required",
-              submissionStage: "Round 2 Minor Revision Requested",
+              status: keepStatus ? m.status : "Revision Required",
+              submissionStage: m.status === "Revision Under Evaluation" ? (m.submissionStage || "Revision Under Evaluation (Round 2)") : "Round 2 Minor Revision Requested",
               editorAssigned: true
             }
           }
@@ -4317,60 +4318,29 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
             {revisionTab === "rebuttal" && (
               <div className="space-y-2.5">
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#131418] border border-slate-200 dark:border-[#272832] flex items-center justify-between text-xs">
-                  <div className="font-semibold text-slate-800 dark:text-slate-200">
-                    Author Response Letter (All 4 remarks addressed)
+                  <div className="font-semibold text-slate-800 dark:text-slate-200 truncate pr-2">
+                    {(selectedRevisionForEvaluation as any)?.rebuttalFileName || "Author Point-by-Point Response Letter"}
                   </div>
-                  <Button
-                    onClick={() => triggerToast("✓ Downloading complete author rebuttal letter PDF...")}
-                    variant="outline"
-                    className="text-xs h-7 px-2.5 cursor-pointer font-semibold"
+                  <a
+                    href={(selectedRevisionForEvaluation as any)?.rebuttalFileUrl || "/manuscripts/SOMED-26-RW01-rebuttal.docx"}
+                    download={(selectedRevisionForEvaluation as any)?.rebuttalFileName || `${selectedRevisionForEvaluation?.id || "Manuscript"}_Response_to_Reviewers.docx`}
+                    onClick={() => triggerToast("✓ Downloading author response document...")}
+                    className="inline-flex items-center text-xs h-7 px-2.5 cursor-pointer font-semibold rounded-md border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#18191e] hover:bg-slate-50 dark:hover:bg-slate-800 shrink-0"
                   >
-                    <Download className="h-3 w-3 mr-1" />
+                    <Download className="h-3 w-3 mr-1 text-[#0b99ff]" />
                     Download Letter
-                  </Button>
+                  </a>
                 </div>
 
-                <div className="space-y-2">
-                  <div className="p-3 rounded-xl border border-slate-200 dark:border-[#272832] bg-white dark:bg-[#131418] space-y-1">
-                    <div className="font-bold text-slate-900 dark:text-white flex items-center justify-between">
-                      <span className="text-[#0b99ff]">Point 1: Baseline Calibration (Reviewer 1)</span>
-                      <span className="text-[10px] text-emerald-600 bg-emerald-50 dark:bg-emerald-950 px-2 py-0.2 rounded font-semibold border border-emerald-200">Resolved ✓</span>
-                    </div>
-                    <p className="text-slate-600 dark:text-slate-400 italic text-[11px]">
-                      &ldquo;We thank Reviewer 1. We re-calibrated baseline measurements across the 48-hour longitudinal window and updated Figure 3 and Section 3.2.&rdquo;
-                    </p>
+                {(selectedRevisionForEvaluation as any)?.rebuttalText ? (
+                  <div className="p-3.5 rounded-xl border border-slate-200 dark:border-[#272832] bg-white dark:bg-[#131418] text-slate-700 dark:text-slate-300 text-xs whitespace-pre-wrap leading-relaxed">
+                    {(selectedRevisionForEvaluation as any).rebuttalText}
                   </div>
-
-                  <div className="p-3 rounded-xl border border-slate-200 dark:border-[#272832] bg-white dark:bg-[#131418] space-y-1">
-                    <div className="font-bold text-slate-900 dark:text-white flex items-center justify-between">
-                      <span className="text-[#0b99ff]">Point 2: Figure 3 Print Contrast (Reviewer 1)</span>
-                      <span className="text-[10px] text-emerald-600 bg-emerald-50 dark:bg-emerald-950 px-2 py-0.2 rounded font-semibold border border-emerald-200">Resolved ✓</span>
-                    </div>
-                    <p className="text-slate-600 dark:text-slate-400 italic text-[11px]">
-                      &ldquo;Expanded annotations and enhanced dynamic range across Panels B and C in high-resolution vector format.&rdquo;
-                    </p>
+                ) : (
+                  <div className="p-3.5 rounded-xl border border-slate-200 dark:border-[#272832] bg-white dark:bg-[#131418] text-slate-600 dark:text-slate-400 text-xs">
+                    Full itemized response to all Handling Editor and Referee critiques has been uploaded in the attached document above.
                   </div>
-
-                  <div className="p-3 rounded-xl border border-slate-200 dark:border-[#272832] bg-white dark:bg-[#131418] space-y-1">
-                    <div className="font-bold text-slate-900 dark:text-white flex items-center justify-between">
-                      <span className="text-[#0b99ff]">Point 3: Demographic Stratification (Reviewer 2)</span>
-                      <span className="text-[10px] text-emerald-600 bg-emerald-50 dark:bg-emerald-950 px-2 py-0.2 rounded font-semibold border border-emerald-200">Resolved ✓</span>
-                    </div>
-                    <p className="text-slate-600 dark:text-slate-400 italic text-[11px]">
-                      &ldquo;Added Supplementary Table S2 detailing demographic cohort stratification criteria across urban and regional clinics.&rdquo;
-                    </p>
-                  </div>
-
-                  <div className="p-3 rounded-xl border border-slate-200 dark:border-[#272832] bg-white dark:bg-[#131418] space-y-1">
-                    <div className="font-bold text-slate-900 dark:text-white flex items-center justify-between">
-                      <span className="text-[#0b99ff]">Point 4: Typographic Corrections (Reviewer 2)</span>
-                      <span className="text-[10px] text-emerald-600 bg-emerald-50 dark:bg-emerald-950 px-2 py-0.2 rounded font-semibold border border-emerald-200">Resolved ✓</span>
-                    </div>
-                    <p className="text-slate-600 dark:text-slate-400 italic text-[11px]">
-                      &ldquo;Corrected bibliographic and typographical inconsistencies on page 8 as noted.&rdquo;
-                    </p>
-                  </div>
-                </div>
+                )}
               </div>
             )}
 
@@ -4380,16 +4350,24 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                 {[
                   { 
                     name: (selectedRevisionForEvaluation as any)?.revisedFileName || (selectedRevisionForEvaluation as any)?.fileName || "Revised_Manuscript_Clean_V2.docx", 
-                    type: "Clean Revised Manuscript Document (Submitted by Author)", 
-                    size: (selectedRevisionForEvaluation as any)?.revisedFileSize || (selectedRevisionForEvaluation as any)?.fileSize || "38.6 KB",
-                    url: (selectedRevisionForEvaluation as any)?.revisedFileUrl || (selectedRevisionForEvaluation as any)?.fileUrl || (selectedRevisionForEvaluation?.id === "SOCHEM-26-RW101" ? "/manuscripts/SOCHEM-26-RW101-manuscript.docx" : selectedRevisionForEvaluation?.id === "SOMED-26-RW01" ? "/manuscripts/SOMED-26-RW01-manuscript.docx" : "/downloads/Scholarly_Open_Manuscript_Template.txt")
+                    type: "Revised Manuscript Document (Submitted by Author)", 
+                    size: (selectedRevisionForEvaluation as any)?.revisedFileSize || (selectedRevisionForEvaluation as any)?.fileSize || "2.0 MB",
+                    url: (selectedRevisionForEvaluation as any)?.revisedFileUrl || (selectedRevisionForEvaluation as any)?.fileUrl || (selectedRevisionForEvaluation?.id === "SOCHEM-26-RW101" ? "/manuscripts/SOCHEM-26-RW101-manuscript.docx" : selectedRevisionForEvaluation?.id === "SOMED-26-RW01" ? "/manuscripts/SOMED-26-RW01-revised-manuscript.docx" : "/downloads/Scholarly_Open_Manuscript_Template.txt")
                   },
                   { 
                     name: (selectedRevisionForEvaluation as any)?.rebuttalFileName || "Response_to_Reviewers_Document.docx", 
-                    type: "Separate Response to Reviewers / Point-by-Point Rebuttal Document (Submitted by Author)", 
-                    size: (selectedRevisionForEvaluation as any)?.rebuttalFileSize || "28.4 KB", 
-                    url: (selectedRevisionForEvaluation as any)?.rebuttalFileUrl || (selectedRevisionForEvaluation?.id === "SOMED-26-RW01" ? "/manuscripts/SOMED-26-RW01-manuscript.docx" : "/downloads/Scholarly_Open_Manuscript_Template.txt")
-                  }
+                    type: "Response to Reviewers / Point-by-Point Rebuttal Document", 
+                    size: (selectedRevisionForEvaluation as any)?.rebuttalFileSize || "24 KB", 
+                    url: (selectedRevisionForEvaluation as any)?.rebuttalFileUrl || (selectedRevisionForEvaluation?.id === "SOMED-26-RW01" ? "/manuscripts/SOMED-26-RW01-rebuttal.docx" : "/downloads/Scholarly_Open_Manuscript_Template.txt")
+                  },
+                  ...((selectedRevisionForEvaluation as any)?.supplementaryFileUrl || (selectedRevisionForEvaluation as any)?.supplementaryFileName
+                    ? [{
+                        name: (selectedRevisionForEvaluation as any)?.supplementaryFileName || "Supplementary_Authorship_Form.docx",
+                        type: "Supplementary File / Signed Authorship Change Request Form",
+                        size: (selectedRevisionForEvaluation as any)?.supplementaryFileSize || "133 KB",
+                        url: (selectedRevisionForEvaluation as any)?.supplementaryFileUrl || "/downloads/Scholarly_Open_Manuscript_Template.txt"
+                      }]
+                    : [])
                 ].map((file, i) => (
                   <div key={i} className="p-3 rounded-xl border border-slate-200 dark:border-[#272832] bg-white dark:bg-[#131418] flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5 truncate">
@@ -5507,13 +5485,46 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                             <Download className="h-4 w-4" />
                           </a>
                         </div>
+                        {/* Supplementary / Signed Authorship Form (when uploaded) */}
+                        {((selectedPaperForDetail as any)?.supplementaryFileUrl || (selectedPaperForDetail as any)?.supplementaryFileName) && (
+                          <div className="p-4 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/90 dark:border-amber-800/60 flex items-center justify-between hover:border-amber-500 transition-all">
+                            <div className="flex items-center gap-3">
+                              <div className="h-10 w-10 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-xs shrink-0">
+                                DOCX
+                              </div>
+                              <div className="space-y-0.5 overflow-hidden">
+                                <div className="flex items-center gap-2">
+                                  <h5 className="font-bold text-slate-900 dark:text-white truncate text-xs">
+                                    {(selectedPaperForDetail as any)?.supplementaryFileName || "Authorship_Change_Request_Form.docx"}
+                                  </h5>
+                                  <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-900/60 px-2 py-0.5 rounded-full">
+                                    Authorship / Supp
+                                  </span>
+                                </div>
+                                <p className="text-[11px] text-amber-700 dark:text-amber-400">
+                                  {(selectedPaperForDetail as any)?.supplementaryFileSize || "133 KB"} &bull; Signed Authorship Change Request / Supplementary Document
+                                </p>
+                              </div>
+                            </div>
+                            <a
+                              href={(selectedPaperForDetail as any)?.supplementaryFileUrl || "/downloads/Scholarly_Open_Manuscript_Template.txt"}
+                              download={(selectedPaperForDetail as any)?.supplementaryFileName || "Authorship_Change_Request_Form.docx"}
+                              className="p-2 rounded-lg bg-white dark:bg-[#1e2027] border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 hover:text-amber-800 transition-colors cursor-pointer"
+                              title="Download Supplementary / Authorship Form"
+                            >
+                              <Download className="h-4 w-4" />
+                            </a>
+                          </div>
+                        )}
                       </div>
 
                       {/* Explicit Notice: No Fake Assets */}
-                      <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#131418] border border-dashed border-slate-200 dark:border-[#272832] text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2.5">
-                        <AlertCircle className="h-4 w-4 text-amber-500 shrink-0" />
-                        <span>No supplementary data tables, figure archives, or external repository links were provided with this submission (verified by peer review evaluation).</span>
-                      </div>
+                      {!(selectedPaperForDetail as any)?.supplementaryFileUrl && !(selectedPaperForDetail as any)?.supplementaryFileName && (
+                        <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#131418] border border-dashed border-slate-200 dark:border-[#272832] text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2.5">
+                          <AlertCircle className="h-4 w-4 text-amber-500 shrink-0" />
+                          <span>No supplementary data tables, figure archives, or external repository links were provided with this submission (verified by peer review evaluation).</span>
+                        </div>
+                      )}
                     </div>
                   )}
 

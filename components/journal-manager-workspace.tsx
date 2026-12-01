@@ -171,6 +171,9 @@ export interface JmManuscript {
   rebuttalFileSize?: string
   rebuttalFileUrl?: string
   rebuttalText?: string
+  supplementaryFileName?: string
+  supplementaryFileSize?: string
+  supplementaryFileUrl?: string
   previousEditorName?: string
   handlingEditorComments?: string
   handlingEditorDecision?: string
@@ -2979,15 +2982,16 @@ scholarlyopen@gmail.com | https://scholarlyopen.org`
     }
 
     return list.map(m => {
-      // Ensure SOMED-26-RW01 has active reviewers and keeps assignedEditorName if appointed
+      // Ensure SOMED-26-RW01 has active reviewers and keeps assignedEditorName & Revision Under Evaluation status
       if (m.id === "SOMED-26-RW01" || m.title?.includes("Prevent Earlier")) {
         const cleanRev = ["Dr. Praveen Nagula", "Dr. Ragab Aziza", "Dr. German J. Chaud", "Ikeda N"]
+        const keepStatus = m.status === "Accepted" || m.status === "Rejected" || m.status === "Revision Under Evaluation"
         return {
           ...m,
           id: "SOMED-26-RW01",
           journal: "Scholarly Open: Medicine",
-          status: m.status === "Accepted" || m.status === "Rejected" ? m.status : "Revision Required",
-          submissionStage: "Round 2 Minor Revision Requested",
+          status: keepStatus ? m.status : "Revision Required",
+          submissionStage: m.status === "Revision Under Evaluation" ? (m.submissionStage || "Revision Under Evaluation (Round 2)") : "Round 2 Minor Revision Requested",
           authorName: "Dr. Sam Lee",
           authorEmail: (m.authorEmail && !m.authorEmail.includes("vane")) ? m.authorEmail : "Applied.EBM.Institute@proton.me",
           fileName: m.fileName || "Sam_Lee_Acute_Aortic_Dissection_EBM_Manuscript.docx",
@@ -5197,26 +5201,41 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                                   </Button>
                                 </>
                               ) : ms.status === "Revision Under Evaluation" ? (
-                                <Button
-                                  size="sm"
-                                  onClick={() => {
-                                    setSelectedRevisionManuscript(ms)
-                                    const isMedAortic = ms.id === "SOMED-26-RW01" || ms.title?.toLowerCase().includes("aortic")
-                                    const defaultRevs = isMedAortic
-                                      ? ["Dr. Praveen Nagula", "Dr. Chaud GJ"]
-                                      : ((initialReviews || []).filter(r => (r.paperId || (r as any).manuscriptId) === ms.id).map(r => r.reviewerName).filter(Boolean).length > 0
-                                          ? Array.from(new Set((initialReviews || []).filter(r => (r.paperId || (r as any).manuscriptId) === ms.id).map(r => r.reviewerName).filter(Boolean)))
-                                          : (ms.reviewers && ms.reviewers.length > 0 ? ms.reviewers : []))
-                                    setSelectedRound2Reviewers(defaultRevs)
-                                    setEditorRoutingNote(`Revised version of ${ms.id} has been submitted by ${ms.authorName || 'Author'}. File completeness verified. Routed to Handling Editor for final evaluation.`)
-                                    setRevisionActionSuccess(null)
-                                    setIsRevisionModalOpen(true)
-                                  }}
-                                  className="h-8 text-xs font-bold bg-[#0b99ff] hover:bg-[#0088e0] text-white px-3 rounded-lg cursor-pointer shadow-2xs"
-                                >
-                                  <Sliders className="h-3.5 w-3.5 mr-1" />
-                                  Manage Revision
-                                </Button>
+                                <>
+                                  <Button
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => {
+                                      setSelectedManuscript(ms)
+                                      setIsPreQualityModalOpen(true)
+                                    }}
+                                    className="h-8 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-slate-900 border-slate-200 dark:border-slate-800 px-3 rounded-lg cursor-pointer flex items-center gap-1.5"
+                                    title="View Submission Dossier & All Revision Files"
+                                  >
+                                    <FileText className="h-3.5 w-3.5 text-slate-500" />
+                                    <span>Dossier</span>
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    onClick={() => {
+                                      setSelectedRevisionManuscript(ms)
+                                      const isMedAortic = ms.id === "SOMED-26-RW01" || ms.title?.toLowerCase().includes("aortic")
+                                      const defaultRevs = isMedAortic
+                                        ? ["Dr. Praveen Nagula", "Dr. Chaud GJ"]
+                                        : ((initialReviews || []).filter(r => (r.paperId || (r as any).manuscriptId) === ms.id).map(r => r.reviewerName).filter(Boolean).length > 0
+                                            ? Array.from(new Set((initialReviews || []).filter(r => (r.paperId || (r as any).manuscriptId) === ms.id).map(r => r.reviewerName).filter(Boolean)))
+                                            : (ms.reviewers && ms.reviewers.length > 0 ? ms.reviewers : []))
+                                      setSelectedRound2Reviewers(defaultRevs)
+                                      setEditorRoutingNote(`Revised version of ${ms.id} has been submitted by ${ms.authorName || 'Author'}. File completeness verified. Routed to Handling Editor for final evaluation.`)
+                                      setRevisionActionSuccess(null)
+                                      setIsRevisionModalOpen(true)
+                                    }}
+                                    className="h-8 text-xs font-bold bg-[#0b99ff] hover:bg-[#0088e0] text-white px-3 rounded-lg cursor-pointer shadow-2xs"
+                                  >
+                                    <Sliders className="h-3.5 w-3.5 mr-1" />
+                                    Manage Revision
+                                  </Button>
+                                </>
                               ) : isAccepted ? (
                                 <Button
                                   size="sm"
@@ -9836,33 +9855,112 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
             })()}
 
             {/* Download Files List for JM */}
-            <div className="space-y-1.5">
-              <span className="font-bold text-slate-800 dark:text-slate-200 text-xs">
-                Submitted Manuscript Files (1):
-              </span>
-              <div className="grid grid-cols-1 gap-2">
-                <a
-                  href={selectedManuscript?.fileUrl || (selectedManuscript?.id === "SOCHEM-26-RW101" ? "/manuscripts/SOCHEM-26-RW101-manuscript.docx" : selectedManuscript?.id === "SOMED-26-RW01" ? "/manuscripts/SOMED-26-RW01-manuscript.docx" : selectedManuscript?.revisedFileUrl || "/downloads/Scholarly_Open_Manuscript_Template.txt")}
-                  download={selectedManuscript?.fileName || (selectedManuscript?.id === "SOCHEM-26-RW101" ? "manuscript-MOFs_FV.docx" : selectedManuscript?.id === "SOMED-26-RW01" ? "Sam_Lee_Acute_Aortic_Dissection_EBM_Manuscript.docx" : `${selectedManuscript?.id || "Manuscript"}_Main_Document.docx`)}
-                  className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between hover:border-[#0b99ff] transition-all text-slate-700 dark:text-slate-300 font-medium"
-                >
-                  <div className="flex items-center gap-2 truncate">
-                    <FileText className="h-3.5 w-3.5 text-[#0b99ff] shrink-0" />
-                    <div className="truncate">
-                      <span className="truncate block font-semibold">
-                        {selectedManuscript?.fileName || (selectedManuscript?.id === "SOMED-26-RW01" ? "Sam_Lee_Acute_Aortic_Dissection_EBM_Manuscript.docx" : "Main Manuscript (.docx)")}
-                      </span>
-                      <span className="text-[10px] text-slate-400 block font-mono">
-                        {selectedManuscript?.fileSize || (selectedManuscript?.id === "SOMED-26-RW01" ? "38.6 KB" : "2.4 MB")} &bull; Original Author Word Submission
-                      </span>
-                    </div>
+            {(() => {
+              const attachedCount =
+                1 +
+                (selectedManuscript?.revisedFileUrl && selectedManuscript?.revisedFileUrl !== selectedManuscript?.fileUrl ? 1 : 0) +
+                (selectedManuscript?.rebuttalFileUrl ? 1 : 0) +
+                (selectedManuscript?.supplementaryFileUrl || selectedManuscript?.supplementaryFileName ? 1 : 0)
+
+              return (
+                <div className="space-y-1.5">
+                  <span className="font-bold text-slate-800 dark:text-slate-200 text-xs">
+                    Submitted Manuscript Files ({attachedCount}):
+                  </span>
+                  <div className="grid grid-cols-1 gap-2">
+                    {/* Revised / Current Manuscript File */}
+                    {selectedManuscript?.revisedFileUrl && (
+                      <a
+                        href={selectedManuscript.revisedFileUrl}
+                        download={selectedManuscript.revisedFileName || `${selectedManuscript.id}_Revised_Manuscript.docx`}
+                        className="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/25 border border-emerald-200 dark:border-emerald-800/60 flex items-center justify-between hover:border-emerald-500 transition-all text-emerald-900 dark:text-emerald-200 font-medium"
+                      >
+                        <div className="flex items-center gap-2 truncate">
+                          <FileCheck2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                          <div className="truncate">
+                            <span className="truncate block font-semibold">
+                              {selectedManuscript.revisedFileName || selectedManuscript.fileName || "Revised Manuscript (.docx)"}
+                            </span>
+                            <span className="text-[10px] text-emerald-700/80 dark:text-emerald-300/80 block font-mono">
+                              {selectedManuscript.revisedFileSize || selectedManuscript.fileSize || "2.0 MB"} &bull; Latest Revised Manuscript Submission
+                            </span>
+                          </div>
+                        </div>
+                        <Download className="h-3.5 w-3.5 text-emerald-600 shrink-0 ml-1" />
+                      </a>
+                    )}
+
+                    {/* Response to Reviewers / Rebuttal File */}
+                    {selectedManuscript?.rebuttalFileUrl && (
+                      <a
+                        href={selectedManuscript.rebuttalFileUrl}
+                        download={selectedManuscript.rebuttalFileName || `${selectedManuscript.id}_Response_to_Reviewers.docx`}
+                        className="p-2.5 rounded-xl bg-sky-50/70 dark:bg-sky-950/25 border border-sky-200 dark:border-sky-800/60 flex items-center justify-between hover:border-[#0b99ff] transition-all text-slate-700 dark:text-slate-200 font-medium"
+                      >
+                        <div className="flex items-center gap-2 truncate">
+                          <FileText className="h-3.5 w-3.5 text-[#0b99ff] shrink-0" />
+                          <div className="truncate">
+                            <span className="truncate block font-semibold">
+                              {selectedManuscript.rebuttalFileName || "Response_to_Reviewers.docx"}
+                            </span>
+                            <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-mono">
+                              {selectedManuscript.rebuttalFileSize || "24 KB"} &bull; Point-by-Point Response to Reviewers
+                            </span>
+                          </div>
+                        </div>
+                        <Download className="h-3.5 w-3.5 text-[#0b99ff] shrink-0 ml-1" />
+                      </a>
+                    )}
+
+                    {/* Supplementary / Signed Authorship Change Request Form */}
+                    {(selectedManuscript?.supplementaryFileUrl || selectedManuscript?.supplementaryFileName) && (
+                      <a
+                        href={selectedManuscript.supplementaryFileUrl || "/downloads/Scholarly_Open_Manuscript_Template.txt"}
+                        download={selectedManuscript.supplementaryFileName || "Authorship_Change_Request_Form.docx"}
+                        className="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/25 border border-amber-200 dark:border-amber-800/60 flex items-center justify-between hover:border-amber-500 transition-all text-amber-950 dark:text-amber-200 font-medium"
+                      >
+                        <div className="flex items-center gap-2 truncate">
+                          <ShieldCheck className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                          <div className="truncate">
+                            <span className="truncate block font-semibold">
+                              {selectedManuscript.supplementaryFileName || "Supplementary / Authorship Form"}
+                            </span>
+                            <span className="text-[10px] text-amber-700/80 dark:text-amber-300/80 block font-mono">
+                              {selectedManuscript.supplementaryFileSize || "133 KB"} &bull; Supplementary / Signed Authorship Form
+                            </span>
+                          </div>
+                        </div>
+                        <Download className="h-3.5 w-3.5 text-amber-600 shrink-0 ml-1" />
+                      </a>
+                    )}
+
+                    {/* Original / Primary Manuscript File */}
+                    {(!selectedManuscript?.revisedFileUrl || selectedManuscript?.revisedFileUrl !== selectedManuscript?.fileUrl) && (
+                      <a
+                        href={selectedManuscript?.fileUrl || (selectedManuscript?.id === "SOCHEM-26-RW101" ? "/manuscripts/SOCHEM-26-RW101-manuscript.docx" : selectedManuscript?.id === "SOMED-26-RW01" ? "/manuscripts/SOMED-26-RW01-manuscript.docx" : selectedManuscript?.revisedFileUrl || "/downloads/Scholarly_Open_Manuscript_Template.txt")}
+                        download={selectedManuscript?.fileName || (selectedManuscript?.id === "SOCHEM-26-RW101" ? "manuscript-MOFs_FV.docx" : selectedManuscript?.id === "SOMED-26-RW01" ? "Sam_Lee_Acute_Aortic_Dissection_EBM_Manuscript.docx" : `${selectedManuscript?.id || "Manuscript"}_Main_Document.docx`)}
+                        className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between hover:border-[#0b99ff] transition-all text-slate-700 dark:text-slate-300 font-medium"
+                      >
+                        <div className="flex items-center gap-2 truncate">
+                          <FileText className="h-3.5 w-3.5 text-[#0b99ff] shrink-0" />
+                          <div className="truncate">
+                            <span className="truncate block font-semibold">
+                              {selectedManuscript?.fileName || (selectedManuscript?.id === "SOMED-26-RW01" ? "Sam_Lee_Acute_Aortic_Dissection_EBM_Manuscript.docx" : "Main Manuscript (.docx)")}
+                            </span>
+                            <span className="text-[10px] text-slate-400 block font-mono">
+                              {selectedManuscript?.fileSize || (selectedManuscript?.id === "SOMED-26-RW01" ? "38.6 KB" : "2.4 MB")} &bull; Author Word Submission
+                            </span>
+                          </div>
+                        </div>
+                        <Download className="h-3 w-3 text-slate-400 shrink-0 ml-1 hover:text-[#0b99ff]" />
+                      </a>
+                    )}
                   </div>
-                  <Download className="h-3 w-3 text-slate-400 shrink-0 ml-1 hover:text-[#0b99ff]" />
-                </a>
-              </div>
-              <p className="text-[11px] text-slate-400 italic">
-                * Author did not provide supplementary figures, raw data tables, or external archives with this submission.
-              </p>
+                  {!selectedManuscript?.supplementaryFileUrl && !selectedManuscript?.supplementaryFileName && (
+                    <p className="text-[11px] text-slate-400 italic">
+                      * Author did not provide supplementary figures, raw data tables, or external archives with this submission.
+                    </p>
+                  )}
 
               {/* Upload or replace manuscript Word document option */}
               <div className="pt-1.5">
@@ -9899,6 +9997,8 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                 </label>
               </div>
             </div>
+              )
+            })()}
 
             {/* Manual Check list */}
             {(() => {
@@ -13278,7 +13378,7 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-blue-950 dark:text-blue-300 text-[11px] flex items-center gap-1.5">
                       <FileCheck2 className="h-3.5 w-3.5 text-[#0b99ff]" />
-                      Handling Editor Track (Unblinded) · Prof. Weihua Gong
+                      Handling Editor Track (Unblinded) · {selectedRevisionManuscript?.assignedEditorName || "S. K. Kanthlal, M.Pharm., Ph.D."}
                     </span>
                     <span className="text-[10px] bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded-full font-medium">
                       Author PII Included
@@ -13302,18 +13402,18 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                         <label htmlFor="chk-editor-manuscript" className="flex items-center gap-1.5 truncate cursor-pointer select-none">
                           <FileText className="h-3.5 w-3.5 text-[#0b99ff] shrink-0" />
                           <div className="truncate">
-                            <span className="font-semibold text-slate-800 dark:text-slate-200 text-xs truncate block">
-                              Revised Manuscript (.docx)
+                            <span className="font-semibold text-slate-800 dark:text-slate-200 text-xs truncate block" title={selectedRevisionManuscript?.revisedFileName || "Revised Manuscript (.docx)"}>
+                              {selectedRevisionManuscript?.revisedFileName || "Revised Manuscript (.docx)"}
                             </span>
                             <span className="text-[10px] text-slate-400 block font-mono">
-                              84.1 KB
+                              {selectedRevisionManuscript?.revisedFileSize || selectedRevisionManuscript?.fileSize || "2.0 MB"}
                             </span>
                           </div>
                         </label>
                       </div>
                       <a
-                        href={selectedRevisionManuscript?.id === "SOMED-26-RW01" ? "/manuscripts/SOMED-26-RW01-revised-manuscript.docx" : (selectedRevisionManuscript?.revisedFileUrl || "/downloads/Scholarly_Open_Manuscript_Template.txt")}
-                        download={selectedRevisionManuscript?.id === "SOMED-26-RW01" ? "SOMED-26-RW01_Revised_Manuscript_Unblinded.docx" : `${selectedRevisionManuscript?.id || "Manuscript"}_Clean_Revision.docx`}
+                        href={selectedRevisionManuscript?.revisedFileUrl || selectedRevisionManuscript?.fileUrl || (selectedRevisionManuscript?.id === "SOMED-26-RW01" ? "/manuscripts/SOMED-26-RW01-revised-manuscript.docx" : "/downloads/Scholarly_Open_Manuscript_Template.txt")}
+                        download={selectedRevisionManuscript?.revisedFileName || `${selectedRevisionManuscript?.id || "Manuscript"}_Clean_Revision.docx`}
                         title="Download Unblinded Manuscript"
                         className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors ml-1 shrink-0"
                       >
@@ -13338,18 +13438,18 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                         <label htmlFor="chk-editor-rebuttal" className="flex items-center gap-1.5 truncate cursor-pointer select-none">
                           <FileText className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
                           <div className="truncate">
-                            <span className="font-semibold text-slate-800 dark:text-slate-200 text-xs truncate block">
-                              Author Rebuttal (.docx)
+                            <span className="font-semibold text-slate-800 dark:text-slate-200 text-xs truncate block" title={selectedRevisionManuscript?.rebuttalFileName || "Author Rebuttal (.docx)"}>
+                              {selectedRevisionManuscript?.rebuttalFileName || "Author Rebuttal (.docx)"}
                             </span>
                             <span className="text-[10px] text-slate-400 block font-mono">
-                              25.8 KB
+                              {selectedRevisionManuscript?.rebuttalFileSize || "24 KB"}
                             </span>
                           </div>
                         </label>
                       </div>
                       <a
-                        href={selectedRevisionManuscript?.id === "SOMED-26-RW01" ? "/manuscripts/SOMED-26-RW01-rebuttal.docx" : (selectedRevisionManuscript?.rebuttalFileUrl || "/downloads/Scholarly_Open_Manuscript_Template.txt")}
-                        download={selectedRevisionManuscript?.id === "SOMED-26-RW01" ? "SOMED-26-RW01_Author_Rebuttal_Unblinded.docx" : `${selectedRevisionManuscript?.id || "Manuscript"}_Response_to_Reviewers.docx`}
+                        href={selectedRevisionManuscript?.rebuttalFileUrl || (selectedRevisionManuscript?.id === "SOMED-26-RW01" ? "/manuscripts/SOMED-26-RW01-rebuttal.docx" : "/downloads/Scholarly_Open_Manuscript_Template.txt")}
+                        download={selectedRevisionManuscript?.rebuttalFileName || `${selectedRevisionManuscript?.id || "Manuscript"}_Response_to_Reviewers.docx`}
                         title="Download Unblinded Rebuttal"
                         className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors ml-1 shrink-0"
                       >
@@ -13357,6 +13457,31 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                       </a>
                     </div>
                   </div>
+
+                  {/* Supplementary / Signed Authorship Change Request Form */}
+                  {(selectedRevisionManuscript?.supplementaryFileUrl || selectedRevisionManuscript?.supplementaryFileName) && (
+                    <div className="flex items-center justify-between p-2 rounded-lg border border-amber-300/80 dark:border-amber-800/60 bg-amber-50/70 dark:bg-amber-950/30">
+                      <div className="flex items-center gap-2 truncate">
+                        <ShieldCheck className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                        <div className="truncate">
+                          <span className="font-semibold text-amber-950 dark:text-amber-200 text-xs truncate block">
+                            {selectedRevisionManuscript.supplementaryFileName || "Authorship Change Request Form (.docx)"}
+                          </span>
+                          <span className="text-[10px] text-amber-700 dark:text-amber-300 block font-mono">
+                            {selectedRevisionManuscript.supplementaryFileSize || "133 KB"} &bull; Signed Authorship Change Form (Editorial Oversight)
+                          </span>
+                        </div>
+                      </div>
+                      <a
+                        href={selectedRevisionManuscript.supplementaryFileUrl || "/downloads/Scholarly_Open_Manuscript_Template.txt"}
+                        download={selectedRevisionManuscript.supplementaryFileName || "Authorship_Change_Request_Form.docx"}
+                        title="Download Supplementary / Authorship Form"
+                        className="p-1 rounded hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-700 dark:text-amber-300 transition-colors ml-1 shrink-0"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                      </a>
+                    </div>
+                  )}
                 </div>
 
                 {/* Track B: Reviewer Copy (Blinded / Anonymized for Double-Blind Review) */}
@@ -13389,18 +13514,18 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                           <FileCheck2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                           <div className="truncate">
                             <span className="font-semibold text-slate-800 dark:text-slate-200 text-xs truncate block">
-                              Blinded Manuscript (.docx)
+                              {selectedRevisionManuscript?.revisedFileName || "Blinded Manuscript (.docx)"}
                             </span>
                             <span className="text-[10px] text-slate-400 block font-mono">
-                              84.1 KB
+                              {selectedRevisionManuscript?.revisedFileSize || "2.0 MB"}
                             </span>
                           </div>
                         </label>
                       </div>
                       <a
-                        href={selectedRevisionManuscript?.id === "SOMED-26-RW01" ? "/manuscripts/SOMED-26-RW01-revised-manuscript-blinded.docx" : (selectedRevisionManuscript?.revisedFileUrl || "/downloads/Scholarly_Open_Manuscript_Template.txt")}
-                        download={selectedRevisionManuscript?.id === "SOMED-26-RW01" ? "SOMED-26-RW01_Revised_Manuscript_Blinded.docx" : `${selectedRevisionManuscript?.id || "Manuscript"}_Blinded_Revision.docx`}
-                        title="Download Blinded Manuscript"
+                        href={selectedRevisionManuscript?.revisedFileUrl || (selectedRevisionManuscript?.id === "SOMED-26-RW01" ? "/manuscripts/SOMED-26-RW01-revised-manuscript-blinded.docx" : "/downloads/Scholarly_Open_Manuscript_Template.txt")}
+                        download={selectedRevisionManuscript?.revisedFileName || `${selectedRevisionManuscript?.id || "Manuscript"}_Blinded_Revision.docx`}
+                        title="Download Manuscript"
                         className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors ml-1 shrink-0"
                       >
                         <Download className="h-3.5 w-3.5" />
@@ -13425,18 +13550,18 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                           <FileText className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                           <div className="truncate">
                             <span className="font-semibold text-slate-800 dark:text-slate-200 text-xs truncate block">
-                              Blinded Rebuttal (.docx)
+                              {selectedRevisionManuscript?.rebuttalFileName || "Blinded Rebuttal (.docx)"}
                             </span>
                             <span className="text-[10px] text-slate-400 block font-mono">
-                              25.8 KB
+                              {selectedRevisionManuscript?.rebuttalFileSize || "24 KB"}
                             </span>
                           </div>
                         </label>
                       </div>
                       <a
-                        href={selectedRevisionManuscript?.id === "SOMED-26-RW01" ? "/manuscripts/SOMED-26-RW01-rebuttal-blinded.docx" : (selectedRevisionManuscript?.rebuttalFileUrl || "/downloads/Scholarly_Open_Manuscript_Template.txt")}
-                        download={selectedRevisionManuscript?.id === "SOMED-26-RW01" ? "SOMED-26-RW01_Author_Rebuttal_Blinded.docx" : `${selectedRevisionManuscript?.id || "Manuscript"}_Blinded_Rebuttal.docx`}
-                        title="Download Blinded Rebuttal"
+                        href={selectedRevisionManuscript?.rebuttalFileUrl || (selectedRevisionManuscript?.id === "SOMED-26-RW01" ? "/manuscripts/SOMED-26-RW01-rebuttal-blinded.docx" : "/downloads/Scholarly_Open_Manuscript_Template.txt")}
+                        download={selectedRevisionManuscript?.rebuttalFileName || `${selectedRevisionManuscript?.id || "Manuscript"}_Blinded_Rebuttal.docx`}
+                        title="Download Rebuttal"
                         className="p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors ml-1 shrink-0"
                       >
                         <Download className="h-3.5 w-3.5" />
@@ -13492,8 +13617,9 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                       const directAccessUrl = `${baseUrl}/editorial360?action=handling_editor&id=${encodeURIComponent(ms.id)}&journal=${encodeURIComponent(journalName)}&email=${encodeURIComponent(editor.email)}&name=${encodeURIComponent(editor.name)}`
 
                       const editorFilesSummary = [
-                        selectedEditorPackageFiles.unblindedManuscript ? "• Revised Manuscript (.docx): Clean Revised Manuscript (Author details included)" : null,
-                        selectedEditorPackageFiles.unblindedRebuttal ? "• Author Rebuttal (.docx): Comprehensive Point-by-Point Response to Reviewers (Letterhead included)" : null,
+                        selectedEditorPackageFiles.unblindedManuscript ? `• Revised Manuscript (.docx): ${ms.revisedFileName || "Revised Manuscript"} (${ms.revisedFileSize || ms.fileSize || "Attached"})` : null,
+                        selectedEditorPackageFiles.unblindedRebuttal ? `• Author Rebuttal (.docx): ${ms.rebuttalFileName || "Response to Reviewers"} (${ms.rebuttalFileSize || "Attached"})` : null,
+                        ms.supplementaryFileName ? `• Supplementary / Authorship Change Form: ${ms.supplementaryFileName} (${ms.supplementaryFileSize || "Attached"})` : null,
                       ].filter(Boolean).join("\n") || "• (No revision files attached)"
 
                       setIsRevisionModalOpen(false)

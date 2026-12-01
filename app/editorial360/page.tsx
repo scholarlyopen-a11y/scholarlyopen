@@ -1493,12 +1493,13 @@ export default function Editorial360Page() {
           if (exists) {
             updated = prev.map(m => {
               if (m.id === claimId || (claimId === "SOMED-26-RW01" && (m.id === "SOMED-26-RW01" || m.title?.toLowerCase().includes("prevent earlier") || m.title?.toLowerCase().includes("aortic")))) {
+                const keepStatus = m.status === "Revision Under Evaluation" || m.status === "Accepted" || m.status === "Rejected"
                 return {
                   ...INITIAL_MEDICINE_MANUSCRIPT,
                   ...m,
                   id: claimId,
-                  status: "Revision Required",
-                  submissionStage: "Round 2 Minor Revision Requested",
+                  status: keepStatus ? m.status : "Revision Required",
+                  submissionStage: keepStatus ? (m.submissionStage || "Revision Under Evaluation (Round 2)") : "Round 2 Minor Revision Requested",
                   authorName: claimName,
                   author: claimName,
                   authorEmail: claimEmail,
@@ -2048,12 +2049,13 @@ export default function Editorial360Page() {
             } else {
               cleanSubmissions = cleanSubmissions.map(m => {
                 if (m.id === "SOMED-26-RW01" || m.title?.toLowerCase().includes("prevent earlier") || m.title?.toLowerCase().includes("aortic")) {
+                  const keepStatus = m.status === "Revision Under Evaluation" || m.status === "Accepted" || m.status === "Rejected"
                   return {
                     ...INITIAL_MEDICINE_MANUSCRIPT,
                     ...m,
                     id: "SOMED-26-RW01",
-                    status: "Revision Required",
-                    submissionStage: "Round 2 Minor Revision Requested",
+                    status: keepStatus ? m.status : "Revision Required",
+                    submissionStage: keepStatus ? (m.submissionStage || "Revision Under Evaluation (Round 2)") : "Round 2 Minor Revision Requested",
                     authorName: "Dr. Sam Lee",
                     author: "Dr. Sam Lee",
                     authorEmail: "Applied.EBM.Institute@proton.me",
@@ -5709,29 +5711,36 @@ Specific comments to the Author(s):
     })
 
     // Cloud sync — include file_url & revised metadata so Handling Editor & JM see it in real-time
-    fetch("/api/editorial360/manuscripts", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        id: revisionPaperId,
-        status: "Revision Under Evaluation",
-        file_name: finalFileName,
-        file_size: finalFileSize,
-        file_url: finalFileUrl || null,
-        revised_file_name: finalFileName,
-        revised_file_size: finalFileSize,
-        revised_file_url: finalFileUrl || null,
-        rebuttal_file_name: finalRebuttalName || null,
-        rebuttal_file_url: finalRebuttalUrl || null,
-        rebuttal_text: revisionRebuttal || null,
-        supplementary_file_name: finalSupplementaryName || null,
-        supplementary_file_size: finalSupplementarySize || null,
-        supplementary_file_url: finalSupplementaryUrl || null,
-        cover_letter: revisionCoverLetter || null,
-        updatedAt: nowIso,
-        date: nowIso
+    try {
+      await fetch("/api/editorial360/manuscripts", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: revisionPaperId,
+          status: "Revision Under Evaluation",
+          submission_stage: "Revision Under Evaluation (Round 2)",
+          file_name: finalFileName,
+          file_size: finalFileSize,
+          file_url: finalFileUrl || null,
+          revised_file_name: finalFileName,
+          revised_file_size: finalFileSize,
+          revised_file_url: finalFileUrl || null,
+          rebuttal_file_name: finalRebuttalName || null,
+          rebuttal_file_size: finalRebuttalSize || null,
+          rebuttal_file_url: finalRebuttalUrl || null,
+          rebuttal_text: revisionRebuttal || null,
+          supplementary_file_name: finalSupplementaryName || null,
+          supplementary_file_size: finalSupplementarySize || null,
+          supplementary_file_url: finalSupplementaryUrl || null,
+          revision_date: nowIso,
+          cover_letter: revisionCoverLetter || null,
+          updatedAt: nowIso,
+          date: nowIso
+        })
       })
-    }).catch(e => console.error("Cloud revision sync failed:", e))
+    } catch (e) {
+      console.error("Cloud revision sync failed:", e)
+    }
 
     // Send Automated Submission Confirmation / Acknowledgment Email to Author (Requirement 2b)
     if (authorEmailToSend) {
@@ -10148,18 +10157,21 @@ Specific comments to the Author(s):
                                                   {m.journal} · {m.date}
                                                 </span>
                                                 <span className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-xs font-semibold border ${
-                                                  m.id === "SOMED-26-RW01" || isRevisionAction ? "bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200/80 dark:border-amber-800/60" :
-                                                  isAccepted ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/60" :
-                                                  isRevisionUnderEval ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/60" :
+                                                  isAccepted || isRevisionUnderEval ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/60" :
+                                                  (m.id === "SOMED-26-RW01" || isRevisionAction) ? "bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200/80 dark:border-amber-800/60" :
                                                   isReview ? "bg-sky-50 dark:bg-sky-950/50 text-[#0b99ff] dark:text-sky-300 border-sky-200/80 dark:border-sky-800/60" :
                                                   "bg-slate-100 dark:bg-[#15161b] text-slate-600 dark:text-slate-400 border-slate-200 dark:border-[#272832]"
                                                 }`}>
                                                   <span className={`h-1.5 w-1.5 rounded-full ${
-                                                    m.id === "SOMED-26-RW01" || isRevisionAction ? "bg-amber-500" :
                                                     isAccepted || isRevisionUnderEval ? "bg-emerald-500" :
+                                                    (m.id === "SOMED-26-RW01" || isRevisionAction) ? "bg-amber-500" :
                                                     isReview ? "bg-[#0b99ff]" : "bg-slate-400"
                                                   }`} />
-                                                  {m.id === "SOMED-26-RW01" || isRevisionAction ? (isDe ? "Revision erforderlich (R2)" : "Round 2 Revision Required") : translateStatus(m.status)}
+                                                  {isRevisionUnderEval
+                                                    ? (isDe ? "Revision eingereicht (in Prüfung)" : "Revision Under Evaluation ✓")
+                                                    : (m.id === "SOMED-26-RW01" || isRevisionAction)
+                                                    ? (isDe ? "Revision erforderlich (R2)" : "Round 2 Revision Required")
+                                                    : translateStatus(m.status)}
                                                 </span>
                                                 {(isFrancis || m.id === "SOCHEM-26-RW101" || m.authorEmail?.toLowerCase().includes("verpoort")) && (
                                                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300/80 dark:border-emerald-700/60">
@@ -10222,8 +10234,9 @@ Specific comments to the Author(s):
                                         <tbody className="divide-y divide-slate-100 dark:divide-[#272832] text-xs">
                                           {paginatedManuscripts.map((m) => {
                                             const isAccepted = m.status === "Accepted"
-                                            const isRevision = m.status === "Revision Required" || m.status === "Revision Under Evaluation" || m.id === "SOMED-26-RW01"
-                                            const isReview = (m.status.includes("Review") || m.status === "Awaiting Initial Check") && !isRevision
+                                            const isRevisionUnderEval = m.status === "Revision Under Evaluation"
+                                            const isRevision = !isRevisionUnderEval && (m.status === "Revision Required" || m.id === "SOMED-26-RW01")
+                                            const isReview = (m.status.includes("Review") || m.status === "Awaiting Initial Check") && !isRevision && !isRevisionUnderEval
 
                                             return (
                                               <tr 
@@ -10243,17 +10256,19 @@ Specific comments to the Author(s):
                                                 </td>
                                                 <td className="px-4 py-3.5 whitespace-nowrap">
                                                   <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border ${
-                                                    isAccepted ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/60" :
+                                                    isAccepted || isRevisionUnderEval ? "bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/60" :
                                                     isRevision ? "bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border-amber-200/80 dark:border-amber-800/60" :
                                                     isReview ? "bg-sky-50 dark:bg-sky-950/50 text-[#0b99ff] dark:text-sky-300 border-sky-200/80 dark:border-sky-800/60" :
                                                     "bg-slate-100 dark:bg-[#15161b] text-slate-600 dark:text-slate-400 border-slate-200 dark:border-[#272832]"
                                                   }`}>
                                                     <span className={`h-1.5 w-1.5 rounded-full ${
-                                                      isAccepted ? "bg-emerald-500" :
+                                                      isAccepted || isRevisionUnderEval ? "bg-emerald-500" :
                                                       isRevision ? "bg-amber-500" :
                                                       isReview ? "bg-[#0b99ff]" : "bg-slate-400"
                                                     }`} />
-                                                    {m.id === "SOMED-26-RW01" || m.submissionStage?.includes("Round 2")
+                                                    {isRevisionUnderEval
+                                                      ? (isDe ? "Revision eingereicht (in Prüfung)" : "Revision Under Evaluation ✓")
+                                                      : (m.id === "SOMED-26-RW01" || m.submissionStage?.includes("Round 2"))
                                                       ? (isDe ? "R2-Revision erforderlich" : "Round 2 Revision Required")
                                                       : translateStatus(m.status)}
                                                   </span>
