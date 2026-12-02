@@ -4,7 +4,7 @@ import { NextResponse } from "next/server"
 
 // Supabase Storage upload endpoint for manuscript files, revision documents, etc.
 // Files are uploaded to the 'manuscripts' Supabase Storage bucket via REST API.
-// A permanent public URL is returned, stored in the manuscripts table,
+// A permanent public URL is returned, stored in the manuscripts table & revisions registry,
 // making the file visible to all users regardless of browser/device.
 
 import fs from "fs"
@@ -27,7 +27,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: false, error: "No file provided" }, { status: 400 })
     }
 
-    // Validate file type
+    // Validate file type (MIME + extension fallback for scanned images & DOCX)
     const allowedTypes = [
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document", // .docx
       "application/msword",
@@ -36,9 +36,20 @@ export async function POST(req: Request) {
       "image/png",
       "image/webp",
     ]
-    if (!allowedTypes.includes(file.type)) {
+    const ext = file.name.split(".").pop()?.toLowerCase() || ""
+    const extToMime: Record<string, string> = {
+      docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      doc: "application/msword",
+      pdf: "application/pdf",
+      jpg: "image/jpeg",
+      jpeg: "image/jpeg",
+      png: "image/png",
+      webp: "image/webp",
+    }
+    const resolvedMime = allowedTypes.includes(file.type) ? file.type : extToMime[ext]
+    if (!resolvedMime) {
       return NextResponse.json(
-        { ok: false, error: `Unsupported file type: ${file.type}. Please upload DOCX, PDF, or image files.` },
+        { ok: false, error: `Unsupported file type (${file.type || ext || "unknown"}). Please upload DOCX, DOC, PDF, JPG, PNG, or WEBP files.` },
         { status: 400 }
       )
     }
@@ -66,7 +77,7 @@ export async function POST(req: Request) {
         const uploadRes = await fetch(uploadUrl, {
           method: "POST",
           headers: {
-            "Content-Type": file.type,
+            "Content-Type": resolvedMime,
             "apikey": SUPABASE_SERVICE_KEY,
             "Authorization": `Bearer ${SUPABASE_SERVICE_KEY}`,
             "x-upsert": "true",
@@ -108,7 +119,7 @@ export async function POST(req: Request) {
       fileUrl: publicUrl,
       fileName: file.name,
       fileSize: file.size < 1024 * 1024
-        ? `${Math.round(file.size / 1024)} KB`
+        ? `${Math.max(1, Math.round(file.size / 1024))} KB`
         : `${(file.size / (1024 * 1024)).toFixed(1)} MB`,
       storagePath,
     })

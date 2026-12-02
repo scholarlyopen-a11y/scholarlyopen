@@ -35,7 +35,8 @@ const REVISION_METADATA_KEYS = new Set([
   "supplementary_file_name",
   "supplementary_file_size",
   "supplementary_file_url",
-  "revision_date"
+  "revision_date",
+  "revision_history"
 ])
 
 function toSnakeKey(k: string): string {
@@ -63,6 +64,7 @@ function toSnakeKey(k: string): string {
     .replace(/supplementaryFileSize/g, "supplementary_file_size")
     .replace(/supplementaryFileUrl/g, "supplementary_file_url")
     .replace(/revisionDate/g, "revision_date")
+    .replace(/revisionHistory/g, "revision_history")
     .replace(/updatedAt/g, "updated_at")
 }
 
@@ -393,12 +395,20 @@ export async function updateDbManuscriptStatus(id: string, updates: Partial<DbMa
   sanitizedSql.updated_at = updatedAtIso
 
   // Always persist extended revision/rebuttal/supplementary metadata to editorial360_data/revisions.json
-  if (Object.keys(revisionUpdates).length > 0) {
+  const newHistoryEntry = updates.revision_history_entry || updates.revisionHistoryEntry
+  if (Object.keys(revisionUpdates).length > 0 || newHistoryEntry) {
     try {
       const revMap = await readEditorialData<Record<string, any>>("revisions.json", {})
+      const existingEntry = revMap[id] || {}
+      const existingHistory = Array.isArray(existingEntry.revision_history) ? existingEntry.revision_history : []
+      const updatedHistory = newHistoryEntry
+        ? [newHistoryEntry, ...existingHistory].slice(0, 20)
+        : (revisionUpdates.revision_history || existingHistory)
+
       revMap[id] = {
-        ...(revMap[id] || {}),
+        ...existingEntry,
         ...revisionUpdates,
+        revision_history: updatedHistory,
         updated_at: updatedAtIso
       }
       await writeEditorialData("revisions.json", revMap)

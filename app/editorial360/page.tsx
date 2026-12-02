@@ -184,6 +184,7 @@ interface Manuscript {
   supplementaryFileSize?: string
   supplementaryFileUrl?: string
   revisionDate?: string
+  revisionHistory?: any[]
   updatedAt?: string
   lastActivity?: string
   coverLetter?: string
@@ -1974,6 +1975,7 @@ export default function Editorial360Page() {
               supplementaryFileSize: m.supplementary_file_size,
               supplementaryFileUrl: m.supplementary_file_url,
               revisionDate: m.revision_date || (m.id === "SOMED-26-RW01" ? "2026-10-21T07:30:00.000Z" : undefined),
+              revisionHistory: Array.isArray(m.revision_history) ? m.revision_history : undefined,
               coverLetter: m.cover_letter,
               ethicsIrb: m.ethics_irb,
               fundingGrant: m.funding_grant,
@@ -2217,6 +2219,7 @@ export default function Editorial360Page() {
               supplementaryFileSize: m.supplementary_file_size,
               supplementaryFileUrl: m.supplementary_file_url,
               revisionDate: m.revision_date || (m.id === "SOMED-26-RW01" ? "2026-10-21T07:30:00.000Z" : undefined),
+              revisionHistory: Array.isArray(m.revision_history) ? m.revision_history : undefined,
               coverLetter: m.cover_letter,
               ethicsIrb: m.ethics_irb,
               fundingGrant: m.funding_grant,
@@ -5577,16 +5580,40 @@ Specific comments to the Author(s):
   }
 
   const handleUploadRevision = async () => {
+    const targetPaper = manuscripts.find(m => m.id === revisionPaperId)
     const isAortic = revisionPaperId === "SOMED-26-RW01" || revisionPaperId?.toLowerCase().includes("rw01")
-    const finalFileName = revisionFileName || (isAortic ? "Sam_Lee_Acute_Aortic_Dissection_EBM_Manuscript_R1.docx" : "Revised_Manuscript_V2.pdf")
-    const finalFileSize = revisionFileSize || (isAortic ? "42.4 KB" : "2.8 MB")
-    const finalRebuttalName = rebuttalFileName || (revisionRebuttal ? "Response_to_Reviewers_SOMED-26-RW01.docx" : (isAortic ? "Response_to_Reviewers_SOMED-26-RW01.docx" : ""))
-    const finalRebuttalSize = rebuttalFileSize || "18.5 KB"
+    const isFollowUpCorrection = Boolean(targetPaper?.status === "Revision Under Evaluation" || targetPaper?.supplementaryFileUrl)
     const nowIso = new Date().toISOString()
-    let finalFileUrl: string | undefined = isAortic ? "/manuscripts/SOMED-26-RW01-manuscript.docx" : undefined
-    let finalRebuttalUrl: string | undefined = isAortic ? "/manuscripts/SOMED-26-RW01-manuscript.docx" : undefined
 
-    // Upload revised manuscript file to Supabase Storage
+    // Preserve already-uploaded cloud files unless replaced in this submission
+    const finalFileName =
+      revisionFileName ||
+      targetPaper?.revisedFileName ||
+      targetPaper?.fileName ||
+      (isAortic ? "Sam_Lee_Acute_Aortic_Dissection_EBM_Manuscript_R1.docx" : "Revised_Manuscript_V2.pdf")
+    const finalFileSize =
+      revisionFileSize ||
+      targetPaper?.revisedFileSize ||
+      targetPaper?.fileSize ||
+      (isAortic ? "42.4 KB" : "2.8 MB")
+    const finalRebuttalName =
+      rebuttalFileName ||
+      targetPaper?.rebuttalFileName ||
+      (revisionRebuttal ? "Response_to_Reviewers_SOMED-26-RW01.docx" : (isAortic ? "Response_to_Reviewers_SOMED-26-RW01.docx" : ""))
+    const finalRebuttalSize =
+      rebuttalFileSize ||
+      targetPaper?.rebuttalFileSize ||
+      "24 KB"
+
+    let finalFileUrl: string | undefined =
+      targetPaper?.revisedFileUrl ||
+      targetPaper?.fileUrl ||
+      (isAortic ? "/manuscripts/SOMED-26-RW01-revised-manuscript.docx" : undefined)
+    let finalRebuttalUrl: string | undefined =
+      targetPaper?.rebuttalFileUrl ||
+      (isAortic ? "/manuscripts/SOMED-26-RW01-rebuttal.docx" : undefined)
+
+    // Upload revised manuscript file to Supabase Storage if newly attached
     if (revisionFile) {
       try {
         const formData = new FormData()
@@ -5613,7 +5640,7 @@ Specific comments to the Author(s):
       }
     }
 
-    // Upload separate response to reviewers document if attached
+    // Upload separate response to reviewers document if newly attached
     if (rebuttalFile) {
       try {
         const formData = new FormData()
@@ -5640,9 +5667,9 @@ Specific comments to the Author(s):
       }
     }
 
-    let finalSupplementaryName = supplementaryFileName
-    let finalSupplementarySize = supplementaryFileSize
-    let finalSupplementaryUrl = ""
+    let finalSupplementaryName = supplementaryFileName || targetPaper?.supplementaryFileName || ""
+    let finalSupplementarySize = supplementaryFileSize || targetPaper?.supplementaryFileSize || ""
+    let finalSupplementaryUrl = targetPaper?.supplementaryFileUrl || ""
 
     if (supplementaryFile) {
       try {
@@ -5670,8 +5697,32 @@ Specific comments to the Author(s):
       }
     }
 
+    const incomingRebuttalTrimmed = revisionRebuttal.trim()
+    const incomingCoverTrimmed = revisionCoverLetter.trim()
+    const combinedRebuttalText =
+      incomingRebuttalTrimmed && targetPaper?.rebuttalText && !targetPaper.rebuttalText.includes(incomingRebuttalTrimmed) && isFollowUpCorrection
+        ? `[Follow-Up Clarification & Corrections — ${new Date(nowIso).toLocaleDateString()}]:\n${incomingRebuttalTrimmed}\n\n---\n${targetPaper.rebuttalText}`
+        : (incomingRebuttalTrimmed || targetPaper?.rebuttalText || "")
+
+    const uploadedParts = [
+      revisionFile ? `Manuscript: ${finalFileName}` : null,
+      rebuttalFile ? `Rebuttal: ${finalRebuttalName}` : null,
+      supplementaryFile ? `Supplementary / Signed Form: ${finalSupplementaryName}` : null,
+    ].filter(Boolean)
+
+    const revisionHistoryEntry = {
+      timestamp: nowIso,
+      label: uploadedParts.length > 0 ? uploadedParts.join(" · ") : "Author Clarification / Follow-up Note",
+      revisedFileName: finalFileName,
+      revisedFileUrl: finalFileUrl,
+      rebuttalFileName: finalRebuttalName,
+      rebuttalFileUrl: finalRebuttalUrl,
+      supplementaryFileName: finalSupplementaryName,
+      supplementaryFileUrl: finalSupplementaryUrl,
+      note: incomingCoverTrimmed || incomingRebuttalTrimmed || undefined
+    }
+
     // Resolve author metadata for automated email confirmation
-    const targetPaper = manuscripts.find(m => m.id === revisionPaperId)
     const authorEmailToSend = targetPaper?.authorEmail || (isAortic ? "Applied.EBM.Institute@proton.me" : email)
     const authorNameToGreet = targetPaper?.authorName || targetPaper?.author || (isAortic ? "Dr. Sam Lee" : "Author")
     const targetPaperTitle = targetPaper?.title || (isAortic ? "Prevent Earlier, Recognize Sooner, Treat Faster: A Proposed Evidence-Based Medicine–Integrated Rapid Response Framework (EBM-IRRF) for Acute Aortic Dissection" : "Submitted Manuscript")
@@ -5681,6 +5732,7 @@ Specific comments to the Author(s):
       const updated: Manuscript[] = prev.map(m => m.id === revisionPaperId ? { 
         ...m, 
         status: "Revision Under Evaluation" as const,
+        submissionStage: isFollowUpCorrection ? "Follow-Up Corrections Submitted (Round 2)" : "Revision Under Evaluation (Round 2)",
         fileName: finalFileName,
         fileSize: finalFileSize,
         fileUrl: finalFileUrl || m.fileUrl,
@@ -5690,12 +5742,13 @@ Specific comments to the Author(s):
         rebuttalFileName: finalRebuttalName || (m as any).rebuttalFileName,
         rebuttalFileSize: finalRebuttalSize,
         rebuttalFileUrl: finalRebuttalUrl || (m as any).rebuttalFileUrl,
-        rebuttalText: revisionRebuttal || (m as any).rebuttalText,
+        rebuttalText: combinedRebuttalText || (m as any).rebuttalText,
         supplementaryFileName: finalSupplementaryName || (m as any).supplementaryFileName,
         supplementaryFileSize: finalSupplementarySize || (m as any).supplementaryFileSize,
         supplementaryFileUrl: finalSupplementaryUrl || (m as any).supplementaryFileUrl,
-        coverLetter: revisionCoverLetter || (m as any).coverLetter,
+        coverLetter: incomingCoverTrimmed || (m as any).coverLetter,
         revisionDate: nowIso,
+        revisionHistory: [revisionHistoryEntry, ...(Array.isArray(m.revisionHistory) ? m.revisionHistory : [])],
         lastActivity: nowIso,
         updatedAt: nowIso,
         date: nowIso
@@ -5718,7 +5771,7 @@ Specific comments to the Author(s):
         body: JSON.stringify({
           id: revisionPaperId,
           status: "Revision Under Evaluation",
-          submission_stage: "Revision Under Evaluation (Round 2)",
+          submission_stage: isFollowUpCorrection ? "Follow-Up Corrections Submitted (Round 2)" : "Revision Under Evaluation (Round 2)",
           file_name: finalFileName,
           file_size: finalFileSize,
           file_url: finalFileUrl || null,
@@ -5728,12 +5781,13 @@ Specific comments to the Author(s):
           rebuttal_file_name: finalRebuttalName || null,
           rebuttal_file_size: finalRebuttalSize || null,
           rebuttal_file_url: finalRebuttalUrl || null,
-          rebuttal_text: revisionRebuttal || null,
+          rebuttal_text: combinedRebuttalText || null,
           supplementary_file_name: finalSupplementaryName || null,
           supplementary_file_size: finalSupplementarySize || null,
           supplementary_file_url: finalSupplementaryUrl || null,
           revision_date: nowIso,
-          cover_letter: revisionCoverLetter || null,
+          revision_history_entry: revisionHistoryEntry,
+          cover_letter: incomingCoverTrimmed || targetPaper?.coverLetter || null,
           updatedAt: nowIso,
           date: nowIso
         })
@@ -5770,7 +5824,9 @@ Specific comments to the Author(s):
         ${finalSupplementaryName ? `<p style="margin: 8px 0 0; font-size: 13px; color: #64748b;"><strong>Supplementary / Authorship Form:</strong> <span style="color: #0f172a; font-weight: 600;">${finalSupplementaryName} (${finalSupplementarySize})</span></p>` : ''}
       </div>
       <p style="font-size: 14px; line-height: 1.6; color: #334155;">
-        We confirm that your revised manuscript and response document have been successfully received and placed on the desk of the <strong>Handling Editor</strong> and <strong>Journal Manager</strong> with status <em>"Revision Under Evaluation"</em>.
+        ${isFollowUpCorrection
+          ? `We confirm that your follow-up clarification and updated file(s) have been received and logged on the desk of the <strong>Journal Manager</strong> for administrative verification prior to forwarding to the Handling Editor (status: <em>"Revision Under Evaluation"</em>). Existing unchanged files in your Round 2 package remain safely preserved.`
+          : `We confirm that your revised manuscript and response document have been successfully received and placed on the desk of the <strong>Handling Editor</strong> and <strong>Journal Manager</strong> with status <em>"Revision Under Evaluation"</em>.`}
       </p>
       <h4 style="font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; color: #475569; margin: 22px 0 8px;">Next Editorial Steps (Publishing Standard Workflow):</h4>
       <ol style="font-size: 13.5px; line-height: 1.6; color: #475569; padding-left: 20px; margin: 0 0 20px;">
@@ -5828,23 +5884,25 @@ Specific comments to the Author(s):
       const journalAlertHtml = `
 <!DOCTYPE html>
 <html>
-<head><meta charset="utf-8"><title>Revision Received - Editorial Office Alert</title></head>
+<head><meta charset="utf-8"><title>${isFollowUpCorrection ? "Follow-Up Correction Received" : "Revision Received"} - Editorial Office Alert</title></head>
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #f8fafc; margin: 0; padding: 24px; color: #1e293b;">
   <div style="max-width: 620px; margin: 0 auto; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);">
     <div style="background: #0f172a; padding: 22px 24px; color: #ffffff;">
-      <div style="font-size: 11px; font-weight: 700; text-transform: lowercase; letter-spacing: 0.05em; color: #38bdf8; margin-bottom: 4px;">editorial360</div>
-      <h1 style="margin: 0; font-size: 18px; font-weight: 700; color: #ffffff;">Revised Manuscript &amp; Rebuttal Received</h1>
+      <div style="font-size: 11px; font-weight: 700; text-transform: lowercase; letter-spacing: 0.05em; color: ${isFollowUpCorrection ? "#fbbf24" : "#38bdf8"}; margin-bottom: 4px;">editorial360 &bull; ${isFollowUpCorrection ? "follow-up correction" : "revision alert"}</div>
+      <h1 style="margin: 0; font-size: 18px; font-weight: 700; color: #ffffff;">${isFollowUpCorrection ? "Follow-Up Clarification / Corrected Files Received" : "Revised Manuscript &amp; Rebuttal Received"}</h1>
       <p style="margin: 4px 0 0; font-size: 12.5px; color: #94a3b8;">${targetJournalName}</p>
     </div>
     <div style="padding: 24px;">
-      <p style="font-size: 14px; margin-top: 0;">Dear <strong>Journal Manager &amp; Handling Editor</strong>,</p>
+      <p style="font-size: 14px; margin-top: 0;">Dear <strong>${isFollowUpCorrection ? "Journal Manager &amp; Editorial Office" : "Journal Manager &amp; Handling Editor"}</strong>,</p>
       <p style="font-size: 13.5px; line-height: 1.6; color: #334155;">
-        A revised manuscript submission and response to reviewers have just been received through <strong>editorial360</strong> and placed into your editorial pipeline for evaluation.
+        ${isFollowUpCorrection
+          ? `Follow-up clarification and/or updated files (such as an updated manuscript with ORCID IDs or a signed Authorship Change Request form) have been submitted through <strong>editorial360</strong> for Journal Manager verification prior to forwarding to the Handling Editor.`
+          : `A revised manuscript submission and response to reviewers have just been received through <strong>editorial360</strong> and placed into your editorial pipeline for evaluation.`}
       </p>
       <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin: 18px 0;">
         <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
           <tr>
-            <td style="padding: 6px 0; color: #64748b; width: 140px; font-weight: 600;">Manuscript ID:</td>
+            <td style="padding: 6px 0; color: #64748b; width: 145px; font-weight: 600;">Manuscript ID:</td>
             <td style="padding: 6px 0; color: #0f172a; font-family: monospace; font-weight: 700;">${revisionPaperId || "SOMED-26-RW01"}</td>
           </tr>
           <tr>
@@ -5856,20 +5914,25 @@ Specific comments to the Author(s):
             <td style="padding: 6px 0; color: #0f172a;">${authorNameToGreet} &lt;${authorEmailToSend}&gt;</td>
           </tr>
           <tr>
-            <td style="padding: 6px 0; color: #64748b; font-weight: 600;">Revised File:</td>
-            <td style="padding: 6px 0; color: #0284c7; font-weight: 600;">${finalFileName} (${finalFileSize})</td>
+            <td style="padding: 6px 0; color: #64748b; font-weight: 600;">Manuscript File:</td>
+            <td style="padding: 6px 0; color: #0284c7; font-weight: 600;">${finalFileUrl ? `<a href="${finalFileUrl}" style="color: #0284c7; text-decoration: underline;">${finalFileName}</a>` : finalFileName} (${finalFileSize})${revisionFile ? ' <strong style="color:#059669;">[UPDATED]</strong>' : ""}</td>
           </tr>
           <tr>
             <td style="padding: 6px 0; color: #64748b; font-weight: 600;">Response Document:</td>
-            <td style="padding: 6px 0; color: #0284c7; font-weight: 600;">${finalRebuttalName || "Attached Response Document"}</td>
+            <td style="padding: 6px 0; color: #0284c7; font-weight: 600;">${finalRebuttalUrl ? `<a href="${finalRebuttalUrl}" style="color: #0284c7; text-decoration: underline;">${finalRebuttalName || "Response Document"}</a>` : (finalRebuttalName || "Attached Response Document")}${rebuttalFile ? ' <strong style="color:#059669;">[UPDATED]</strong>' : ""}</td>
           </tr>
-          ${finalSupplementaryName ? `<tr><td style="padding: 6px 0; color: #64748b; font-weight: 600;">Supplementary / Form:</td><td style="padding: 6px 0; color: #0284c7; font-weight: 600;">${finalSupplementaryName} (${finalSupplementarySize})</td></tr>` : ''}
+          ${finalSupplementaryName ? `<tr><td style="padding: 6px 0; color: #64748b; font-weight: 600;">Supplementary / Form:</td><td style="padding: 6px 0; color: #0284c7; font-weight: 600;">${finalSupplementaryUrl ? `<a href="${finalSupplementaryUrl}" style="color: #0284c7; text-decoration: underline;">${finalSupplementaryName}</a>` : finalSupplementaryName} (${finalSupplementarySize})${supplementaryFile ? ' <strong style="color:#059669;">[UPDATED]</strong>' : ""}</td></tr>` : ''}
           <tr>
-            <td style="padding: 6px 0; color: #64748b; font-weight: 600;">New Status:</td>
-            <td style="padding: 6px 0; color: #059669; font-weight: 700;">Revision Under Evaluation</td>
+            <td style="padding: 6px 0; color: #64748b; font-weight: 600;">Editorial Status:</td>
+            <td style="padding: 6px 0; color: #059669; font-weight: 700;">Revision Under Evaluation${isFollowUpCorrection ? " (Pending JM Forward to Editor)" : ""}</td>
           </tr>
         </table>
       </div>
+      ${(revisionRebuttal.trim() || revisionCoverLetter.trim()) ? `
+      <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 14px; margin: 16px 0;">
+        <p style="margin: 0 0 6px; font-size: 12px; font-weight: 700; color: #92400e; text-transform: uppercase;">Author Message / Clarification Note:</p>
+        <p style="margin: 0; font-size: 13px; color: #451a03; white-space: pre-wrap; line-height: 1.55;">${(revisionCoverLetter.trim() ? `[Cover Letter / Clarification]\n${revisionCoverLetter.trim()}\n\n` : "") + revisionRebuttal.trim()}</p>
+      </div>` : ""}
       <div style="margin: 24px 0; text-align: center;">
         <a href="https://scholarlyopen.org/editorial360" style="display: inline-block; background: #0b99ff; color: #ffffff; padding: 11px 24px; font-size: 13px; font-weight: 700; text-decoration: none; border-radius: 8px;">
           Open Revision Dossier in editorial360 &rarr;
@@ -5884,6 +5947,8 @@ Specific comments to the Author(s):
 </html>
       `
 
+      const alertSubjectPrefix = isFollowUpCorrection ? "[Follow-Up Correction Received]" : "[Revision Received]"
+
       // Notify Journal Office inboxes (e.g. somed@scholarlyopen.org & editor.somed@scholarlyopen.org)
       targetJournalEmails.forEach(targetEmail => {
         fetch("/api/editorial360/email", {
@@ -5894,7 +5959,7 @@ Specific comments to the Author(s):
             recipientName: `${targetJournalName} Editorial Office`,
             journal: targetJournalName,
             campaignType: "journal_office_revision_alert",
-            subject: `[Revision Received] ${revisionPaperId || "SOMED-26-RW01"} - ${targetPaperTitle.slice(0, 50)}...`,
+            subject: `${alertSubjectPrefix} ${revisionPaperId || "SOMED-26-RW01"} - ${targetPaperTitle.slice(0, 50)}...`,
             html: journalAlertHtml
           })
         }).catch(err => console.error("Error sending journal office revision alert to " + targetEmail + ":", err))
@@ -5910,14 +5975,14 @@ Specific comments to the Author(s):
             recipientName: "Editorial Office Desk",
             journal: targetJournalName,
             campaignType: "journal_office_revision_alert",
-            subject: `[Revision Received] ${revisionPaperId || "SOMED-26-RW01"} - ${targetJournalName}`,
+            subject: `${alertSubjectPrefix} ${revisionPaperId || "SOMED-26-RW01"} - ${targetJournalName}`,
             html: journalAlertHtml
           })
         }).catch(err => console.error("Error sending general editorial revision alert:", err))
       }
 
-      // If handling editor has distinct email, notify them directly
-      if (handlingEditorEmail && !targetJournalEmails.includes(handlingEditorEmail)) {
+      // Notify handling editor directly only for initial revisions (hold back during JM pre-check follow-ups until forwarded)
+      if (!isFollowUpCorrection && handlingEditorEmail && !targetJournalEmails.includes(handlingEditorEmail)) {
         fetch("/api/editorial360/email", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -5933,12 +5998,19 @@ Specific comments to the Author(s):
       }
     }
 
-    setSuccess(language === "de" 
-      ? `Überarbeitetes Manuskript "${finalFileName}" und Rebuttal erfolgreich eingereicht! Eingangsbestätigung versendet.`
-      : `Revised manuscript "${finalFileName}" and Response to Reviewers successfully submitted! Confirmation email dispatched.`
+    setSuccess(
+      isFollowUpCorrection
+        ? (language === "de"
+            ? `Nachgereichte Dateien / Klärung für ${revisionPaperId || "Ihr Manuskript"} gespeichert und an das Journal Manager Desk gesendet.`
+            : `Updated files & clarification for ${revisionPaperId || "your manuscript"} saved and dispatched to the Journal Manager desk!`)
+        : (language === "de"
+            ? `Überarbeitetes Manuskript "${finalFileName}" und Rebuttal erfolgreich eingereicht! Eingangsbestätigung versendet.`
+            : `Revised manuscript "${finalFileName}" and Response to Reviewers successfully submitted! Confirmation email dispatched.`)
     )
     setIsRevisionDialogOpen(false)
     setRevisionFile(null)
+    setRevisionFileName("")
+    setRevisionFileSize("")
     setRebuttalFile(null)
     setRebuttalFileName("")
     setRebuttalFileSize("")
@@ -5954,12 +6026,30 @@ Specific comments to the Author(s):
   }
 
   const onTriggerUploadRevision = () => {
+    const targetPaper = manuscripts.find(m => m.id === revisionPaperId)
+    if (!revisionFile && !rebuttalFile && !supplementaryFile && !revisionRebuttal.trim() && !revisionCoverLetter.trim()) {
+      setError(
+        language === "de"
+          ? "Bitte hängen Sie mindestens eine neue/aktualisierte Datei an oder fügen Sie eine schriftliche Klärung hinzu."
+          : "Please attach at least one new or updated file, or enter clarification notes before submitting."
+      )
+      return
+    }
+    const isFollowUp = Boolean(targetPaper?.status === "Revision Under Evaluation" || targetPaper?.supplementaryFileUrl)
     triggerConfirm({
-      title: language === "de" ? "Überarbeitetes Manuskript einreichen?" : "Submit Revised Manuscript & Rebuttal?",
-      message: language === "de"
-        ? "Möchten Sie die überarbeiteten Manuskript-Dateien und die Punkt-für-Punkt-Stellungnahme verbindlich an das Editorial Office übermitteln?"
-        : "Are you sure you want to submit your revised manuscript files and point-by-point rebuttal to the editorial office?",
-      confirmButtonLabel: language === "de" ? "Ja, Revision einreichen" : "Yes, Submit Revision",
+      title: isFollowUp
+        ? (language === "de" ? "Nachgereichte Dateien & Klärung senden?" : "Submit Updated Files & Clarification?")
+        : (language === "de" ? "Überarbeitetes Manuskript einreichen?" : "Submit Revised Manuscript & Rebuttal?"),
+      message: isFollowUp
+        ? (language === "de"
+            ? "Ihre neu hochgeladenen Dateien und Hinweise werden an den Journal Manager übermittelt. Unveränderte Dateien Ihres Pakets bleiben erhalten."
+            : "Your newly attached files and clarification notes will be sent to the Journal Manager desk. Any unchanged files already on file will remain preserved.")
+        : (language === "de"
+            ? "Möchten Sie die überarbeiteten Manuskript-Dateien und die Punkt-für-Punkt-Stellungnahme verbindlich an das Editorial Office übermitteln?"
+            : "Are you sure you want to submit your revised manuscript files and point-by-point rebuttal to the editorial office?"),
+      confirmButtonLabel: isFollowUp
+        ? (language === "de" ? "Ja, an JM übermitteln" : "Yes, Submit to Journal Manager")
+        : (language === "de" ? "Ja, Revision einreichen" : "Yes, Submit Revision"),
       confirmColorClass: "bg-emerald-600 hover:bg-emerald-700",
       onConfirm: handleUploadRevision
     })
@@ -10210,7 +10300,11 @@ Specific comments to the Author(s):
                                                   className="bg-[#0b99ff] hover:bg-[#0077cc] text-white font-semibold text-xs px-4 py-2 rounded-xl cursor-pointer shadow-xs transition-colors flex items-center gap-1.5"
                                                 >
                                                   <Upload className="h-3.5 w-3.5" />
-                                                  <span>{isDe ? "Überarbeitetes Manuskript hochladen" : "Upload Revised Manuscript (R2)"}</span>
+                                                  <span>
+                                                    {isRevisionUnderEval
+                                                      ? (isDe ? "Dateien aktualisieren / hochladen" : "Update / Upload Files")
+                                                      : (isDe ? "Überarbeitetes Manuskript hochladen" : "Upload Revised Manuscript (R2)")}
+                                                  </span>
                                                 </Button>
                                               )}
                                             </div>
@@ -14800,7 +14894,7 @@ Specific comments to the Author(s):
                     {/* Optional: Short Cover Letter / Note to Editor */}
                     <div className="space-y-1 shrink-0 pt-1">
                       <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 flex items-center justify-between">
-                        <span>{language === "de" ? "Begleitschreiben / Anmerkung an den Editor" : "Cover Letter / Note to Editor"}</span>
+                        <span>{language === "de" ? "Begleitschreiben / Anmerkung an den Editor & JM" : "Cover Letter / Clarification Note to JM & Editor"}</span>
                         <span className="text-[10px] text-slate-400 font-normal">({language === "de" ? "Optional" : "Optional"})</span>
                       </label>
                       <textarea
@@ -14809,11 +14903,47 @@ Specific comments to the Author(s):
                         rows={2}
                         className="w-full px-3 py-1.5 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-1 focus:ring-[#0b99ff] resize-none leading-relaxed shadow-2xs font-sans"
                         placeholder={language === "de" 
-                          ? "Optionale kurze Nachricht oder Begleitschreiben an den Handling Editor & das Journal Manager Desk..."
-                          : "Optional brief cover letter or comments to the Handling Editor & Journal Desk..."}
+                          ? "Optionale kurze Nachricht, ORCID-Hinweise oder Klärung an das Journal Manager Desk & den Handling Editor..."
+                          : "Optional brief cover note, authorship/ORCID clarification, or message to the Journal Manager desk..."}
                       />
                     </div>
                   </div>
+
+                  {/* Saved Files Currently on File Banner (non-destructive re-uploads) */}
+                  {(() => {
+                    const activeRevPaper = manuscripts.find(m => m.id === revisionPaperId)
+                    const hasSavedFiles = Boolean(activeRevPaper?.revisedFileName || activeRevPaper?.rebuttalFileName || activeRevPaper?.supplementaryFileName)
+                    if (!hasSavedFiles || !activeRevPaper) return null
+                    return (
+                      <div className="rounded-xl border border-emerald-200/80 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/25 px-3 py-2 text-[11px] shrink-0 space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-bold text-emerald-900 dark:text-emerald-200 flex items-center gap-1.5">
+                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                            <span>
+                              {language === "de" ? "Bereits eingereichte Dateien (bleiben automatisch erhalten)" : "Saved Files Currently on File (preserved unless replaced)"}
+                            </span>
+                          </span>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5 text-[10px] text-emerald-800 dark:text-emerald-300">
+                          {activeRevPaper.revisedFileName && (
+                            <span className="px-2 py-0.5 rounded bg-white/80 dark:bg-slate-900/70 border border-emerald-200 dark:border-emerald-800 font-medium truncate max-w-[230px]" title={activeRevPaper.revisedFileName}>
+                              MS: {activeRevPaper.revisedFileName}
+                            </span>
+                          )}
+                          {activeRevPaper.rebuttalFileName && (
+                            <span className="px-2 py-0.5 rounded bg-white/80 dark:bg-slate-900/70 border border-emerald-200 dark:border-emerald-800 font-medium truncate max-w-[230px]" title={activeRevPaper.rebuttalFileName}>
+                              Rebuttal: {activeRevPaper.rebuttalFileName}
+                            </span>
+                          )}
+                          {activeRevPaper.supplementaryFileName && (
+                            <span className="px-2 py-0.5 rounded bg-white/80 dark:bg-slate-900/70 border border-emerald-200 dark:border-emerald-800 font-medium truncate max-w-[230px]" title={activeRevPaper.supplementaryFileName}>
+                              Form / Supp: {activeRevPaper.supplementaryFileName}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    )
+                  })()}
                   
                   {/* File Upload Grid: Revised Manuscript, Rebuttal File & Supplementary/Authorship Form */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 shrink-0">

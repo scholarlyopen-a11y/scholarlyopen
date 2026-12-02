@@ -187,6 +187,7 @@ export interface JmManuscript {
   fundingGrant?: string
   authorCountry?: string
   wordCount?: number
+  revisionHistory?: any[]
 }
 
 export interface JmReviewFeedback {
@@ -3892,6 +3893,8 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
     const authorEmail = selectedManuscript.authorEmail || "author@university.edu"
     const authorName = selectedManuscript.authorName || "Author"
     const message = queryAuthorMessage || "Please provide high-resolution figures and a signed ethics/COI declaration statement."
+    const originUrl = typeof window !== "undefined" ? window.location.origin : "https://www.scholarlyopen.org"
+    const directUploadUrl = `${originUrl}/editorial360?action=revision&id=${encodeURIComponent(msId)}&email=${encodeURIComponent(authorEmail)}`
 
     openEmailDispatch({
       templateId: "precheck_query",
@@ -3900,10 +3903,10 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
       paperId: msId,
       paperTitle: msTitle,
       journal: selectedManuscript.journal,
-      actionLabel: "Upload Corrected Files",
-      actionUrl: "https://www.scholarlyopen.org/editorial360",
-      defaultSubject: `Technical Pre-Check Query: Action Required for ${msId}`,
-      defaultBody: `Dear ${authorName},\n\nThank you for submitting manuscript ${msId} (${msTitle}) to ${selectedManuscript.journal}.\n\nDuring the initial technical pre-check by our editorial office, the following item(s) require your attention before the paper can proceed to editorial triage:\n\n${message}\n\nPlease log into the editorial360 portal to upload the corrected files.`,
+      actionLabel: "Upload Updated Files & Clarifications",
+      actionUrl: directUploadUrl,
+      defaultSubject: `Editorial Office Query / Missing Items: Action Required for ${msId}`,
+      defaultBody: `Dear ${authorName},\n\nThank you for your submission for manuscript ${msId} (${msTitle}) to ${selectedManuscript.journal}.\n\nBefore forwarding the manuscript to our Handling Editor, our Editorial Office requests the following item(s) / clarification:\n\n${message}\n\nPlease use the link below (or log into editorial360) to upload your updated files, scanned signed form(s), and clarification notes. Any unchanged files already on file will remain preserved.`,
       onConfirmSend: async (data: any) => {
         setIsQueryAuthorOpen(false)
         setIsPreQualityModalOpen(false)
@@ -9967,6 +9970,56 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                     </p>
                   )}
 
+                  {/* Upload & Revision Version History */}
+                  {Array.isArray(selectedManuscript?.revisionHistory) && selectedManuscript.revisionHistory.length > 0 && (
+                    <details className="mt-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 px-3 py-2 text-xs">
+                      <summary className="font-semibold text-slate-700 dark:text-slate-200 cursor-pointer select-none flex items-center justify-between">
+                        <span>Upload &amp; Submission History ({selectedManuscript.revisionHistory.length} version{selectedManuscript.revisionHistory.length > 1 ? "s" : ""})</span>
+                        {selectedManuscript.revisionDate && (
+                          <span className="text-[10px] font-mono text-slate-500">
+                            Latest: {new Date(selectedManuscript.revisionDate).toLocaleString()}
+                          </span>
+                        )}
+                      </summary>
+                      <div className="mt-2 space-y-2 border-t border-slate-200 dark:border-slate-800 pt-2 max-h-44 overflow-y-auto">
+                        {selectedManuscript.revisionHistory.map((entry: any, idx: number) => (
+                          <div key={idx} className="p-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 space-y-1">
+                            <div className="flex items-center justify-between text-[11px]">
+                              <span className="font-bold text-slate-800 dark:text-slate-100">
+                                {entry.type === "follow_up_correction" ? "Follow-Up Correction / Missing Items" : "Round 2 Revision Submission"}
+                              </span>
+                              <span className="font-mono text-[10px] text-slate-500">
+                                {entry.timestamp ? new Date(entry.timestamp).toLocaleString() : ""}
+                              </span>
+                            </div>
+                            <div className="flex flex-wrap gap-1.5 text-[10px]">
+                              {entry.fileUrl && entry.fileName && (
+                                <a href={entry.fileUrl} download={entry.fileName} className="px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 hover:underline">
+                                  MS: {entry.fileName}
+                                </a>
+                              )}
+                              {entry.rebuttalFileUrl && entry.rebuttalFileName && (
+                                <a href={entry.rebuttalFileUrl} download={entry.rebuttalFileName} className="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:underline">
+                                  Rebuttal: {entry.rebuttalFileName}
+                                </a>
+                              )}
+                              {entry.supplementaryFileUrl && entry.supplementaryFileName && (
+                                <a href={entry.supplementaryFileUrl} download={entry.supplementaryFileName} className="px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:underline">
+                                  Form: {entry.supplementaryFileName}
+                                </a>
+                              )}
+                            </div>
+                            {entry.note && (
+                              <p className="text-[10.5px] text-slate-600 dark:text-slate-400 line-clamp-2 whitespace-pre-wrap">
+                                {entry.note}
+                              </p>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </details>
+                  )}
+
               {/* Upload or replace manuscript Word document option */}
               <div className="pt-1.5">
                 <label className="flex items-center justify-center gap-2 p-2.5 rounded-xl border border-dashed border-sky-300 dark:border-sky-800 bg-sky-50/50 dark:bg-sky-950/20 hover:bg-sky-50 dark:hover:bg-sky-950/40 text-[#0b99ff] text-xs font-semibold cursor-pointer transition-colors">
@@ -13489,6 +13542,56 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                   )}
                 </div>
 
+                {/* Upload & Submission Version History */}
+                {Array.isArray(selectedRevisionManuscript?.revisionHistory) && selectedRevisionManuscript.revisionHistory.length > 0 && (
+                  <details className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 px-3 py-2 text-xs">
+                    <summary className="font-semibold text-slate-700 dark:text-slate-200 cursor-pointer select-none flex items-center justify-between">
+                      <span>Upload &amp; Submission History ({selectedRevisionManuscript.revisionHistory.length} version{selectedRevisionManuscript.revisionHistory.length > 1 ? "s" : ""})</span>
+                      {selectedRevisionManuscript.revisionDate && (
+                        <span className="text-[10px] font-mono text-slate-500">
+                          Latest: {new Date(selectedRevisionManuscript.revisionDate).toLocaleString()}
+                        </span>
+                      )}
+                    </summary>
+                    <div className="mt-2 space-y-2 border-t border-slate-200 dark:border-slate-800 pt-2 max-h-40 overflow-y-auto">
+                      {selectedRevisionManuscript.revisionHistory.map((entry: any, idx: number) => (
+                        <div key={idx} className="p-2 rounded-lg bg-white dark:bg-slate-950 border border-slate-200/80 dark:border-slate-800 space-y-1">
+                          <div className="flex items-center justify-between text-[11px]">
+                            <span className="font-bold text-slate-800 dark:text-slate-100">
+                              {entry.type === "follow_up_correction" ? "Follow-Up Correction / Missing Items" : "Round 2 Revision Submission"}
+                            </span>
+                            <span className="font-mono text-[10px] text-slate-500">
+                              {entry.timestamp ? new Date(entry.timestamp).toLocaleString() : ""}
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap gap-1.5 text-[10px]">
+                            {entry.fileUrl && entry.fileName && (
+                              <a href={entry.fileUrl} download={entry.fileName} className="px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 hover:underline">
+                                MS: {entry.fileName}
+                              </a>
+                            )}
+                            {entry.rebuttalFileUrl && entry.rebuttalFileName && (
+                              <a href={entry.rebuttalFileUrl} download={entry.rebuttalFileName} className="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:underline">
+                                Rebuttal: {entry.rebuttalFileName}
+                              </a>
+                            )}
+                            {entry.supplementaryFileUrl && entry.supplementaryFileName && (
+                              <a href={entry.supplementaryFileUrl} download={entry.supplementaryFileName} className="px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:underline">
+                                Form: {entry.supplementaryFileName}
+                              </a>
+                            )}
+                          </div>
+                          {entry.note && (
+                            <p className="text-[10.5px] text-slate-600 dark:text-slate-400 line-clamp-2 whitespace-pre-wrap">
+                              {entry.note}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </details>
+                )}
+
                 {/* Track B: Reviewer Copy (Blinded / Anonymized for Double-Blind Review) */}
                 <div className="p-2.5 bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200/80 dark:border-emerald-900/40 rounded-xl space-y-2">
                   <div className="flex items-center justify-between">
@@ -14184,6 +14287,9 @@ scholarlyopen@gmail.com | https://www.scholarlyopen.org`,
                   confirmButtonLabel: "Yes, Request Corrections",
                   confirmColorClass: "bg-amber-600 hover:bg-amber-700",
                   onConfirm: () => {
+                    if (selectedRevisionManuscript) {
+                      setSelectedManuscript(selectedRevisionManuscript)
+                    }
                     setIsRevisionModalOpen(false)
                     setIsQueryAuthorOpen(true)
                   }

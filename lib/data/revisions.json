@@ -11,6 +11,22 @@
     "supplementary_file_url": "https://lfnwqbzcwticwdjowsmv.supabase.co/storage/v1/object/public/manuscripts/SOMED-26-RW01/supplementary_1796085938119_Authorship_Change_Request_Form.docx",
     "rebuttal_text": "Dear Editor and Reviewers,\n\nWe thank both reviewers and Dr. S. K. Kanthlal for their careful second-round assessment of manuscript SOMED-26-RW01.\n\nIn summary, the revised manuscript:\n(1) Defines EBM-IRRF as an operational implementation overlay on existing ACC/AHA and ESC guidelines, Aorta Code programs, and regional networks;\n(2) Restricts all EBM specialist and coaching services to optional, nonemergency, asynchronous activities, with no role in hyperacute care;\n(3) Removes Systems-Based Scientific Reasoning (SBSR) and grounds the approach in evidence-based medicine, Donabedian's structure-process-outcome model, and CFIR 2.0;\n(4) Consolidates the exploratory questions into three themes and reorganizes evaluation indicators by structure, process, and outcome;\n(5) Condenses the main text from ~5,700 to ~3,300 words, reduces the abstract to 206–214 words (well below the 300-word limit), and explicitly states the selective Perspective scope in Section 1.3;\n(6) Includes the signed Authorship Change Request Form (proposing addition of Frankie Lee and Caihong Zhu).\n\nAttached in this Round 2 submission package:\n1. SOMED-26-RW01_Round_2_Revised_Manuscript_TRACKED.docx (2.0 MB)\n2. SOMED-26-RW01_Response_to_Reviewers_Round_2.docx (24 KB)\n3. Authorship_Change_Request_Form.docx (133 KB)\n\nWith warm regards,\nSam Lee",
     "revision_date": "2026-12-01T00:45:39.000Z",
-    "updated_at": "2026-12-01T00:45:39.000Z"
+    "updated_at": "2026-12-01T00:45:39.000Z",
+    "revision_history": [
+      {
+        "timestamp": "2026-12-01T00:45:39.000Z",
+        "type": "initial_revision",
+        "fileName": "SOMED-26-RW01_Round_2_Revised_Manuscript_TRACKED.docx",
+        "fileSize": "1.9 MB",
+        "fileUrl": "https://lfnwqbzcwticwdjowsmv.supabase.co/storage/v1/object/public/manuscripts/SOMED-26-RW01/revision_1796085935910_SOMED-26-RW01_Round_2_Revised_Manuscript_TRACKED.docx",
+        "rebuttalFileName": "SOMED-26-RW01_Response_to_Reviewers_Round_2.docx",
+        "rebuttalFileSize": "23.8 KB",
+        "rebuttalFileUrl": "https://lfnwqbzcwticwdjowsmv.supabase.co/storage/v1/object/public/manuscripts/SOMED-26-RW01/rebuttal_1796085937255_SOMED-26-RW01_Response_to_Reviewers_Round_2.docx",
+        "supplementaryFileName": "Authorship_Change_Request_Form.docx",
+        "supplementaryFileSize": "132.6 KB",
+        "supplementaryFileUrl": "https://lfnwqbzcwticwdjowsmv.supabase.co/storage/v1/object/public/manuscripts/SOMED-26-RW01/supplementary_1796085938119_Authorship_Change_Request_Form.docx",
+        "note": "Initial Round 2 revision package submitted."
+      }
+    ]
   }
 }
