@@ -240,18 +240,24 @@ export function EmailDispatchDialog({ language = "en", config }: EmailDispatchDi
 
   // Generate preview HTML
   const renderedHtml = useMemo(() => {
+    const currentJournal = selectedJournal || config.journal || "Scholarly Open"
+    const isReviewerInvitation = config.templateId === "invitation" || config.templateId === "reviewer_invite_de"
+    const declineUrl = `https://www.scholarlyopen.org/editorial360?action=decline&id=${encodeURIComponent(config.paperId || "")}&journal=${encodeURIComponent(currentJournal)}&email=${encodeURIComponent(recipientEmail || config.recipientEmail || "")}&name=${encodeURIComponent(config.recipientName || "")}`
     return generateBrandedEmailHtml({
       subject,
       bodyText,
-      actionLabel: config.actionLabel,
-      actionUrl: config.actionUrl || "https://www.scholarlyopen.org/editorial360",
-      journal: selectedJournal || config.journal || "Scholarly Open",
+      actionLabel: config.actionLabel || (isReviewerInvitation ? "Accept Review Invitation" : undefined),
+      actionUrl: config.actionUrl || (isReviewerInvitation ? `https://www.scholarlyopen.org/editorial360?action=accept&id=${encodeURIComponent(config.paperId || "")}&journal=${encodeURIComponent(currentJournal)}&email=${encodeURIComponent(recipientEmail || config.recipientEmail || "")}&name=${encodeURIComponent(config.recipientName || "")}` : "https://www.scholarlyopen.org/editorial360"),
+      secondaryActionLabel: isReviewerInvitation ? "Decline Invitation" : undefined,
+      secondaryActionUrl: isReviewerInvitation ? declineUrl : undefined,
+      journal: currentJournal,
       paperId: config.paperId,
       paperTitle: config.paperTitle,
       recipientName: config.recipientName,
+      recipientEmail: recipientEmail || config.recipientEmail,
       includeEditorial360Logo: config.includeEditorial360Logo ?? false
     })
-  }, [subject, bodyText, selectedJournal, config])
+  }, [subject, bodyText, selectedJournal, recipientEmail, config])
 
   const handleSend = async () => {
     if (!recipientEmail || !subject.trim()) {

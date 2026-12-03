@@ -3646,6 +3646,7 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
     const defaultFrom = getJournalReplyTo(selectedManuscript.journal) || "editor.med@scholarlyopen.org"
     setAssignFromEmail(defaultFrom)
     setAssignSenderName(`${selectedManuscript.journal} Editorial Office`)
+    setAssignEmailTab("preview")
     setAssignStep("dispatch")
   }
 
@@ -4025,17 +4026,40 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
       })
     }).catch(() => {})
 
-    // Send Branded Email
+    const targetPaperId = assignedManuscript ? assignedManuscript.id : "SO-POOL-2026"
+    const targetPaperTitle = assignedManuscript ? assignedManuscript.title : "Accredited Reviewer Pool Appointment"
+    const acceptUrl = `https://www.scholarlyopen.org/editorial360?action=accept&id=${encodeURIComponent(targetPaperId)}&journal=${encodeURIComponent(revJournal)}&email=${encodeURIComponent(revEmail)}&name=${encodeURIComponent(revName)}`
+    const declineUrl = `https://www.scholarlyopen.org/editorial360?action=decline&id=${encodeURIComponent(targetPaperId)}&journal=${encodeURIComponent(revJournal)}&email=${encodeURIComponent(revEmail)}&name=${encodeURIComponent(revName)}`
+    const renderedInviteHtml = generateBrandedEmailHtml({
+      subject: finalSubject,
+      bodyText: finalBody,
+      actionLabel: "Accept Review Invitation",
+      actionUrl: acceptUrl,
+      secondaryActionLabel: "Decline Invitation",
+      secondaryActionUrl: declineUrl,
+      journal: revJournal,
+      paperId: targetPaperId,
+      paperTitle: targetPaperTitle,
+      recipientName: revName,
+      recipientEmail: revEmail
+    })
+
+    // Send Branded Email with 1-Click Accept & Decline links
     fetch("/api/editorial360/email", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         to: revEmail,
         recipientName: revName,
-        subject: finalSubject,
-        template: "reviewer_invitation",
+        customSubject: finalSubject,
+        customBody: finalBody,
+        customHtml: renderedInviteHtml,
         journal: revJournal,
-        customMessage: finalBody
+        paperId: targetPaperId,
+        paperTitle: targetPaperTitle,
+        actionLabel: "Accept Review Invitation",
+        actionUrl: acceptUrl,
+        role: "reviewer"
       })
     }).catch(e => console.error(e))
 
@@ -4094,6 +4118,22 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
         : `\n\n---\nEditorial Management Office • ${reviewerDispatchModal.journal}\nScholarly Open i.G. • contact: editorial@scholarlyopen.org`
 
       const finalBody = reviewerDispatchModal.body + optOutFooterText
+      const acceptUrl = `https://www.scholarlyopen.org/editorial360?action=accept&id=${encodeURIComponent(reviewerDispatchModal.manuscriptId)}&journal=${encodeURIComponent(reviewerDispatchModal.journal)}&email=${encodeURIComponent(reviewerDispatchModal.reviewerEmail)}&name=${encodeURIComponent(reviewerDispatchModal.reviewerName)}`
+      const declineUrl = `https://www.scholarlyopen.org/editorial360?action=decline&id=${encodeURIComponent(reviewerDispatchModal.manuscriptId)}&journal=${encodeURIComponent(reviewerDispatchModal.journal)}&email=${encodeURIComponent(reviewerDispatchModal.reviewerEmail)}&name=${encodeURIComponent(reviewerDispatchModal.reviewerName)}`
+
+      const renderedHtml = generateBrandedEmailHtml({
+        subject: reviewerDispatchModal.subject,
+        bodyText: reviewerDispatchModal.body,
+        actionLabel: reviewerDispatchModal.mode === "reminder" ? "Accept Review Invitation" : undefined,
+        actionUrl: reviewerDispatchModal.mode === "reminder" ? acceptUrl : undefined,
+        secondaryActionLabel: reviewerDispatchModal.mode === "reminder" ? "Decline Invitation" : undefined,
+        secondaryActionUrl: reviewerDispatchModal.mode === "reminder" ? declineUrl : undefined,
+        journal: reviewerDispatchModal.journal,
+        paperId: reviewerDispatchModal.manuscriptId,
+        paperTitle: reviewerDispatchModal.manuscriptTitle,
+        recipientName: reviewerDispatchModal.reviewerName,
+        recipientEmail: reviewerDispatchModal.reviewerEmail
+      })
 
       const res = await fetch("/api/editorial360/email", {
         method: "POST",
@@ -4104,11 +4144,12 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
           recipientName: reviewerDispatchModal.reviewerName,
           customSubject: reviewerDispatchModal.subject,
           customBody: finalBody,
+          customHtml: renderedHtml,
           journal: reviewerDispatchModal.journal,
           paperId: reviewerDispatchModal.manuscriptId,
           paperTitle: reviewerDispatchModal.manuscriptTitle,
-          actionLabel: reviewerDispatchModal.mode === "reminder" ? "Access Reviewer Portal" : undefined,
-          actionUrl: reviewerDispatchModal.mode === "reminder" ? "https://www.scholarlyopen.org/editorial360" : undefined,
+          actionLabel: reviewerDispatchModal.mode === "reminder" ? "Accept Review Invitation" : undefined,
+          actionUrl: reviewerDispatchModal.mode === "reminder" ? acceptUrl : undefined,
           role: "reviewer"
         })
       })
@@ -9499,30 +9540,36 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                       </p>
                     </div>
 
-                    {/* Sub-Tabs: Edit Letter / Preview */}
-                    <div className="flex items-center gap-1 bg-slate-100 dark:bg-[#131418] p-0.5 rounded-lg border border-slate-200/80 dark:border-[#272832]">
-                      <button
-                        type="button"
-                        onClick={() => setAssignEmailTab("edit")}
-                        className={`px-3 py-1 rounded-md text-xs font-medium transition-all cursor-pointer ${
-                          assignEmailTab === "edit"
-                            ? "bg-white dark:bg-[#1f2027] text-slate-900 dark:text-white shadow-xs"
-                            : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
-                        }`}
-                      >
-                        Edit Template
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setAssignEmailTab("preview")}
-                        className={`px-3 py-1 rounded-md text-xs font-medium transition-all cursor-pointer ${
-                          assignEmailTab === "preview"
-                            ? "bg-white dark:bg-[#1f2027] text-slate-900 dark:text-white shadow-xs"
-                            : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
-                        }`}
-                      >
-                        Email Preview
-                      </button>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300">
+                        <CheckCircle2 className="h-3 w-3" />
+                        1-Click Accept &amp; Decline Included
+                      </span>
+                      {/* Sub-Tabs: Edit Letter / Preview */}
+                      <div className="flex items-center gap-1 bg-slate-100 dark:bg-[#131418] p-0.5 rounded-lg border border-slate-200/80 dark:border-[#272832]">
+                        <button
+                          type="button"
+                          onClick={() => setAssignEmailTab("edit")}
+                          className={`px-3 py-1 rounded-md text-xs font-medium transition-all cursor-pointer ${
+                            assignEmailTab === "edit"
+                              ? "bg-white dark:bg-[#1f2027] text-slate-900 dark:text-white shadow-xs"
+                              : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                          }`}
+                        >
+                          Edit Template
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setAssignEmailTab("preview")}
+                          className={`px-3 py-1 rounded-md text-xs font-medium transition-all cursor-pointer ${
+                            assignEmailTab === "preview"
+                              ? "bg-white dark:bg-[#1f2027] text-slate-900 dark:text-white shadow-xs"
+                              : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-200"
+                          }`}
+                        >
+                          Email Preview
+                        </button>
+                      </div>
                     </div>
                   </div>
 
@@ -12256,49 +12303,50 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                       </div>
                     </div>
 
-                    {/* Rendered HTML Letter Container */}
-                    <div className="p-5 rounded-2xl bg-white dark:bg-[#121317] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4 font-sans text-xs text-slate-800 dark:text-slate-200">
-                      {/* Branded Letter Header */}
-                      <div className="border-b border-slate-100 dark:border-slate-800 pb-3 flex items-center justify-between">
-                        <div>
-                          <span className="text-[10px] font-black tracking-widest text-[#005028] uppercase">SCHOLARLY OPEN</span>
-                          <h4 className="text-xs font-bold text-slate-900 dark:text-white mt-0.5">{reviewerDispatchModal.journal}</h4>
-                        </div>
-                        <span className="text-[10px] font-mono bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded text-slate-600 dark:text-slate-300">
-                          {reviewerDispatchModal.manuscriptId}
-                        </span>
-                      </div>
+                    {/* Rendered WYSIWYG HTML Email Preview */}
+                    {(() => {
+                      const acceptLink = `https://www.scholarlyopen.org/editorial360?action=accept&id=${encodeURIComponent(reviewerDispatchModal.manuscriptId)}&journal=${encodeURIComponent(reviewerDispatchModal.journal)}&email=${encodeURIComponent(reviewerDispatchModal.reviewerEmail)}&name=${encodeURIComponent(reviewerDispatchModal.reviewerName)}`
+                      const declineLink = `https://www.scholarlyopen.org/editorial360?action=decline&id=${encodeURIComponent(reviewerDispatchModal.manuscriptId)}&journal=${encodeURIComponent(reviewerDispatchModal.journal)}&email=${encodeURIComponent(reviewerDispatchModal.reviewerEmail)}&name=${encodeURIComponent(reviewerDispatchModal.reviewerName)}`
+                      const previewHtml = generateBrandedEmailHtml({
+                        subject: reviewerDispatchModal.subject,
+                        bodyText: reviewerDispatchModal.body,
+                        actionLabel: reviewerDispatchModal.mode === "reminder" ? "Accept Review Invitation" : undefined,
+                        actionUrl: reviewerDispatchModal.mode === "reminder" ? acceptLink : undefined,
+                        secondaryActionLabel: reviewerDispatchModal.mode === "reminder" ? "Decline Invitation" : undefined,
+                        secondaryActionUrl: reviewerDispatchModal.mode === "reminder" ? declineLink : undefined,
+                        journal: reviewerDispatchModal.journal,
+                        paperId: reviewerDispatchModal.manuscriptId,
+                        paperTitle: reviewerDispatchModal.manuscriptTitle,
+                        recipientName: reviewerDispatchModal.reviewerName,
+                        recipientEmail: reviewerDispatchModal.reviewerEmail
+                      })
 
-                      {/* Letter Body Paragraphs */}
-                      <div className="space-y-3 leading-relaxed whitespace-pre-line text-slate-700 dark:text-slate-300 text-xs">
-                        {reviewerDispatchModal.body}
-                      </div>
-
-                      {/* Primary Call to Action Button in Email */}
-                      <div className="pt-2 text-center">
-                        <div className="inline-block py-2.5 px-6 rounded-lg bg-[#005028] text-white font-bold text-xs tracking-wide shadow-xs cursor-default">
-                          {reviewerDispatchModal.mode === "rescind" ? "Acknowledge Rescission" : "Access Reviewer Evaluation Portal"}
-                        </div>
-                        <p className="text-[10px] text-slate-400 mt-1.5 font-mono">
-                          Secure Link: https://www.scholarlyopen.org/editorial360?action={reviewerDispatchModal.mode === "rescind" ? "rescind_ack" : "evaluate"}&amp;id={reviewerDispatchModal.manuscriptId}
-                        </p>
-                      </div>
-
-                      {/* Letter Footer */}
-                      <div className="pt-4 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 space-y-1">
-                        <div>Warm regards,</div>
-                        <div className="font-bold text-slate-800 dark:text-slate-200">Editorial Management Office</div>
-                        <div>{reviewerDispatchModal.journal} • Scholarly Open i.G.</div>
-                        <div className="text-[10px] text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800/60 leading-normal">
-                          &copy; 2026 Scholarly Open i.G. &bull; Open Access CC BY 4.0 &bull; editorial360 Platform
-                          {reviewerDispatchModal.includeOptOut && (
-                            <span className="block mt-1 italic">
-                              You received this correspondence as an indexed referee. To unsubscribe or opt out of review requests, reply with &apos;OPT-OUT&apos;.
-                            </span>
+                      return (
+                        <div className="space-y-2">
+                          <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-slate-50 dark:bg-slate-950 p-2">
+                            <iframe
+                              title="Reviewer Follow-Up Email Preview"
+                              srcDoc={previewHtml}
+                              className="w-full h-[360px] bg-white rounded border border-slate-200 dark:border-slate-800"
+                            />
+                          </div>
+                          {reviewerDispatchModal.mode === "reminder" && (
+                            <div className="p-2.5 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 text-[10.5px] text-emerald-800 dark:text-emerald-300 space-y-1">
+                              <div className="font-bold flex items-center gap-1.5">
+                                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                                <span>1-Click Passwordless Links Included (No Login Required)</span>
+                              </div>
+                              <div className="font-mono text-[10px] text-slate-600 dark:text-slate-400 break-all">
+                                Accept &amp; Set Password: {acceptLink}
+                              </div>
+                              <div className="font-mono text-[10px] text-slate-600 dark:text-slate-400 break-all">
+                                Decline: {declineLink}
+                              </div>
+                            </div>
                           )}
                         </div>
-                      </div>
-                    </div>
+                      )
+                    })()}
                   </div>
                 )}
               </div>

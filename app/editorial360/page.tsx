@@ -1222,9 +1222,9 @@ export default function Editorial360Page() {
         )
       }
 
-      if (urlAction && (urlAction === "accept" || urlAction === "decline")) {
+      if (urlAction && (urlAction === "accept" || urlAction === "decline" || urlAction === "evaluate")) {
         let alreadyAccepted = false
-        if (urlAction === "accept" && urlEmail) {
+        if ((urlAction === "accept" || urlAction === "evaluate") && urlEmail) {
           try {
             const isOnboarded = localStorage.getItem(`so_reviewer_onboarded_${urlEmail}`) === "true"
             const activeReviewsStr = localStorage.getItem(`editorial360_active_reviews_${urlEmail}`)
@@ -1252,7 +1252,7 @@ export default function Editorial360Page() {
               : `Review assignment for [${urlId || "SOMED-26-RW01"}] is already accepted and active. Resuming your evaluation workspace.`
           )
         } else {
-          setInvitationAction(urlAction as "accept" | "decline")
+          setInvitationAction(urlAction === "decline" ? "decline" : "accept")
           setInvitationPaperId(urlId)
           if (urlJournal) setInvitationJournal(urlJournal)
           if (urlTitle) setInvitationTitle(urlTitle)
