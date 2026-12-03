@@ -2403,10 +2403,26 @@ ${journalEmail} | https://www.scholarlyopen.org`
   const [trackingManuscript, setTrackingManuscript] = useState<JmManuscript | null>(null)
   const [selectedReviewRoundTab, setSelectedReviewRoundTab] = useState<"round2" | "round1">("round2")
   const [isKanthlalDirectiveExpanded, setIsKanthlalDirectiveExpanded] = useState<boolean>(true)
-  const [nudgedReviewers, setNudgedReviewers] = useState<Record<string, boolean>>({})
+  const [nudgedReviewers, setNudgedReviewers] = useState<Record<string, string | boolean>>({})
   const [rescindedReviewers, setRescindedReviewers] = useState<Record<string, boolean>>({})
   const [extendedDays, setExtendedDays] = useState<Record<string, number>>({})
   const [expandedJmScorecards, setExpandedJmScorecards] = useState<Record<string, boolean>>({})
+
+  useEffect(() => {
+    if (typeof window === "undefined") return
+    try {
+      const savedNudged = localStorage.getItem("editorial360_nudged_reviewers")
+      if (savedNudged) {
+        const parsed = JSON.parse(savedNudged)
+        if (parsed && typeof parsed === "object") setNudgedReviewers(parsed)
+      }
+      const savedRescinded = localStorage.getItem("editorial360_rescinded_reviewers")
+      if (savedRescinded) {
+        const parsedRescind = JSON.parse(savedRescinded)
+        if (parsedRescind && typeof parsedRescind === "object") setRescindedReviewers(parsedRescind)
+      }
+    } catch (e) {}
+  }, [])
 
   // Template Pop-up Modal for Reviewer Reminder and Rescind Invitation
   const [reviewerDispatchModal, setReviewerDispatchModal] = useState<{
@@ -4135,6 +4151,8 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
         recipientEmail: reviewerDispatchModal.reviewerEmail
       })
 
+      const campaignType = reviewerDispatchModal.mode === "rescind" ? "reviewer_rescind" : "reviewer_reminder"
+
       const res = await fetch("/api/editorial360/email", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -4148,6 +4166,7 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
           journal: reviewerDispatchModal.journal,
           paperId: reviewerDispatchModal.manuscriptId,
           paperTitle: reviewerDispatchModal.manuscriptTitle,
+          campaignType,
           actionLabel: reviewerDispatchModal.mode === "reminder" ? "Accept Review Invitation" : undefined,
           actionUrl: reviewerDispatchModal.mode === "reminder" ? acceptUrl : undefined,
           role: "reviewer"
@@ -4159,16 +4178,62 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
         throw new Error(data?.error || `Email dispatch failed (HTTP ${res.status})`)
       }
 
+      const nowIso = data?.timestamp || new Date().toISOString()
+      const msKey = (reviewerDispatchModal.manuscriptId || "").toLowerCase().trim()
+      const emailKey = (reviewerDispatchModal.reviewerEmail || "").toLowerCase().trim()
+      const nameKey = (reviewerDispatchModal.reviewerName || "").toLowerCase().trim()
+
+      // Immediately persist in sentEmailsHistory & localStorage so reminders survive reloads across tabs
+      const newSentRecord: SentEmailRecord = {
+        id: `SENT-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+        timestamp: nowIso,
+        recipientName: reviewerDispatchModal.reviewerName,
+        recipientEmail: reviewerDispatchModal.reviewerEmail,
+        journal: reviewerDispatchModal.journal,
+        paperId: reviewerDispatchModal.manuscriptId,
+        paperTitle: reviewerDispatchModal.manuscriptTitle,
+        campaignType,
+        subject: reviewerDispatchModal.subject,
+        body: renderedHtml,
+        status: data?.sentViaSmtp ? "Delivered" : "Simulated"
+      }
+      setSentEmailsHistory(prev => {
+        const next = [newSentRecord, ...prev]
+        if (typeof window !== "undefined") {
+          try { localStorage.setItem("editorial360_scout_sent_history", JSON.stringify(next)) } catch (e) {}
+        }
+        return next
+      })
+
       if (reviewerDispatchModal.mode === "rescind") {
-        setRescindedReviewers(prev => ({
-          ...prev,
-          [reviewerDispatchModal.reviewerName]: true,
-          ...(reviewerDispatchModal.reviewerEmail ? { [reviewerDispatchModal.reviewerEmail]: true } : {})
-        }))
+        setRescindedReviewers(prev => {
+          const next = {
+            ...prev,
+            ...(msKey && emailKey ? { [`${msKey}::${emailKey}`]: true } : {}),
+            ...(msKey && nameKey ? { [`${msKey}::${nameKey}`]: true } : {}),
+            [reviewerDispatchModal.reviewerName]: true,
+            ...(reviewerDispatchModal.reviewerEmail ? { [reviewerDispatchModal.reviewerEmail]: true } : {})
+          }
+          if (typeof window !== "undefined") {
+            try { localStorage.setItem("editorial360_rescinded_reviewers", JSON.stringify(next)) } catch (e) {}
+          }
+          return next
+        })
         setEditorPromptSuccess(`✓ Invitation rescinded for ${reviewerDispatchModal.reviewerName}. Courtesy notification dispatched and referee removed from active tracker.`)
       } else {
-        setNudgedReviewers(prev => ({ ...prev, [reviewerDispatchModal.reviewerName]: true }))
-        setEditorPromptSuccess(`✓ Reminder dispatched to ${reviewerDispatchModal.reviewerName} (CC: ${reviewerDispatchModal.includeCc ? reviewerDispatchModal.ccEmail : "None"}).`)
+        setNudgedReviewers(prev => {
+          const next = {
+            ...prev,
+            ...(msKey && emailKey ? { [`${msKey}::${emailKey}`]: nowIso } : {}),
+            ...(msKey && nameKey ? { [`${msKey}::${nameKey}`]: nowIso } : {}),
+            [reviewerDispatchModal.reviewerName]: nowIso
+          }
+          if (typeof window !== "undefined") {
+            try { localStorage.setItem("editorial360_nudged_reviewers", JSON.stringify(next)) } catch (e) {}
+          }
+          return next
+        })
+        setEditorPromptSuccess(`✓ Reminder dispatched to ${reviewerDispatchModal.reviewerName} and logged permanently (CC: ${reviewerDispatchModal.includeCc ? reviewerDispatchModal.ccEmail : "None"}).`)
       }
       setTimeout(() => setEditorPromptSuccess(null), 6000)
       setReviewerDispatchModal(null)
@@ -11481,7 +11546,38 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                   const isSubmitted = !isAziza && !isIkeda && (isNagula || isChaud || (!!matchedReview && !!matchedReview.reviewerName) || rev.status === "Completed" || revName === "Dr. Evelyn Vane" || (trackingManuscript?.id === "SOEAS-26-RS102" && (revName === "Dr. Marcus Vance" || revName === "Dr. Evelyn Vane")))
                   const isOverdue = !isDeclined && !isInvitedOnly && (trackingManuscript?.id === "SOSSH-26-SRW107" || revName === "Prof. Hiroshi Tanaka")
                   const isRemarksApproved = !!approvedReviewRemarks[revName] || !!(matchedReview && (matchedReview.status === ("Approved" as any) || matchedReview.status === "Released" || approvedReviewRemarks[matchedReview.id]))
-                  const isNudged = !!nudgedReviewers[revName]
+                  const matchingReminderRecords = sentEmailsHistory.filter((s) => {
+                    const isRem = s.campaignType === "reviewer_reminder" || (s.subject || "").toLowerCase().includes("reminder:")
+                    if (!isRem) return false
+                    const sEmail = (s.recipientEmail || "").trim().toLowerCase()
+                    const sName = (s.recipientName || "").trim().toLowerCase()
+                    const sNameClean = cleanAcademicName(sName)
+                    const matchWho =
+                      (lRevEmail && sEmail && lRevEmail === sEmail) ||
+                      (sNameClean && lRevClean && (sNameClean === lRevClean || sNameClean.includes(lRevClean) || lRevClean.includes(sNameClean)))
+                    if (!matchWho) return false
+                    const sPaper = (s.paperId || "").trim().toLowerCase()
+                    const subjLower = (s.subject || "").toLowerCase()
+                    return !trackMsId || sPaper === trackMsId || subjLower.includes(trackMsId)
+                  })
+                  const rawLocalNudge =
+                    (trackMsId && lRevEmail ? nudgedReviewers[`${trackMsId}::${lRevEmail}`] : undefined) ||
+                    (trackMsId ? nudgedReviewers[`${trackMsId}::${revName.toLowerCase().trim()}`] : undefined) ||
+                    nudgedReviewers[revName]
+                  const localNudgeIso = typeof rawLocalNudge === "string" ? rawLocalNudge : undefined
+                  const allReminderTimestamps = [
+                    ...(localNudgeIso ? [localNudgeIso] : []),
+                    ...matchingReminderRecords.map((r) => r.timestamp).filter(Boolean)
+                  ].sort((a, b) => new Date(b).getTime() - new Date(a).getTime())
+                  const lastReminderIso = allReminderTimestamps[0]
+                  const reminderCount = Math.max(matchingReminderRecords.length, rawLocalNudge ? 1 : 0)
+                  const isNudgedRecently = Boolean(
+                    (rawLocalNudge === true) ||
+                    (lastReminderIso && (Date.now() - new Date(lastReminderIso).getTime() < 24 * 60 * 60 * 1000))
+                  )
+                  const formattedReminderDate = lastReminderIso
+                    ? new Date(lastReminderIso).toLocaleString(undefined, { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
+                    : ""
                   const baseDays = trackingManuscript?.id === "SOEAS-26-RS106" ? 5 : 11
                   const extraDays = extendedDays[revName] || 0
                   const remainingDays = baseDays + extraDays
@@ -11553,7 +11649,14 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                   }
 
                   if (isInvitedOnly || rev.status === "Rescinded") {
-                    const isRescinded = rev.status === "Rescinded" || Boolean(rescindedReviewers[revName] || (rev.email && rescindedReviewers[rev.email]))
+                    const isRescinded =
+                      rev.status === "Rescinded" ||
+                      Boolean(
+                        (trackMsId && lRevEmail && rescindedReviewers[`${trackMsId}::${lRevEmail}`]) ||
+                        (trackMsId && rescindedReviewers[`${trackMsId}::${revName.toLowerCase().trim()}`]) ||
+                        rescindedReviewers[revName] ||
+                        (rev.email && rescindedReviewers[rev.email])
+                      )
 
                     return (
                       <div 
@@ -11579,9 +11682,20 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                                 <X className="h-3 w-3 text-slate-500" /> Rescinded
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-bold text-amber-700 bg-amber-100 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-800 whitespace-nowrap">
-                                <Clock className="h-3 w-3" /> Invited (Pending Response)
-                              </span>
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-bold text-amber-700 bg-amber-100 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-800 whitespace-nowrap">
+                                  <Clock className="h-3 w-3" /> Invited (Pending Response)
+                                </span>
+                                {reminderCount > 0 && (
+                                  <span
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold text-emerald-700 bg-emerald-50 dark:bg-emerald-950/50 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 whitespace-nowrap"
+                                    title={lastReminderIso ? `Last reminder dispatched: ${new Date(lastReminderIso).toLocaleString()}` : "Reminder already dispatched"}
+                                  >
+                                    <Check className="h-3 w-3" />
+                                    Reminded {reminderCount}×{formattedReminderDate ? ` · ${formattedReminderDate}` : ""}
+                                  </span>
+                                )}
+                              </div>
                             )}
                           </div>
 
@@ -11591,17 +11705,31 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                                 size="sm"
                                 variant="outline"
                                 onClick={() => handleOpenReviewerEmailModal(revName, "reminder", rev.email)}
-                                disabled={isNudged}
+                                disabled={isNudgedRecently}
+                                title={
+                                  isNudgedRecently
+                                    ? `Already reminded recently (${formattedReminderDate || "today"}). Locked for 24h to avoid duplicate emails.`
+                                    : reminderCount > 0
+                                    ? `Last reminder sent ${formattedReminderDate}. Click to send follow-up #${reminderCount + 1}.`
+                                    : "Send polite follow-up reminder email"
+                                }
                                 className={`h-8 text-xs font-semibold px-3 rounded-lg cursor-pointer whitespace-nowrap transition-all shadow-2xs ${
-                                  isNudged 
-                                    ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800" 
-                                    : "border-slate-200 dark:border-slate-800 bg-white dark:bg-[#18191e] text-slate-700 dark:text-slate-300 hover:bg-slate-50"
+                                  isNudgedRecently
+                                    ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
+                                    : reminderCount > 0
+                                      ? "bg-amber-50/80 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 border-amber-300 dark:border-amber-800 hover:bg-amber-100"
+                                      : "border-slate-200 dark:border-slate-800 bg-white dark:bg-[#18191e] text-slate-700 dark:text-slate-300 hover:bg-slate-50"
                                 }`}
                               >
-                                {isNudged ? (
+                                {isNudgedRecently ? (
                                   <>
                                     <Check className="h-3.5 w-3.5 mr-1 text-emerald-600 dark:text-emerald-400" />
-                                    Reminder Dispatched
+                                    {formattedReminderDate ? `Reminded (${formattedReminderDate})` : "Reminder Sent Today"}
+                                  </>
+                                ) : reminderCount > 0 ? (
+                                  <>
+                                    <Bell className="h-3.5 w-3.5 mr-1 text-amber-600 dark:text-amber-400" />
+                                    Remind Again ({reminderCount} sent)
                                   </>
                                 ) : (
                                   <>
@@ -11626,8 +11754,10 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                         </div>
 
                         <div className="text-xs text-slate-500 dark:text-slate-400">
-                          {isRescinded 
+                          {isRescinded
                             ? "Invitation gracefully rescinded — courtesy closure notification dispatched to referee. Token invalidated."
+                            : reminderCount > 0
+                            ? `Invitation sent ${rev.invitedDate || ""} · ${reminderCount} reminder${reminderCount > 1 ? "s" : ""} logged (latest: ${formattedReminderDate || "recorded"}).`
                             : "Invitation sent · Awaiting reviewer acceptance or decline via portal."}
                         </div>
                       </div>
@@ -11686,18 +11816,34 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                               )}
                             </div>
                           ) : isOverdue ? (
-                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-bold text-red-600 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/40 whitespace-nowrap">
-                              <span className="h-1.5 w-1.5 rounded-full bg-red-600 animate-pulse"></span>
-                              ⚠ Overdue by 3d
-                            </span>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-bold text-red-600 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/40 whitespace-nowrap">
+                                <span className="h-1.5 w-1.5 rounded-full bg-red-600 animate-pulse"></span>
+                                ⚠ Overdue by 3d
+                              </span>
+                              {reminderCount > 0 && (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold text-emerald-700 bg-emerald-50 dark:bg-emerald-950/50 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 whitespace-nowrap">
+                                  <Check className="h-3 w-3" />
+                                  Reminded {reminderCount}×{formattedReminderDate ? ` · ${formattedReminderDate}` : ""}
+                                </span>
+                              )}
+                            </div>
                           ) : isAziza ? (
                             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md text-xs font-bold text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 whitespace-nowrap">
                               <Mail className="h-3 w-3" /> Review Arranged via Email
                             </span>
                           ) : (
-                            <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold text-[#0b99ff] bg-[#0b99ff]/10 border border-[#0b99ff]/20 whitespace-nowrap">
-                              Accepted · Reviewing (In Progress)
-                            </span>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-bold text-[#0b99ff] bg-[#0b99ff]/10 border border-[#0b99ff]/20 whitespace-nowrap">
+                                Accepted · Reviewing (In Progress)
+                              </span>
+                              {reminderCount > 0 && (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold text-emerald-700 bg-emerald-50 dark:bg-emerald-950/50 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 whitespace-nowrap">
+                                  <Check className="h-3 w-3" />
+                                  Reminded {reminderCount}×{formattedReminderDate ? ` · ${formattedReminderDate}` : ""}
+                                </span>
+                              )}
+                            </div>
                           )}
                         </div>
 
@@ -11764,19 +11910,33 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                                 size="sm"
                                 variant="outline"
                                 onClick={() => handleNudgeReviewer(revName)}
-                                disabled={isNudged}
+                                disabled={isNudgedRecently}
+                                title={
+                                  isNudgedRecently
+                                    ? `Already reminded recently (${formattedReminderDate || "today"}). Locked for 24h.`
+                                    : reminderCount > 0
+                                    ? `Last reminder sent ${formattedReminderDate}. Click to send follow-up #${reminderCount + 1}.`
+                                    : "Send polite deadline reminder"
+                                }
                                 className={`h-8 text-xs font-semibold px-3 rounded-lg cursor-pointer whitespace-nowrap transition-all shadow-2xs ${
-                                  isNudged 
-                                    ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800" 
-                                    : isOverdue 
-                                      ? "bg-rose-50 border-rose-200 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/40 dark:border-rose-900/50 dark:text-rose-300" 
-                                      : "border-slate-200 dark:border-slate-800 bg-white dark:bg-[#18191e] text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/80"
+                                  isNudgedRecently
+                                    ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800"
+                                    : reminderCount > 0
+                                      ? "bg-amber-50/80 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 border-amber-300 dark:border-amber-800 hover:bg-amber-100"
+                                      : isOverdue
+                                        ? "bg-rose-50 border-rose-200 text-rose-700 hover:bg-rose-100 dark:bg-rose-950/40 dark:border-rose-900/50 dark:text-rose-300"
+                                        : "border-slate-200 dark:border-slate-800 bg-white dark:bg-[#18191e] text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/80"
                                 }`}
                               >
-                                {isNudged ? (
+                                {isNudgedRecently ? (
                                   <>
                                     <Check className="h-3.5 w-3.5 mr-1 text-emerald-600 dark:text-emerald-400" />
-                                    Reminder Dispatched
+                                    {formattedReminderDate ? `Reminded (${formattedReminderDate})` : "Reminder Sent Today"}
+                                  </>
+                                ) : reminderCount > 0 ? (
+                                  <>
+                                    <Bell className="h-3.5 w-3.5 mr-1 text-amber-600 dark:text-amber-400" />
+                                    Remind Again ({reminderCount} sent)
                                   </>
                                 ) : isOverdue ? (
                                   <>

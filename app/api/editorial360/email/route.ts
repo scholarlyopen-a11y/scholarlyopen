@@ -249,6 +249,8 @@ export async function POST(req: Request) {
         recipientName,
         recipientEmail: body.to.trim(),
         journal,
+        paperId: paperId !== "N/A" ? paperId : undefined,
+        paperTitle: paperTitle !== "Manuscript" ? paperTitle : undefined,
         campaignType: (body as any).campaignType || body.template || "editorial_outreach",
         subject: finalSubject,
         body: finalHtml,
