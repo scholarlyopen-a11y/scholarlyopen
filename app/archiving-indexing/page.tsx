@@ -90,9 +90,9 @@ export default function ArchivingIndexingPage() {
       <main className="flex-1">
         {/* Hero */}
         <section className="bg-muted/30 border-b border-border">
-          <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-24">
+          <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-20">
             <div className="max-w-3xl">
-              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-balance">
+              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-balance text-primary">
                 Archiving & Indexing
               </h1>
               <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
@@ -103,12 +103,12 @@ export default function ArchivingIndexingPage() {
         </section>
 
         {/* Commitment */}
-        <section className="py-16 lg:py-24">
+        <section className="py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
               <div>
                 <span className="text-sm font-medium text-primary uppercase tracking-wider">Our Commitment</span>
-                <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+                <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl text-primary">
                   Preserving the Scholarly Record
                 </h2>
                 <p className="mt-4 text-muted-foreground leading-relaxed">
@@ -167,7 +167,7 @@ export default function ArchivingIndexingPage() {
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-primary">Standards & Best Practices</span>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground mt-1">
+                  <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-primary mt-1">
                     Principles of Transparency & Indexing Roadmap
                   </h2>
                 </div>
@@ -216,10 +216,10 @@ export default function ArchivingIndexingPage() {
         </section>
 
         {/* Indexing */}
-        <section className="py-16 lg:py-24 bg-muted/30">
+        <section className="py-16 lg:py-20 bg-muted/30">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="max-w-2xl mb-12">
-              <h2 className="text-3xl font-bold tracking-tight">Indexing & Abstracting</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-primary">Indexing & Abstracting</h2>
               <p className="mt-4 text-muted-foreground">
                 Our journals are indexed in and abstracted by the following services to maximize discoverability.
               </p>
@@ -258,10 +258,10 @@ export default function ArchivingIndexingPage() {
         </section>
 
         {/* Archiving Partners */}
-        <section className="py-16 lg:py-24">
+        <section className="py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="max-w-2xl mb-12">
-              <h2 className="text-3xl font-bold tracking-tight">Archiving Partners</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-primary">Archiving Partners</h2>
               <p className="mt-4 text-muted-foreground">
                 We work with leading digital preservation services to ensure long-term access to our published content.
               </p>
@@ -287,10 +287,10 @@ export default function ArchivingIndexingPage() {
         </section>
 
         {/* Identifiers */}
-        <section className="py-16 lg:py-24 bg-muted/30">
+        <section className="py-16 lg:py-20 bg-muted/30">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="max-w-2xl mb-12">
-              <h2 className="text-3xl font-bold tracking-tight">Persistent Identifiers</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-primary">Persistent Identifiers</h2>
               <p className="mt-4 text-muted-foreground">
                 We use standardized identifiers to ensure reliable discovery and citation of content.
               </p>
@@ -310,10 +310,10 @@ export default function ArchivingIndexingPage() {
         </section>
 
         {/* Metadata */}
-        <section className="py-16 lg:py-24">
+        <section className="py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="max-w-3xl mx-auto">
-              <h2 className="text-3xl font-bold tracking-tight text-center">Metadata Standards</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-center text-primary">Metadata Standards</h2>
               <p className="mt-4 text-muted-foreground text-center">
                 We follow industry-standard metadata practices to ensure interoperability and discoverability.
               </p>
@@ -355,7 +355,7 @@ export default function ArchivingIndexingPage() {
         <section className="bg-secondary text-secondary-foreground">
           <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-20">
             <div className="text-center max-w-2xl mx-auto">
-              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl text-primary">
                 Publish With Confidence
               </h2>
               <p className="mt-4 text-lg text-secondary-foreground/80">

@@ -18,13 +18,13 @@ export default function ImpressumPage() {
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
-      
+
       <main className="flex-1">
         {/* Hero */}
         <section className="bg-muted/30 border-b border-border">
-          <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-24">
+          <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-20">
             <div className="max-w-3xl">
-              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-balance">
+              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-balance text-primary">
                 {t("footer.impressum")}
               </h1>
               <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
@@ -35,7 +35,7 @@ export default function ImpressumPage() {
         </section>
 
         {/* Content */}
-        <section className="py-16 lg:py-24">
+        <section className="py-16 lg:py-20">
           <div className="mx-auto max-w-3xl px-4 lg:px-8">
             <div className="space-y-12">
 
@@ -54,10 +54,10 @@ export default function ImpressumPage() {
                   </div>
                 </div>
               </div>
-              
+
               {/* Company Information */}
               <div>
-                <h2 className="text-2xl font-bold mb-4">{t("impressum.tmgTitle")}</h2>
+                <h2 className="text-2xl font-bold mb-4 text-primary">{t("impressum.tmgTitle")}</h2>
                 <div className="p-6 bg-muted/50 rounded-lg border border-border">
                   <p className="font-semibold text-lg">{t("impressum.tmgCompany")}</p>
                   <p className="text-sm text-muted-foreground mt-1">{t("impressum.tmgPhase")}</p>
@@ -69,7 +69,7 @@ export default function ImpressumPage() {
 
               {/* Responsible Persons */}
               <div>
-                <h2 className="text-2xl font-bold mb-4">{t("impressum.ownersTitle")}</h2>
+                <h2 className="text-2xl font-bold mb-4 text-primary">{t("impressum.ownersTitle")}</h2>
                 <div className="p-6 bg-muted/50 rounded-lg border border-border space-y-4">
                   <div>
                     <p className="font-semibold text-foreground">Herr Gregor Fefer</p>
@@ -86,7 +86,7 @@ export default function ImpressumPage() {
 
               {/* Contact */}
               <div>
-                <h2 className="text-2xl font-bold mb-4">{t("impressum.contactTitle")}</h2>
+                <h2 className="text-2xl font-bold mb-4 text-primary">{t("impressum.contactTitle")}</h2>
                 <div className="p-6 bg-muted/50 rounded-lg border border-border space-y-2 text-muted-foreground">
                   <p><strong className="text-foreground">{t("impressum.contactEmail")}</strong> info@scholarlyopen.org</p>
                   <p><strong className="text-foreground">{t("impressum.contactWebsite")}</strong> www.scholarlyopen.org</p>
@@ -95,7 +95,7 @@ export default function ImpressumPage() {
 
               {/* Registration Status */}
               <div>
-                <h2 className="text-2xl font-bold mb-4">{t("impressum.statusTitle")}</h2>
+                <h2 className="text-2xl font-bold mb-4 text-primary">{t("impressum.statusTitle")}</h2>
                 <div className="p-6 bg-muted/50 rounded-lg border border-border space-y-4 text-muted-foreground">
                   <p>
                     <strong className="text-foreground">{t("impressum.statusHR")}</strong><br />
@@ -110,7 +110,7 @@ export default function ImpressumPage() {
 
               {/* Editorial Responsibility */}
               <div>
-                <h2 className="text-2xl font-bold mb-4">{t("impressum.rstvTitle")}</h2>
+                <h2 className="text-2xl font-bold mb-4 text-primary">{t("impressum.rstvTitle")}</h2>
                 <div className="p-6 bg-muted/50 rounded-lg border border-border">
                   <p className="text-muted-foreground">
                     <strong className="text-foreground">Herr Gregor Fefer</strong><br />
@@ -125,15 +125,15 @@ export default function ImpressumPage() {
 
               {/* EU Dispute Resolution */}
               <div>
-                <h2 className="text-2xl font-bold mb-4">{t("impressum.disputeTitle")}</h2>
+                <h2 className="text-2xl font-bold mb-4 text-primary">{t("impressum.disputeTitle")}</h2>
                 <div className="p-6 bg-muted/50 rounded-lg border border-border text-muted-foreground">
                   <p className="mb-4">
                     {t("impressum.disputeDesc1")}
                   </p>
                   <p className="mb-4">
-                    <a 
-                      href="https://ec.europa.eu/consumers/odr/" 
-                      target="_blank" 
+                    <a
+                      href="https://ec.europa.eu/consumers/odr/"
+                      target="_blank"
                       rel="noopener noreferrer"
                       className="text-primary hover:underline"
                     >
@@ -148,7 +148,7 @@ export default function ImpressumPage() {
 
               {/* Consumer Dispute Resolution */}
               <div>
-                <h2 className="text-2xl font-bold mb-4">{t("impressum.consumerTitle")}</h2>
+                <h2 className="text-2xl font-bold mb-4 text-primary">{t("impressum.consumerTitle")}</h2>
                 <div className="p-6 bg-muted/50 rounded-lg border border-border text-muted-foreground">
                   <p>
                     {t("impressum.consumerDesc")}
@@ -158,7 +158,7 @@ export default function ImpressumPage() {
 
               {/* Liability for Content */}
               <div>
-                <h2 className="text-2xl font-bold mb-4">{t("impressum.liabContentTitle")}</h2>
+                <h2 className="text-2xl font-bold mb-4 text-primary">{t("impressum.liabContentTitle")}</h2>
                 <div className="p-6 bg-muted/50 rounded-lg border border-border text-muted-foreground space-y-4">
                   <p>
                     {t("impressum.liabContentDesc1")}
@@ -171,7 +171,7 @@ export default function ImpressumPage() {
 
               {/* Liability for Links */}
               <div>
-                <h2 className="text-2xl font-bold mb-4">{t("impressum.liabLinksTitle")}</h2>
+                <h2 className="text-2xl font-bold mb-4 text-primary">{t("impressum.liabLinksTitle")}</h2>
                 <div className="p-6 bg-muted/50 rounded-lg border border-border text-muted-foreground space-y-4">
                   <p>
                     {t("impressum.liabLinksDesc1")}
@@ -184,7 +184,7 @@ export default function ImpressumPage() {
 
               {/* Copyright */}
               <div>
-                <h2 className="text-2xl font-bold mb-4">{t("impressum.copyrightTitle")}</h2>
+                <h2 className="text-2xl font-bold mb-4 text-primary">{t("impressum.copyrightTitle")}</h2>
                 <div className="p-6 bg-muted/50 rounded-lg border border-border text-muted-foreground space-y-4">
                   <p>
                     {t("impressum.copyrightDesc1")}

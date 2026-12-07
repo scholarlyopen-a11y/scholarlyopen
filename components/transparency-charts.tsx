@@ -52,7 +52,7 @@ export function TransparencyCharts() {
       <div className="rounded-2xl border border-border bg-card p-6 md:p-8 shadow-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
           <div>
-            <h3 className="text-xl font-bold tracking-tight text-foreground">
+            <h3 className="text-xl font-bold tracking-tight text-primary">
               Editorial Pipeline by Month
             </h3>
             <p className="text-sm text-muted-foreground mt-0.5">
@@ -60,7 +60,7 @@ export function TransparencyCharts() {
             </p>
           </div>
           {hoveredBucket ? (
-            <span className="text-xs font-mono font-semibold text-foreground bg-muted px-3 py-1 rounded-full">
+            <span className="text-xs font-sans tabular-nums font-semibold text-primary bg-muted px-3 py-1 rounded-full">
               {hoveredBucket.shortLabel} {hoveredBucket.monthKey.slice(0, 4)} · {hoveredBucket.total}
             </span>
           ) : null}
@@ -73,7 +73,7 @@ export function TransparencyCharts() {
               <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: s.color }} />
               <span>{s.label}</span>
               {stats ? (
-                <span className="font-mono font-semibold text-foreground">
+                <span className="font-sans tabular-nums font-semibold text-primary">
                   {stats.stageTotals[s.key]}
                 </span>
               ) : null}
@@ -108,7 +108,7 @@ export function TransparencyCharts() {
                   >
                     {bucket.total > 0 ? (
                       <>
-                        <span className="text-[11px] font-mono font-semibold text-foreground mb-1">
+                        <span className="text-[11px] font-sans tabular-nums font-semibold text-primary mb-1">
                           {bucket.total}
                         </span>
                         <div
@@ -201,8 +201,8 @@ export function TransparencyCharts() {
                       <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: w.color }} />
                       <span className="text-foreground font-medium">{w.label}</span>
                     </div>
-                    <span className="font-mono text-xs text-muted-foreground">
-                      <strong className="text-foreground">{count}</strong> · {pct}%
+                    <span className="font-sans tabular-nums text-xs text-muted-foreground">
+                      <strong className="text-primary">{count}</strong> · {pct}%
                     </span>
                   </div>
                 )
@@ -218,7 +218,7 @@ export function TransparencyCharts() {
         {/* Simple Cost Allocation */}
         <div className="rounded-2xl border border-border bg-card p-6 md:p-7 shadow-xs flex flex-col justify-between">
           <div>
-            <h3 className="text-lg font-bold tracking-tight text-foreground">
+            <h3 className="text-lg font-bold tracking-tight text-primary">
               APC Cost Allocation
             </h3>
             <p className="text-xs text-muted-foreground mt-1">
@@ -246,7 +246,7 @@ export function TransparencyCharts() {
                     <span className="h-2.5 w-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
                     <span className="text-foreground font-medium">{item.label}</span>
                   </div>
-                  <span className="font-mono text-xs font-semibold text-foreground">{item.share}%</span>
+                  <span className="font-sans tabular-nums text-xs font-semibold text-primary">{item.share}%</span>
                 </div>
               ))}
             </div>

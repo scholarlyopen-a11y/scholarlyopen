@@ -88,13 +88,13 @@ export default function AuthorGuidelinesPage() {
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
-      
+
       <main className="flex-1">
         {/* Hero */}
         <section className="bg-muted/30 border-b border-border">
-          <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-24">
+          <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-20">
             <div className="max-w-3xl">
-              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-balance">
+              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-balance text-primary">
                 {t("nav.authorGuidelines")}
               </h1>
               <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
@@ -125,10 +125,10 @@ export default function AuthorGuidelinesPage() {
         </section>
 
         {/* Before You Submit */}
-        <section className="py-16 lg:py-24">
+        <section className="py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="max-w-3xl">
-              <h2 className="text-3xl font-bold tracking-tight">{t("guidelines.beforeSubmit")}</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-primary">{t("guidelines.beforeSubmit")}</h2>
               <p className="mt-4 text-muted-foreground">
                 {t("guidelines.beforeSubmitSub")}
               </p>
@@ -186,7 +186,7 @@ export default function AuthorGuidelinesPage() {
         <section className="py-16 lg:py-20 bg-muted/20 border-y border-border">
           <div className="mx-auto max-w-7xl px-4 lg:px-8 space-y-12">
             <div>
-              <h2 className="text-3xl font-bold tracking-tight">Article Types &amp; Limits</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-primary">Article Types &amp; Limits</h2>
               <p className="mt-3 text-muted-foreground max-w-3xl">
                 Every submission requires a structured or concise abstract (maximum <strong>300 words</strong>) and 4–6 keywords. Main text limits exclude references, tables, and figure legends.
               </p>
@@ -199,7 +199,7 @@ export default function AuthorGuidelinesPage() {
                 ].map((item) => (
                   <div key={item.type} className="p-5 rounded-xl bg-background border border-border">
                     <div className="font-semibold text-foreground">{item.type}</div>
-                    <div className="text-xs font-mono text-primary font-semibold mt-1">{item.length}</div>
+                    <div className="text-xs font-semibold text-primary mt-1">{item.length}</div>
                     <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{item.notes}</p>
                   </div>
                 ))}
@@ -233,7 +233,7 @@ export default function AuthorGuidelinesPage() {
 
             {/* Mandatory End-Matter Declarations */}
             <div>
-              <h2 className="text-3xl font-bold tracking-tight">Mandatory Manuscript Declarations</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-primary">Mandatory Manuscript Declarations</h2>
               <p className="mt-3 text-muted-foreground max-w-3xl">
                 Every manuscript must include the following five statements at the end of the text prior to References so editors and reviewers can evaluate transparency and compliance during review:
               </p>
@@ -278,10 +278,10 @@ export default function AuthorGuidelinesPage() {
         </section>
 
         {/* Manuscript Structure */}
-        <section className="py-16 lg:py-24 bg-muted/30">
+        <section className="py-16 lg:py-20 bg-muted/30">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="max-w-2xl mb-12">
-              <h2 className="text-3xl font-bold tracking-tight">Manuscript Structure</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-primary">Manuscript Structure</h2>
               <p className="mt-4 text-muted-foreground">
                 Organize your manuscript according to these sections for original research articles.
               </p>
@@ -309,10 +309,10 @@ export default function AuthorGuidelinesPage() {
         </section>
 
         {/* File Formats */}
-        <section className="py-16 lg:py-24">
+        <section className="py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="max-w-2xl mb-12">
-              <h2 className="text-3xl font-bold tracking-tight">File Formats & Requirements</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-primary">File Formats & Requirements</h2>
               <p className="mt-4 text-muted-foreground">
                 Submit your files in the following formats for optimal processing.
               </p>
@@ -333,11 +333,11 @@ export default function AuthorGuidelinesPage() {
         </section>
 
         {/* Formatting Guidelines */}
-        <section className="py-16 lg:py-24 bg-muted/30">
+        <section className="py-16 lg:py-20 bg-muted/30">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="grid gap-12 lg:grid-cols-2">
               <div>
-                <h2 className="text-3xl font-bold tracking-tight">Text Formatting</h2>
+                <h2 className="text-3xl font-bold tracking-tight text-primary">Text Formatting</h2>
                 <p className="mt-4 text-muted-foreground mb-6">
                   Follow these formatting guidelines for your manuscript text.
                 </p>
@@ -372,7 +372,7 @@ export default function AuthorGuidelinesPage() {
                 </div>
               </div>
               <div>
-                <h2 className="text-3xl font-bold tracking-tight">Figures & Tables</h2>
+                <h2 className="text-3xl font-bold tracking-tight text-primary">Figures & Tables</h2>
                 <p className="mt-4 text-muted-foreground mb-6">
                   Guidelines for preparing visual elements.
                 </p>
@@ -413,14 +413,14 @@ export default function AuthorGuidelinesPage() {
         </section>
 
         {/* References */}
-        <section className="py-16 lg:py-24">
+        <section className="py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="max-w-3xl">
-              <h2 className="text-3xl font-bold tracking-tight">Reference Style</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-primary">Reference Style</h2>
               <p className="mt-4 text-muted-foreground mb-8">
                 Use APA 7th edition citation style for social sciences & humanities and most journals, and AMA style or ICMJE recommendations for medical submissions. Always follow the journal-specific instructions for final formatting.
               </p>
-              
+
               <div className="space-y-6">
                 <div className="p-6 rounded-lg bg-muted/50 border border-border">
                   <h4 className="font-semibold mb-3">Journal Article</h4>
@@ -428,14 +428,14 @@ export default function AuthorGuidelinesPage() {
                     {"Author, A. A., & Author, B. B. (Year). Title of article. Journal Name, Volume(Issue), Page-Page. https://doi.org/xxxxx"}
                   </p>
                 </div>
-                
+
                 <div className="p-6 rounded-lg bg-muted/50 border border-border">
                   <h4 className="font-semibold mb-3">Book</h4>
                   <p className="text-sm text-muted-foreground font-mono bg-background p-3 rounded">
                     Author, A. A. (Year). Title of work: Capital letter also for subtitle. Publisher.
                   </p>
                 </div>
-                
+
                 <div className="p-6 rounded-lg bg-muted/50 border border-border">
                   <h4 className="font-semibold mb-3">Book Chapter</h4>
                   <p className="text-sm text-muted-foreground font-mono bg-background p-3 rounded">

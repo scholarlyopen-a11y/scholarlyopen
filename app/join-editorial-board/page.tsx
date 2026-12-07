@@ -24,7 +24,7 @@ export default function JoinEditorialBoardPage() {
   useEffect(() => {
     if (typeof window !== "undefined") {
       document.title = `${t("join.heroTitle")} | Scholarly Open`
-      
+
       const params = new URLSearchParams(window.location.search)
       const j = params.get("journal")
       if (j) {
@@ -68,48 +68,48 @@ export default function JoinEditorialBoardPage() {
   ]
 
   const roles = [
-    { 
-      id: "eic", 
+    {
+      id: "eic",
       value: "Editor-in-Chief",
-      title: t("join.roleEIC"), 
-      desc: t("join.roleEICDesc") 
+      title: t("join.roleEIC"),
+      desc: t("join.roleEICDesc")
     },
-    { 
-      id: "associate", 
+    {
+      id: "associate",
       value: "Associate Editor",
-      title: t("join.roleAE"), 
-      desc: t("join.roleAEDesc") 
+      title: t("join.roleAE"),
+      desc: t("join.roleAEDesc")
     },
-    { 
-      id: "board", 
+    {
+      id: "board",
       value: "Editorial Board Member",
-      title: t("join.roleEBM"), 
-      desc: t("join.roleEBMDesc") 
+      title: t("join.roleEBM"),
+      desc: t("join.roleEBMDesc")
     },
-    { 
-      id: "reviewer", 
+    {
+      id: "reviewer",
       value: "Reviewer",
-      title: t("join.roleReviewer"), 
-      desc: t("join.roleReviewerDesc") 
+      title: t("join.roleReviewer"),
+      desc: t("join.roleReviewerDesc")
     },
-    { 
-      id: "eceb", 
+    {
+      id: "eceb",
       value: "Early Career Editorial Board",
-      title: t("join.roleECEB"), 
-      desc: t("join.roleECEBDesc") 
+      title: t("join.roleECEB"),
+      desc: t("join.roleECEBDesc")
     },
   ]
 
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
-      
+
       <main className="flex-1">
         {/* Hero */}
         <section className="bg-muted/30 border-b border-border">
-          <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-24">
+          <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-20">
             <div className="max-w-3xl">
-              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-balance">
+              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-balance text-primary">
                 {t("join.heroTitle")}
               </h1>
               <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
@@ -119,16 +119,16 @@ export default function JoinEditorialBoardPage() {
           </div>
         </section>
 
-        <section className="py-16 lg:py-24">
+        <section className="py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
-            
+
 
 
             <div className="grid gap-12 lg:grid-cols-12">
-              
+
               <div className="lg:col-span-5 space-y-8">
                 <div>
-                  <h2 className="text-2xl font-bold tracking-tight mb-6">Responsibilities</h2>
+                  <h2 className="text-2xl font-bold tracking-tight mb-6 text-primary">Responsibilities</h2>
                   <div className="space-y-6">
                     {roles.filter(r => r.value === selectedRole).map((role) => (
                       <div key={role.id} className="border border-primary/20 rounded-xl p-8 bg-primary/5 shadow-sm animate-in fade-in slide-in-from-left-4 duration-500">
@@ -136,7 +136,7 @@ export default function JoinEditorialBoardPage() {
                           <CheckCircle2 className="h-6 w-6 text-primary mt-1 shrink-0" />
                           <div>
                             <h3 className="font-bold text-xl mb-3">{role.title}</h3>
-                            <div 
+                            <div
                               className="text-base text-muted-foreground leading-relaxed space-y-2 [&>ul]:list-disc [&>ul]:pl-5 [&>ul>li]:mt-1"
                               dangerouslySetInnerHTML={{ __html: role.desc }}
                             />
@@ -146,7 +146,7 @@ export default function JoinEditorialBoardPage() {
                     ))}
                   </div>
                 </div>
-                
+
                 <div className="mt-8 bg-primary/5 rounded-xl p-6 border border-primary/10">
                   <h3 className="text-lg font-bold mb-2 flex items-center gap-2">
                     <Globe className="h-5 w-5 text-primary" />
@@ -157,20 +157,19 @@ export default function JoinEditorialBoardPage() {
                   </p>
                 </div>
               </div>
-              
+
               <div className="lg:col-span-7">
                 <Card className="border-border shadow-sm overflow-hidden">
                   <div className="bg-muted/10 border-b border-border/50 p-4 sm:px-6 flex flex-wrap gap-2">
                     {roles.map(r => (
-                      <button 
-                        key={r.id} 
+                      <button
+                        key={r.id}
                         type="button"
                         onClick={() => setSelectedRole(r.value)}
-                        className={`px-4 py-2 text-sm font-semibold rounded-md transition-colors border ${
-                          selectedRole === r.value 
-                            ? "bg-primary/20 text-primary border-primary/20 shadow-sm" 
+                        className={`px-4 py-2 text-sm font-semibold rounded-md transition-colors border ${selectedRole === r.value
+                            ? "bg-primary/20 text-primary border-primary/20 shadow-sm"
                             : "bg-muted text-muted-foreground border-transparent hover:bg-muted/80 hover:text-foreground"
-                        }`}
+                          }`}
                       >
                         {r.title}
                       </button>
@@ -230,9 +229,9 @@ export default function JoinEditorialBoardPage() {
                           </div>
                         )}
 
-                        <Button 
+                        <Button
                           size="lg"
-                          variant="outline" 
+                          variant="outline"
                           onClick={() => setSubmitted(false)}
                         >
                           {t("join.form.successButton")}
@@ -261,7 +260,7 @@ export default function JoinEditorialBoardPage() {
                             </div>
                           </div>
                         </div>
-                        
+
                         <div className="space-y-2">
                           <label htmlFor="affiliation" className="text-sm font-semibold">
                             {t("join.form.labelAffiliation")}
@@ -271,7 +270,7 @@ export default function JoinEditorialBoardPage() {
                             <Input id="affiliation" name="affiliation" placeholder="University of ..." className="pl-10" required />
                           </div>
                         </div>
-                        
+
                         <input type="hidden" name="role" value={selectedRole} />
                         <div className="space-y-2">
                           <label htmlFor="journal" className="text-sm font-semibold">
@@ -279,8 +278,8 @@ export default function JoinEditorialBoardPage() {
                           </label>
                           <div className="relative">
                             <BookOpen className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
-                            <select 
-                              id="journal" 
+                            <select
+                              id="journal"
                               name="journal"
                               value={journal}
                               onChange={(e) => setJournal(e.target.value)}
@@ -294,18 +293,18 @@ export default function JoinEditorialBoardPage() {
                             </select>
                           </div>
                         </div>
-                        
+
                         <div className="space-y-2">
                           <label htmlFor="expertise" className="text-sm font-semibold">
                             {t("join.form.labelExpertise")}
                           </label>
-                          <Textarea 
-                            id="expertise" 
+                          <Textarea
+                            id="expertise"
                             name="expertise"
-                            placeholder="Please list your main areas of research and expertise..." 
+                            placeholder="Please list your main areas of research and expertise..."
                             rows={4}
                             className="resize-none"
-                            required 
+                            required
                           />
                         </div>
 
@@ -325,7 +324,7 @@ export default function JoinEditorialBoardPage() {
                           </label>
                           <Input id="cvFile" name="cvFile" type="file" accept=".pdf,.doc,.docx" className="cursor-pointer file:text-sm file:font-semibold file:bg-primary/10 file:text-primary file:border-0 file:rounded-md file:px-3 file:py-1 file:mr-4 hover:file:bg-primary/20" />
                         </div>
-                        
+
                         <div className="flex items-start gap-3 pt-2">
                           <input type="checkbox" id="privacy" name="privacy" value="true" className="mt-1" required />
                           <label htmlFor="privacy" className="text-sm text-muted-foreground leading-relaxed">
@@ -338,7 +337,7 @@ export default function JoinEditorialBoardPage() {
                         </div>
 
                         <HumanVerification />
-                        
+
                         {errorMessage && (
                           <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive font-medium">
                             {errorMessage}

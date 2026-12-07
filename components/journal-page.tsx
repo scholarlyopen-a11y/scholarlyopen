@@ -499,7 +499,7 @@ export function JournalPage({
           className={`relative overflow-hidden ${currentBrandTheme.text} border-b ${currentBrandTheme.border}`}
           style={{ backgroundColor: currentBrandTheme.bgColor }}
         >
-          <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-24">
+          <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-20">
             <div className="mb-6 flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
               <div className="max-w-4xl flex flex-col gap-1">
                 {subtitle && (
@@ -551,12 +551,12 @@ export function JournalPage({
         </section>
 
         {/* Main Content Layout - Scrollable Sections */}
-        <div className="mx-auto max-w-7xl px-4 py-12 lg:px-8 space-y-24">
+        <div className="mx-auto max-w-7xl px-4 py-14 lg:px-8 lg:py-16 space-y-14">
 
           {/* Section 1: Aims & Scope */}
-          <section className="space-y-12 animate-in fade-in duration-300">
+          <section className="space-y-10 animate-in fade-in duration-300">
             <div>
-              <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mb-6">{t("journal.about")}</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-primary mb-6">{t("journal.about")}</h2>
               <div className="prose prose-lg text-muted-foreground max-w-none space-y-4">
                 <p>{description}</p>
                 <p>{t("journal.aboutText")}</p>
@@ -579,9 +579,9 @@ export function JournalPage({
 
             {/* Scope Areas & Sections Topics */}
             <div className="pt-12 border-t border-border space-y-10">
-              <div className="grid gap-12 lg:grid-cols-2">
+              <div className="grid gap-10 lg:gap-12 lg:grid-cols-2">
                 <div>
-                  <h3 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mb-6">{t("journal.scope")}</h3>
+                  <h3 className="text-2xl font-bold tracking-tight text-primary mb-6">{t("journal.scope")}</h3>
                   <ul className="grid gap-3">
                     {scopeAreas.map((area) => (
                       <li key={area} className="flex items-center gap-3">
@@ -592,7 +592,7 @@ export function JournalPage({
                   </ul>
                 </div>
                 <div>
-                  <h3 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mb-6">{t("journal.sections")}</h3>
+                  <h3 className="text-2xl font-bold tracking-tight text-primary mb-6">{t("journal.sections")}</h3>
                   <div className="flex flex-wrap gap-2.5">
                     {sectionTopics.map((topic) => (
                       <Badge
@@ -610,9 +610,9 @@ export function JournalPage({
           </section>
 
           {/* Section 2: Editorial Board */}
-          <section className="pt-16 border-t border-border space-y-10 animate-in fade-in duration-300">
+          <section className="pt-14 border-t border-border space-y-10 animate-in fade-in duration-300">
             <div>
-              <h2 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-slate-100 mb-2">{t("nav.editorialBoard")}</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-primary mb-2">{t("nav.editorialBoard")}</h2>
               <p className="text-muted-foreground">Our distinguished editorial board members are leading experts in their fields, overseeing our rigorous peer review and ensuring high publication standards.</p>
             </div>
             <JournalEditorialBoard
@@ -624,7 +624,7 @@ export function JournalPage({
 
             <div className="mt-8 rounded-xl border border-primary/20 bg-primary/5 p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6">
               <div>
-                <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100 mb-2">{t("editorial.joinTeam")}</h3>
+                <h3 className="text-xl font-bold text-primary mb-2">{t("editorial.joinTeam")}</h3>
                 <p className="text-muted-foreground max-w-2xl text-sm leading-relaxed">
                   {t("editorial.joinTeamSubtitle")}
                 </p>
@@ -639,14 +639,14 @@ export function JournalPage({
           </section>
 
           {/* Section 3: Articles & Publication Previews */}
-          <section className="pt-16 border-t border-border space-y-6 animate-in fade-in duration-300">
+          <section className="pt-14 border-t border-border space-y-8 animate-in fade-in duration-300">
             <ArticleList articles={sampleArticles} journalSlug={journalSlug} />
           </section>
 
           {/* Section 4: Manuscript Submission CTA */}
-          <section className="pt-16 border-t border-border animate-in fade-in duration-300">
+          <section className="pt-14 border-t border-border animate-in fade-in duration-300">
             <div className="rounded-3xl border border-border bg-muted/40 p-8 lg:p-12">
-              <h2 className="text-3xl font-bold tracking-tight mb-4">{t("journal.submitTo")} {mainTitle}</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-primary mb-4">{t("journal.submitTo")} {mainTitle}</h2>
               <p className="text-muted-foreground text-lg mb-8 max-w-2xl">
                 {t("journal.submitText")}
               </p>

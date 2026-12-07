@@ -53,9 +53,9 @@ export default function JournalsIndexPage() {
       <Header />
       <main className="flex-1">
         <section className="bg-muted/30 border-b border-border">
-          <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-24">
+          <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-20">
             <div className="max-w-3xl">
-              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-balance">
+              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-balance text-primary">
                 {t("nav.journals")}
               </h1>
               <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
@@ -65,7 +65,7 @@ export default function JournalsIndexPage() {
           </div>
         </section>
 
-        <section className="py-16 lg:py-24">
+        <section className="py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="grid gap-6 md:grid-cols-2">
               {journals.map((journal) => {
@@ -82,7 +82,7 @@ export default function JournalsIndexPage() {
                         <div className="flex flex-wrap items-center justify-end gap-1.5">
                           <Badge className="bg-accent text-accent-foreground font-semibold">Gold OA</Badge>
                           {apcInfo && (
-                            <Badge variant="outline" className="text-[11px] font-mono">
+                            <Badge variant="outline" className="text-[11px] tabular-nums text-primary border-primary/30">
                               Launch €{apcInfo.launchApcEur}
                             </Badge>
                           )}

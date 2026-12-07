@@ -10,6 +10,7 @@ import { Footer } from "@/components/footer"
 import { Badge } from "@/components/ui/badge"
 import { useLanguage } from "@/lib/language-context"
 import { HeroGlobe } from "@/components/hero-globe"
+import { MagneticLockBlanket } from "@/components/magnetic-lock-blanket"
 import { APC_COST_ALLOCATION, APC_MODEL_SUMMARY } from "@/lib/data/apc-pricing"
 
 const COMPACT_ALLOCATION_LABELS: Record<string, string> = {
@@ -42,7 +43,7 @@ export default function HomePage() {
           "justice kofi boakye-appiah",
           "william h. harrison"
         ]
-        const onboardedDistinct = approved.filter((e: any) => 
+        const onboardedDistinct = approved.filter((e: any) =>
           !baseFounding.some(b => (e.name || "").toLowerCase().includes(b))
         )
         const totalCount = baseFounding.length + onboardedDistinct.length
@@ -122,16 +123,17 @@ export default function HomePage() {
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
-      
+
       <main className="flex-1">
         {/* Hero Section - Scholarly Open Leafy Green Theme */}
         <section className="relative overflow-hidden bg-primary">
           {/* Decorative Pattern */}
-          <div className="absolute inset-0 opacity-10">
+          <div className="absolute inset-0 opacity-10 pointer-events-none">
             <div className="absolute top-0 left-0 w-96 h-96 bg-accent rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
             <div className="absolute bottom-0 right-0 w-96 h-96 bg-accent rounded-full blur-3xl translate-x-1/2 translate-y-1/2" />
           </div>
-          <div className="relative mx-auto max-w-7xl px-4 py-20 lg:px-8 lg:py-28">
+          <MagneticLockBlanket />
+          <div className="relative mx-auto max-w-7xl px-4 py-20 lg:px-8 lg:py-24">
             <div className="grid lg:grid-cols-2 gap-12 items-center">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-widest text-accent mb-4">
@@ -177,10 +179,10 @@ export default function HomePage() {
         </section>
 
         {/* Journals Section */}
-        <section className="py-16 lg:py-24">
+        <section className="py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
-            <div className="text-center max-w-2xl mx-auto mb-12">
-              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl text-balance">
+            <div className="text-center max-w-2xl mx-auto mb-10 lg:mb-12">
+              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl text-balance text-primary">
                 {t("journals.title")}
               </h2>
               <p className="mt-4 text-lg text-muted-foreground">
@@ -199,8 +201,8 @@ export default function HomePage() {
                     <CardDescription className="text-base">{journal.description}</CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <Link 
-                      href={journal.href} 
+                    <Link
+                      href={journal.href}
                       className="inline-flex items-center text-sm font-medium text-primary hover:text-primary/80 transition-colors"
                     >
                       {t("journals.viewJournal")}
@@ -214,10 +216,10 @@ export default function HomePage() {
         </section>
 
         {/* Features Section */}
-        <section className="py-16 lg:py-24 bg-muted/30">
+        <section className="py-16 lg:py-20 bg-muted/30">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
-            <div className="text-center max-w-2xl mx-auto mb-12">
-              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl text-balance">
+            <div className="text-center max-w-2xl mx-auto mb-10 lg:mb-12">
+              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl text-balance text-primary">
                 {t("features.title")}
               </h2>
               <p className="mt-4 text-lg text-muted-foreground">
@@ -236,12 +238,12 @@ export default function HomePage() {
         </section>
 
         {/* Open Access & Two-Track Review Model */}
-        <section className="py-16 lg:py-24">
+        <section className="py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
               <div>
                 <span className="text-sm font-medium text-accent uppercase tracking-wider">{t("oaModels.subtitle")}</span>
-                <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl text-balance">
+                <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl text-balance text-primary">
                   {t("oaModels.title")}
                 </h2>
                 <p className="mt-4 text-lg text-muted-foreground">
@@ -294,7 +296,7 @@ export default function HomePage() {
                       <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                         Launch APC · 50% Off
                       </span>
-                      <div className="mt-1 text-3xl font-bold tracking-tight text-foreground">
+                      <div className="mt-1 text-3xl font-bold tracking-tight text-primary tabular-nums">
                         €490–€740
                       </div>
                       <p className="mt-1 text-xs text-muted-foreground">
@@ -335,7 +337,7 @@ export default function HomePage() {
                               {COMPACT_ALLOCATION_LABELS[item.label] || item.label}
                             </span>
                           </div>
-                          <span className="font-mono font-semibold text-foreground shrink-0">
+                          <span className="font-sans tabular-nums font-semibold text-primary shrink-0">
                             {item.share}%
                           </span>
                         </div>
@@ -363,7 +365,7 @@ export default function HomePage() {
         <section className="bg-secondary text-foreground">
           <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-20">
             <div className="text-center max-w-2xl mx-auto">
-              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl text-balance">
+              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl text-balance text-primary">
                 {t("cta.title")}
               </h2>
               <p className="mt-4 text-lg text-muted-foreground">

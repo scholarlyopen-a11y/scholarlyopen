@@ -113,9 +113,9 @@ export default function AimsScopePage() {
       <main className="flex-1">
         {/* Hero */}
         <section className="bg-muted/30 border-b border-border">
-          <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-24">
+          <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-20">
             <div className="max-w-3xl">
-              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-balance">
+              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-balance text-primary">
                 Aims & Scope
               </h1>
               <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
@@ -126,10 +126,10 @@ export default function AimsScopePage() {
         </section>
 
         {/* Our Aims */}
-        <section className="py-16 lg:py-24">
+        <section className="py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="max-w-2xl mb-12">
-              <h2 className="text-3xl font-bold tracking-tight">Our Aims</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-primary">Our Aims</h2>
               <p className="mt-4 text-muted-foreground">
                 Our publishing activities are guided by these core objectives.
               </p>
@@ -151,10 +151,10 @@ export default function AimsScopePage() {
         </section>
 
         {/* Disciplines */}
-        <section className="py-16 lg:py-24 bg-muted/30">
+        <section className="py-16 lg:py-20 bg-muted/30">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="max-w-2xl mb-12">
-              <h2 className="text-3xl font-bold tracking-tight">Research Areas</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-primary">Research Areas</h2>
               <p className="mt-4 text-muted-foreground">
                 We publish peer-reviewed research across key scholarly disciplines, covering a wide range of specialized areas and interdisciplinary topics.
               </p>
@@ -200,10 +200,10 @@ export default function AimsScopePage() {
         </section>
 
         {/* Submission Types */}
-        <section className="py-16 lg:py-24">
+        <section className="py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="max-w-2xl mb-12">
-              <h2 className="text-3xl font-bold tracking-tight">Article Types</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-primary">Article Types</h2>
               <p className="mt-4 text-muted-foreground">
                 We welcome various types of scholarly contributions.
               </p>

@@ -70,9 +70,9 @@ export default function AboutPage() {
       <main className="flex-1">
         {/* Hero */}
         <section className="bg-muted/30 border-b border-border">
-          <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-24">
+          <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-20">
             <div className="max-w-3xl">
-              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-balance">
+              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-balance text-primary">
                 {t("about.heroTitle")}
               </h1>
               <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
@@ -83,13 +83,13 @@ export default function AboutPage() {
         </section>
 
         {/* Mission & Vision */}
-        <section className="py-16 lg:py-24">
+        <section className="py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="grid gap-12 lg:grid-cols-2">
               <div className="space-y-6">
                 <div>
                   <span className="text-sm font-medium text-primary uppercase tracking-wider">{t("about.ourMission")}</span>
-                  <h2 className="mt-2 text-3xl font-bold tracking-tight">
+                  <h2 className="mt-2 text-3xl font-bold tracking-tight text-primary">
                     {t("about.missionTitle")}
                   </h2>
                 </div>
@@ -103,7 +103,7 @@ export default function AboutPage() {
               <div className="space-y-6">
                 <div>
                   <span className="text-sm font-medium text-primary uppercase tracking-wider">{t("about.ourVision")}</span>
-                  <h2 className="mt-2 text-3xl font-bold tracking-tight">
+                  <h2 className="mt-2 text-3xl font-bold tracking-tight text-primary">
                     {t("about.visionTitle")}
                   </h2>
                 </div>
@@ -119,10 +119,10 @@ export default function AboutPage() {
         </section>
 
         {/* Values */}
-        <section className="py-16 lg:py-24 bg-muted/30">
+        <section className="py-16 lg:py-20 bg-muted/30">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="text-center max-w-2xl mx-auto mb-12">
-              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl text-primary">
                 {t("about.valuesTitle")}
               </h2>
               <p className="mt-4 text-lg text-muted-foreground">
@@ -144,10 +144,10 @@ export default function AboutPage() {
         </section>
 
         {/* Timeline */}
-        <section className="py-16 lg:py-24">
+        <section className="py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="max-w-2xl mb-12">
-              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl text-primary">
                 {t("about.journeyTitle")}
               </h2>
               <p className="mt-4 text-lg text-muted-foreground">
@@ -178,12 +178,12 @@ export default function AboutPage() {
         </section>
 
         {/* Global Reach */}
-        <section className="py-16 lg:py-24 bg-muted/30">
+        <section className="py-16 lg:py-20 bg-muted/30">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
               <div>
                 <span className="text-sm font-medium text-primary uppercase tracking-wider">{t("stats.reach")}</span>
-                <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+                <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl text-primary">
                   {t("about.reachTitle")}
                 </h2>
                 <p className="mt-4 text-muted-foreground leading-relaxed">
@@ -210,7 +210,7 @@ export default function AboutPage() {
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="max-w-3xl mb-12">
               <span className="text-sm font-semibold text-primary uppercase tracking-wider">Academic Integrity & Governance</span>
-              <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+              <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl text-primary">
                 Brand Identity & Ethical Standards
               </h2>
               <p className="mt-4 text-base text-muted-foreground leading-relaxed">
@@ -247,10 +247,10 @@ export default function AboutPage() {
         </section>
 
         {/* CTA */}
-        <section className="py-16 lg:py-24">
+        <section className="py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="text-center max-w-2xl mx-auto">
-              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl text-primary">
                 {t("about.communityTitle")}
               </h2>
               <p className="mt-4 text-lg text-muted-foreground">

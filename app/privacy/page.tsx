@@ -22,9 +22,9 @@ export default function PrivacyPolicyPage() {
       <main className="flex-1">
         {/* Hero */}
         <section className="bg-muted/30 border-b border-border">
-          <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-24">
+          <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-20">
             <div className="max-w-3xl">
-              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-balance">
+              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-balance text-primary">
                 {t("footer.privacy")}
               </h1>
               <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
@@ -38,11 +38,11 @@ export default function PrivacyPolicyPage() {
         </section>
 
         {/* Content */}
-        <section className="py-16 lg:py-24">
+        <section className="py-16 lg:py-20">
           <div className="mx-auto max-w-3xl px-4 lg:px-8">
             <div className="prose prose-gray max-w-none">
               
-              <h2 className="text-2xl font-bold mt-8 mb-4">{t("privacy.controller.title")}</h2>
+              <h2 className="text-2xl font-bold mt-8 mb-4 text-primary">{t("privacy.controller.title")}</h2>
               <p className="text-muted-foreground mb-4">
                 {t("privacy.controller.desc")}
               </p>
@@ -50,7 +50,7 @@ export default function PrivacyPolicyPage() {
                 {t("privacy.controller.addr")}
               </address>
 
-              <h2 className="text-2xl font-bold mt-8 mb-4">{t("privacy.data.title")}</h2>
+              <h2 className="text-2xl font-bold mt-8 mb-4 text-primary">{t("privacy.data.title")}</h2>
               <p className="text-muted-foreground mb-4">
                 {t("privacy.data.desc")}
               </p>
@@ -70,7 +70,7 @@ export default function PrivacyPolicyPage() {
                 <li>{t("privacy.data.auto.li4")}</li>
               </ul>
 
-              <h2 className="text-2xl font-bold mt-8 mb-4">{t("privacy.data.basis.title")}</h2>
+              <h2 className="text-2xl font-bold mt-8 mb-4 text-primary">{t("privacy.data.basis.title")}</h2>
               <p className="text-muted-foreground mb-4">
                 {t("privacy.data.basis.desc")}
               </p>
@@ -81,7 +81,7 @@ export default function PrivacyPolicyPage() {
                 <li>{t("privacy.data.basis.li4")}</li>
               </ul>
 
-              <h2 className="text-2xl font-bold mt-8 mb-4">{t("privacy.use.title")}</h2>
+              <h2 className="text-2xl font-bold mt-8 mb-4 text-primary">{t("privacy.use.title")}</h2>
               <p className="text-muted-foreground mb-4">
                 {t("privacy.use.desc")}
               </p>
@@ -95,7 +95,7 @@ export default function PrivacyPolicyPage() {
                 <li>{t("privacy.use.li7")}</li>
               </ul>
 
-              <h2 className="text-2xl font-bold mt-8 mb-4">{t("privacy.sharing.title")}</h2>
+              <h2 className="text-2xl font-bold mt-8 mb-4 text-primary">{t("privacy.sharing.title")}</h2>
               <p className="text-muted-foreground mb-4">
                 {t("privacy.sharing.desc")}
               </p>
@@ -110,7 +110,7 @@ export default function PrivacyPolicyPage() {
                 {t("privacy.sharing.noSell")}
               </p>
 
-              <h2 className="text-2xl font-bold mt-8 mb-4">{t("privacy.transfers.title")}</h2>
+              <h2 className="text-2xl font-bold mt-8 mb-4 text-primary">{t("privacy.transfers.title")}</h2>
               <p className="text-muted-foreground mb-4">
                 {t("privacy.transfers.desc")}
               </p>
@@ -120,7 +120,7 @@ export default function PrivacyPolicyPage() {
                 <li>{t("privacy.transfers.li3")}</li>
               </ul>
 
-              <h2 className="text-2xl font-bold mt-8 mb-4">{t("privacy.retention.title")}</h2>
+              <h2 className="text-2xl font-bold mt-8 mb-4 text-primary">{t("privacy.retention.title")}</h2>
               <p className="text-muted-foreground mb-4">
                 {t("privacy.retention.desc")}
               </p>
@@ -132,7 +132,7 @@ export default function PrivacyPolicyPage() {
                 <li>{t("privacy.retention.li5")}</li>
               </ul>
 
-              <h2 className="text-2xl font-bold mt-8 mb-4">{t("privacy.rights.title")}</h2>
+              <h2 className="text-2xl font-bold mt-8 mb-4 text-primary">{t("privacy.rights.title")}</h2>
               <p className="text-muted-foreground mb-4">
                 {t("privacy.rights.desc")}
               </p>
@@ -149,7 +149,7 @@ export default function PrivacyPolicyPage() {
                 {t("privacy.rights.contact")}
               </p>
 
-              <h2 className="text-2xl font-bold mt-8 mb-4">{t("privacy.cookies.title")}</h2>
+              <h2 className="text-2xl font-bold mt-8 mb-4 text-primary">{t("privacy.cookies.title")}</h2>
               <p className="text-muted-foreground mb-4">
                 {t("privacy.cookies.desc1")}
               </p>
@@ -157,7 +157,7 @@ export default function PrivacyPolicyPage() {
                 {t("privacy.cookies.desc2")}
               </p>
 
-              <h2 className="text-2xl font-bold mt-8 mb-4">{t("privacy.security.title")}</h2>
+              <h2 className="text-2xl font-bold mt-8 mb-4 text-primary">{t("privacy.security.title")}</h2>
               <p className="text-muted-foreground mb-4">
                 {t("privacy.security.desc")}
               </p>
@@ -168,17 +168,17 @@ export default function PrivacyPolicyPage() {
                 <li>{t("privacy.security.li4")}</li>
               </ul>
 
-              <h2 className="text-2xl font-bold mt-8 mb-4">{t("privacy.complaints.title")}</h2>
+              <h2 className="text-2xl font-bold mt-8 mb-4 text-primary">{t("privacy.complaints.title")}</h2>
               <p className="text-muted-foreground mb-4">
                 {t("privacy.complaints.desc")}
               </p>
 
-              <h2 className="text-2xl font-bold mt-8 mb-4">{t("privacy.changes.title")}</h2>
+              <h2 className="text-2xl font-bold mt-8 mb-4 text-primary">{t("privacy.changes.title")}</h2>
               <p className="text-muted-foreground mb-4">
                 {t("privacy.changes.desc")}
               </p>
 
-              <h2 className="text-2xl font-bold mt-8 mb-4">{t("privacy.contact.title")}</h2>
+              <h2 className="text-2xl font-bold mt-8 mb-4 text-primary">{t("privacy.contact.title")}</h2>
               <p className="text-muted-foreground mb-4">
                 {t("privacy.contact.desc")}
               </p>

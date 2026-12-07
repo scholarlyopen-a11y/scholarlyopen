@@ -25,7 +25,7 @@ export default function ContactPage() {
   useEffect(() => {
     if (typeof window !== "undefined") {
       document.title = `${t("contact.heroTitle")} | Scholarly Open`
-      
+
       const params = new URLSearchParams(window.location.search)
       const sub = params.get("subject")
       if (sub) {
@@ -145,13 +145,13 @@ export default function ContactPage() {
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
-      
+
       <main className="flex-1">
         {/* Hero */}
         <section className="bg-muted/30 border-b border-border">
-          <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-24">
+          <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-20">
             <div className="max-w-3xl">
-              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-balance">
+              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-balance text-primary">
                 {t("contact.heroTitle")}
               </h1>
               <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
@@ -162,7 +162,7 @@ export default function ContactPage() {
         </section>
 
         {/* Contact Info Cards */}
-        <section className="py-16 lg:py-24">
+        <section className="py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {contactInfo.map((item, index) => (
@@ -181,8 +181,8 @@ export default function ContactPage() {
                             <span className="text-muted-foreground">{detail.label}: </span>
                           )}
                           {detail.value.includes('@') ? (
-                            <a 
-                              href={`mailto:${detail.value}`} 
+                            <a
+                              href={`mailto:${detail.value}`}
                               className="text-primary hover:underline font-medium"
                             >
                               {detail.value}
@@ -201,10 +201,10 @@ export default function ContactPage() {
         </section>
 
         {/* Departments */}
-        <section className="py-16 lg:py-24 bg-muted/30">
+        <section className="py-16 lg:py-20 bg-muted/30">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="max-w-2xl mb-12">
-              <h2 className="text-3xl font-bold tracking-tight">{t("contact.deptsTitle")}</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-primary">{t("contact.deptsTitle")}</h2>
               <p className="mt-4 text-muted-foreground">
                 {t("contact.deptsSub")}
               </p>
@@ -219,7 +219,7 @@ export default function ContactPage() {
                     <h3 className="font-semibold text-lg">{dept.name}</h3>
                     <p className="text-sm text-muted-foreground mt-2">{dept.description}</p>
                   </div>
-                  <a 
+                  <a
                     href={`mailto:${dept.email}`}
                     className="inline-flex items-center text-sm text-primary hover:underline mt-4 self-start"
                   >
@@ -233,11 +233,11 @@ export default function ContactPage() {
         </section>
 
         {/* Contact Form */}
-        <section className="py-16 lg:py-24">
+        <section className="py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="grid gap-12 lg:grid-cols-2">
               <div>
-                <h2 className="text-3xl font-bold tracking-tight">{t("contact.form.title")}</h2>
+                <h2 className="text-3xl font-bold tracking-tight text-primary">{t("contact.form.title")}</h2>
                 <p className="mt-4 text-muted-foreground">
                   {t("contact.form.subtitle")}
                 </p>
@@ -286,7 +286,7 @@ export default function ContactPage() {
                   </div>
                 )}
               </div>
-              
+
               <Card>
                 <CardHeader>
                   <CardTitle>{t("contact.form.cardTitle")}</CardTitle>
@@ -304,8 +304,8 @@ export default function ContactPage() {
                       <p className="text-muted-foreground">
                         {t("contact.form.sentDesc")}
                       </p>
-                      <Button 
-                        variant="outline" 
+                      <Button
+                        variant="outline"
                         className="mt-6"
                         onClick={() => setSubmitted(false)}
                       >
@@ -335,7 +335,7 @@ export default function ContactPage() {
                           </div>
                         </div>
                       </div>
-                      
+
                       <div className="space-y-2">
                         <label htmlFor="affiliation" className="text-sm font-medium">
                           {t("contact.form.labelAffiliation")}
@@ -345,13 +345,13 @@ export default function ContactPage() {
                           <Input id="affiliation" name="affiliation" placeholder={t("contact.form.labelAffiliation")} className="pl-10" />
                         </div>
                       </div>
-                      
+
                       <div className="space-y-2">
                         <label htmlFor="subject" className="text-sm font-medium">
                           {t("contact.form.labelSubject")}
                         </label>
-                        <select 
-                          id="subject" 
+                        <select
+                          id="subject"
                           name="subject"
                           value={subject}
                           onChange={(e) => setSubject(e.target.value)}
@@ -369,24 +369,24 @@ export default function ContactPage() {
                           <option value="other">{t("contact.form.optOther")}</option>
                         </select>
                       </div>
-                      
+
                       <div className="space-y-2">
                         <label htmlFor="message" className="text-sm font-medium">
                           {t("contact.form.labelMessage")}
                         </label>
                         <div className="relative">
                           <MessageSquare className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                          <Textarea 
-                            id="message" 
+                          <Textarea
+                            id="message"
                             name="message"
-                            placeholder={t("contact.form.labelMessage").replace(" *", "")} 
+                            placeholder={t("contact.form.labelMessage").replace(" *", "")}
                             rows={6}
                             className="pl-10"
-                            required 
+                            required
                           />
                         </div>
                       </div>
-                      
+
                       <div className="flex items-start gap-3">
                         <input type="checkbox" id="privacy" name="privacy" value="true" className="mt-1" required />
                         <label htmlFor="privacy" className="text-sm text-muted-foreground">
@@ -399,7 +399,7 @@ export default function ContactPage() {
                       </div>
 
                       <HumanVerification />
-                      
+
                       {errorMessage && (
                         <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-muted-foreground">
                           {errorMessage}
@@ -418,10 +418,10 @@ export default function ContactPage() {
         </section>
 
         {/* Map Section */}
-        <section className="py-16 lg:py-24 bg-muted/30">
+        <section className="py-16 lg:py-20 bg-muted/30">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="text-center max-w-2xl mx-auto mb-12">
-              <h2 className="text-3xl font-bold tracking-tight">{t("contact.map.title")}</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-primary">{t("contact.map.title")}</h2>
               <p className="mt-4 text-muted-foreground">
                 {t("contact.map.subtitle")}
               </p>

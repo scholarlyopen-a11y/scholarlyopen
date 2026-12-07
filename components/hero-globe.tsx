@@ -716,6 +716,7 @@ export function HeroGlobe() {
   return (
     <div 
       ref={containerRef}
+      data-hero-globe
       className="relative w-full aspect-square max-w-[460px] mx-auto flex items-center justify-center select-none cursor-default overflow-visible"
     >
       <canvas 

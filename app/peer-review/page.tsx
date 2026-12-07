@@ -84,9 +84,9 @@ export default function PeerReviewPage() {
       <main className="flex-1">
         {/* Hero */}
         <section className="bg-muted/30 border-b border-border">
-          <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-24">
+          <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-20">
             <div className="max-w-3xl">
-              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-balance">
+              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-balance text-primary">
                 Peer Review Process
               </h1>
               <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
@@ -97,10 +97,10 @@ export default function PeerReviewPage() {
         </section>
 
         {/* Process Steps */}
-        <section className="py-16 lg:py-24">
+        <section className="py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="max-w-2xl mb-12">
-              <h2 className="text-3xl font-bold tracking-tight">The Review Process</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-primary">The Review Process</h2>
               <p className="mt-4 text-muted-foreground">
                 From submission to publication, your manuscript goes through these carefully managed stages.
               </p>
@@ -142,10 +142,10 @@ export default function PeerReviewPage() {
         </section>
 
         {/* Principles */}
-        <section className="py-16 lg:py-24 bg-muted/30">
+        <section className="py-16 lg:py-20 bg-muted/30">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="max-w-2xl mb-12">
-              <h2 className="text-3xl font-bold tracking-tight">Review Principles</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-primary">Review Principles</h2>
               <p className="mt-4 text-muted-foreground">
                 Our peer review process is guided by these fundamental principles.
               </p>
@@ -162,11 +162,11 @@ export default function PeerReviewPage() {
         </section>
 
         {/* Timeline */}
-        <section className="py-16 lg:py-24">
+        <section className="py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
               <div>
-                <h2 className="text-3xl font-bold tracking-tight">Target Timelines (Not Guaranteed)</h2>
+                <h2 className="text-3xl font-bold tracking-tight text-primary">Target Timelines (Not Guaranteed)</h2>
                 <p className="mt-4 text-muted-foreground">
                   Target timelines, not guaranteed. As an emerging platform, our initial review cycles are guided by these benchmark targets while measured throughput data is being established.
                 </p>
@@ -246,10 +246,10 @@ export default function PeerReviewPage() {
         </section>
 
         {/* Reviewer Recognition, Honoraria & Quality Governance */}
-        <section id="reviewer-honoraria" className="py-16 lg:py-24 bg-muted/30 border-t border-border">
+        <section id="reviewer-honoraria" className="py-16 lg:py-20 bg-muted/30 border-t border-border">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="max-w-3xl mb-10">
-              <h2 className="text-3xl font-bold tracking-tight">Reviewer Recognition &amp; Governance</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-primary">Reviewer Recognition &amp; Governance</h2>
               <p className="mt-3 text-muted-foreground leading-relaxed">
                 On full-rate paid submissions, a dedicated 5% Recognition Pool* supports quality-gated micro-honoraria. On waived and launch papers, reviewers earn verified academic credit and stackable APC vouchers.
               </p>

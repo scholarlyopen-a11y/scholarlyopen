@@ -38,8 +38,8 @@ export const translations = {
     "brand.description": "A Gold Open Access academic publishing and research training platform dedicated to advancing knowledge and research integrity.",
 
     // Hero Section
-    "hero.title": "Advancing Knowledge Through Open Access",
-    "hero.subtitle": "Scholarly Open is a Gold Open Access publishing and research training platform. We publish peer-reviewed, high-quality journals across key disciplines and host open-access training sessions to educate the global scientific community on research integrity and workflows.",
+    "hero.title": "Unbound. Unlocked. Uncompromised.",
+    "hero.subtitle": "What if peer review rewarded the minds behind it, and set the science free? One transparent home for sustainable Gold OA, credited experts, open trainings, and modern research tools.",
     "hero.cta.submit": "Submit Your Research",
     "hero.cta.learn": "Learn More",
 
@@ -704,8 +704,8 @@ export const translations = {
     "brand.description": "Eine Gold-Open-Access-Plattform für wissenschaftliche Publikationen und Forschungsschulungen, die sich der Förderung von Wissen und der Integrität in der Forschung verschrieben hat.",
 
     // Hero Section
-    "hero.title": "Wissen fördern durch Open Access",
-    "hero.subtitle": "Scholarly Open ist eine Gold-Open-Access-Publikations- und Forschungsschulungsplattform. Wir veröffentlichen begutachtete, hochwertige Zeitschriften in allen Kerndisziplinen und bieten kostenfreie Schulungen an, um die weltweite wissenschaftliche Gemeinschaft in Forschungsintegrität und Arbeitsabläufen weiterzubilden.",
+    "hero.title": "Ungebunden. Offen. Kompromisslos.",
+    "hero.subtitle": "Was wäre, wenn Peer-Review die klugen Köpfe dahinter würdigt und Wissenschaft wirklich frei zugänglich macht? Eine transparente Plattform für nachhaltiges Gold OA, anerkannte Gutachter, offene Schulungen und moderne Forschungstools.",
     "hero.cta.submit": "Ihre Forschung einreichen",
     "hero.cta.learn": "Mehr erfahren",
 

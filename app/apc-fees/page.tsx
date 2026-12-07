@@ -46,13 +46,13 @@ export default function APCFeesPage() {
       <main className="flex-1">
         {/* Hero */}
         <section className="bg-muted/30 border-b border-border">
-          <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-24">
+          <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-20">
             <div className="max-w-3xl">
               <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3.5 py-1 text-xs font-semibold text-primary mb-4">
                 <ShieldCheck className="h-3.5 w-3.5" />
                 Gold Open Access · Sustainable Low APCs · CC BY 4.0
               </div>
-              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-balance">
+              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-balance text-primary">
                 {t("nav.apcFees")}
               </h1>
               <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
@@ -66,7 +66,7 @@ export default function APCFeesPage() {
         <section className="py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="max-w-3xl mb-12">
-              <h2 className="text-3xl font-bold tracking-tight">How Our APC Model Works</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-primary">How Our APC Model Works</h2>
               <p className="mt-4 text-muted-foreground leading-relaxed">
                 Instead of charging commercial fees of {APC_MODEL_SUMMARY.commercialBenchmark}, we operate leanly so modest, sustainable APCs cover real publishing costs while cross-subsidizing 100% fee waivers and quality-gated academic recognition.
               </p>
@@ -110,10 +110,10 @@ export default function APCFeesPage() {
         </section>
 
         {/* Standardized 11-Journal APC Schedule */}
-        <section className="py-16 lg:py-24 bg-muted/30 border-y border-border">
+        <section className="py-16 lg:py-20 bg-muted/30 border-y border-border">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="text-center max-w-2xl mx-auto mb-10">
-              <h2 className="text-3xl font-bold tracking-tight">Standardized APC Schedule</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-primary">Standardized APC Schedule</h2>
               <p className="mt-4 text-muted-foreground">
                 One transparent fee table across our 4 core journals — with an automatic <strong>Inaugural 50% Launch Discount</strong> for founding submissions.
               </p>
@@ -171,10 +171,10 @@ export default function APCFeesPage() {
                             {journal.tier}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-right font-mono text-muted-foreground line-through">
+                        <td className="py-3.5 px-4 text-right tabular-nums text-muted-foreground line-through">
                           €{journal.standardApcEur} EUR
                         </td>
-                        <td className="py-3.5 px-4 text-right font-mono font-bold text-primary">
+                        <td className="py-3.5 px-4 text-right tabular-nums font-bold text-primary">
                           €{journal.launchApcEur} EUR
                         </td>
                         <td className="py-3.5 px-5 text-right">
@@ -268,10 +268,10 @@ export default function APCFeesPage() {
         </section>
 
         {/* Live Editorial & Waiver Transparency Charts */}
-        <section className="py-14 lg:py-20">
+        <section className="py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="max-w-2xl mb-8">
-              <h2 className="text-3xl font-bold tracking-tight">Transparency &amp; Sustainability</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-primary">Transparency &amp; Sustainability</h2>
               <p className="mt-3 text-muted-foreground">
                 Live anonymized editorial counts, fee waivers, and APC cost breakdown.
               </p>
@@ -281,10 +281,10 @@ export default function APCFeesPage() {
         </section>
 
         {/* Waivers & Discounts */}
-        <section className="py-16 lg:py-24 bg-muted/30 border-t border-border">
+        <section className="py-16 lg:py-20 bg-muted/30 border-t border-border">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="max-w-2xl mb-12">
-              <h2 className="text-3xl font-bold tracking-tight">Fee Waivers & Discounts</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-primary">Fee Waivers & Discounts</h2>
               <p className="mt-4 text-muted-foreground">
                 We are committed to ensuring ability to pay never creates a barrier to rigorous scientific publication.
               </p>
@@ -318,11 +318,11 @@ export default function APCFeesPage() {
         </section>
 
         {/* Payment Information */}
-        <section className="py-16 lg:py-24">
+        <section className="py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="grid gap-12 lg:grid-cols-2">
               <div>
-                <h2 className="text-3xl font-bold tracking-tight">Payment Methods</h2>
+                <h2 className="text-3xl font-bold tracking-tight text-primary">Payment Methods</h2>
                 <p className="mt-4 text-muted-foreground mb-8">
                   We offer flexible payment options to accommodate individual and institutional requirements.
                 </p>
@@ -348,7 +348,7 @@ export default function APCFeesPage() {
                 </div>
               </div>
               <div>
-                <h2 className="text-3xl font-bold tracking-tight">Funder Compliance</h2>
+                <h2 className="text-3xl font-bold tracking-tight text-primary">Funder Compliance</h2>
                 <p className="mt-4 text-muted-foreground mb-8">
                   Full Gold Open Access under CC BY 4.0 aligns with major international research funders.
                 </p>

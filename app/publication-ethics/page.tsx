@@ -103,16 +103,16 @@ export default function PublicationEthicsPage() {
   return (
     <div className="min-h-screen flex flex-col font-sans bg-background text-foreground">
       <Header />
-      
+
       <main className="flex-1">
         {/* Light Hero Section */}
-        <section className="bg-muted/20 border-b border-border/60 py-16 lg:py-24">
+        <section className="bg-muted/20 border-b border-border/60 py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="max-w-4xl">
-              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-balance text-foreground">
+              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-balance text-primary">
                 Publication Ethics & Integrity Policies
               </h1>
-              
+
               <p className="mt-6 text-base sm:text-lg text-muted-foreground leading-relaxed max-w-3xl font-normal">
                 Scholarly Open is committed to upholding world-class editorial integrity. Our framework integrates guidelines from the <strong>Committee on Publication Ethics (COPE)</strong> and the <strong>International Committee of Medical Journal Editors (ICMJE)</strong> to safeguard research credibility and support author prestige.
               </p>
@@ -126,7 +126,7 @@ export default function PublicationEthicsPage() {
             <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
               <div>
                 <span className="text-xs font-semibold text-primary uppercase tracking-widest">Governance & Compliance</span>
-                <h2 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+                <h2 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-primary">
                   COPE Core Practices Framework
                 </h2>
                 <p className="mt-4 text-sm sm:text-base text-muted-foreground leading-relaxed">
@@ -150,7 +150,7 @@ export default function PublicationEthicsPage() {
                   </Button>
                 </div>
               </div>
-              
+
               {/* Clean Soft Card */}
               <div className="rounded-2xl bg-muted/30 p-8 border border-border/60">
                 <h3 className="text-lg font-semibold mb-5 text-foreground">
@@ -188,16 +188,16 @@ export default function PublicationEthicsPage() {
         </section>
 
         {/* Modern Integrity Safeguards Grid (Pill on Top, Heading on Next Line) */}
-        <section className="py-16 lg:py-24 bg-muted/10 border-b border-border/60">
+        <section className="py-16 lg:py-20 bg-muted/10 border-b border-border/60">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="max-w-3xl mb-12">
               <span className="text-xs font-semibold text-primary uppercase tracking-widest">Quality Assurance</span>
-              <h2 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Modern Publishing Safeguards</h2>
+              <h2 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-primary">Modern Publishing Safeguards</h2>
               <p className="mt-3 text-sm sm:text-base text-muted-foreground leading-relaxed">
                 Proactive pre-publication checks that safeguard author credibility and protect the long-term citation impact of published research.
               </p>
             </div>
-            
+
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {modernSafeguards.map((item) => (
                 <Card key={item.title} className="flex flex-col border border-border/60 bg-card p-6 rounded-2xl hover:border-primary/30 transition-all duration-200 shadow-none">
@@ -227,7 +227,7 @@ export default function PublicationEthicsPage() {
                 <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
                   Scholarly Open supports the transparent use of AI tools (such as ChatGPT, Grammarly, or Claude) for language refinement, copyediting, or coding assistance. Authors should include a brief statement in the <strong>Methods</strong>, <strong>Acknowledgements</strong>, or a dedicated <strong>AI Statement</strong> section prior to publication:
                 </p>
-                
+
                 <div className="mt-4 p-4 rounded-xl bg-background border border-border/60 text-xs text-foreground font-mono leading-relaxed relative">
                   <span className="text-muted-foreground select-none">&quot;</span>Statement on AI Use: During the preparation of this manuscript, the author(s) utilized [Tool Name, Version] to [describe purpose, e.g., improve manuscript readability and syntax]. The author(s) reviewed and edited all generated content and assume full responsibility for the scientific integrity and factual accuracy of the published text.<span className="text-muted-foreground select-none">&quot;</span>
                 </div>
@@ -237,11 +237,11 @@ export default function PublicationEthicsPage() {
         </section>
 
         {/* Core Principles */}
-        <section className="py-16 lg:py-24 bg-muted/20 border-b border-border/60">
+        <section className="py-16 lg:py-20 bg-muted/20 border-b border-border/60">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="max-w-2xl mb-12">
               <span className="text-xs font-semibold text-primary uppercase tracking-widest">Foundations</span>
-              <h2 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Core Publishing Principles</h2>
+              <h2 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-primary">Core Publishing Principles</h2>
               <p className="mt-3 text-sm sm:text-base text-muted-foreground">
                 Foundational standards guiding all manuscript processing and peer review workflows.
               </p>
@@ -258,11 +258,11 @@ export default function PublicationEthicsPage() {
         </section>
 
         {/* Stakeholder Responsibilities */}
-        <section className="py-16 lg:py-24 border-b border-border/60 bg-background">
+        <section className="py-16 lg:py-20 border-b border-border/60 bg-background">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="max-w-2xl mb-12">
               <span className="text-xs font-semibold text-primary uppercase tracking-widest">Roles & Expectations</span>
-              <h2 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Stakeholder Responsibilities</h2>
+              <h2 className="mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-primary">Stakeholder Responsibilities</h2>
               <p className="mt-3 text-sm sm:text-base text-muted-foreground">
                 Research integrity is a shared effort between authors, reviewers, and editors.
               </p>
@@ -306,11 +306,11 @@ export default function PublicationEthicsPage() {
         </section>
 
         {/* Misconduct & Corrections */}
-        <section className="py-16 lg:py-24 bg-muted/20">
+        <section className="py-16 lg:py-20 bg-muted/20">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="grid gap-12 lg:grid-cols-2">
               <div>
-                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Handling Allegations of Misconduct</h2>
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-primary">Handling Allegations of Misconduct</h2>
                 <p className="mt-3 text-sm sm:text-base text-muted-foreground mb-6 leading-relaxed">
                   All complaints regarding research integrity are investigated systematically following COPE guidelines.
                 </p>
@@ -336,7 +336,7 @@ export default function PublicationEthicsPage() {
                 </div>
               </div>
               <div>
-                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Corrections, Errata & Retractions</h2>
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-primary">Corrections, Errata & Retractions</h2>
                 <p className="mt-3 text-sm sm:text-base text-muted-foreground mb-6 leading-relaxed">
                   We preserve the integrity of the permanent scholarly record through published amendments when necessary.
                 </p>
@@ -369,7 +369,7 @@ export default function PublicationEthicsPage() {
         <section className="bg-secondary text-secondary-foreground">
           <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-20">
             <div className="text-center max-w-2xl mx-auto">
-              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl text-primary">
                 Report Ethical Concerns
               </h2>
               <p className="mt-4 text-lg text-secondary-foreground/80 leading-relaxed">

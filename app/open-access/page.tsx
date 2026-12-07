@@ -68,9 +68,9 @@ export default function OpenAccessPage() {
       <main className="flex-1">
         {/* Hero */}
         <section className="bg-muted/30 border-b border-border">
-          <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-24">
+          <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-20">
             <div className="max-w-3xl">
-              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-balance">
+              <h1 className="text-4xl font-bold tracking-tight sm:text-5xl text-balance text-primary">
                 Open Access Policy
               </h1>
               <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
@@ -81,12 +81,12 @@ export default function OpenAccessPage() {
         </section>
 
         {/* What is Open Access */}
-        <section className="py-16 lg:py-24">
+        <section className="py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
               <div>
                 <span className="text-sm font-medium text-primary uppercase tracking-wider">About Open Access</span>
-                <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+                <h2 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl text-primary">
                   Knowledge Without Barriers
                 </h2>
                 <p className="mt-4 text-muted-foreground leading-relaxed">
@@ -113,10 +113,10 @@ export default function OpenAccessPage() {
         </section>
 
         {/* Benefits */}
-        <section className="py-16 lg:py-24 bg-muted/30">
+        <section className="py-16 lg:py-20 bg-muted/30">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="max-w-2xl mb-12">
-              <h2 className="text-3xl font-bold tracking-tight">Benefits of Open Access</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-primary">Benefits of Open Access</h2>
               <p className="mt-4 text-muted-foreground">
                 Open access publishing offers significant advantages for authors, readers, and society.
               </p>
@@ -136,10 +136,10 @@ export default function OpenAccessPage() {
         </section>
 
         {/* OA Models */}
-        <section className="py-16 lg:py-24">
+        <section className="py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="max-w-2xl mb-12">
-              <h2 className="text-3xl font-bold tracking-tight">Our Open Access Model</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-primary">Our Open Access Model</h2>
               <p className="mt-4 text-muted-foreground">
                 All Scholarly Open journals publish using a Gold open access model, ensuring every article is freely available from the moment it is published.
               </p>
@@ -218,11 +218,11 @@ export default function OpenAccessPage() {
         </section>
 
         {/* Licensing */}
-        <section className="py-16 lg:py-24 bg-muted/30">
+        <section className="py-16 lg:py-20 bg-muted/30">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="grid gap-12 lg:grid-cols-2">
               <div>
-                <h2 className="text-3xl font-bold tracking-tight">Licensing</h2>
+                <h2 className="text-3xl font-bold tracking-tight text-primary">Licensing</h2>
                 <p className="mt-4 text-muted-foreground mb-8">
                   We use Creative Commons licenses to define how published content can be reused, ensuring clarity for both authors and readers.
                 </p>
@@ -263,7 +263,7 @@ export default function OpenAccessPage() {
                 </div>
               </div>
               <div>
-                <h2 className="text-3xl font-bold tracking-tight">Author Rights</h2>
+                <h2 className="text-3xl font-bold tracking-tight text-primary">Author Rights</h2>
                 <p className="mt-4 text-muted-foreground mb-8">
                   At Scholarly Open, authors retain copyright of their work. Here&apos;s what this means for you:
                 </p>
@@ -299,10 +299,10 @@ export default function OpenAccessPage() {
         </section>
 
         {/* Funder Compliance */}
-        <section className="py-16 lg:py-24">
+        <section className="py-16 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="max-w-3xl mx-auto text-center">
-              <h2 className="text-3xl font-bold tracking-tight">Funder Compliance</h2>
+              <h2 className="text-3xl font-bold tracking-tight text-primary">Funder Compliance</h2>
               <p className="mt-4 text-muted-foreground">
                 Funder policies vary. Check your funder’s rules before submitting.
               </p>
@@ -330,7 +330,7 @@ export default function OpenAccessPage() {
         <section className="bg-secondary text-secondary-foreground">
           <div className="mx-auto max-w-7xl px-4 py-16 lg:px-8 lg:py-20">
             <div className="text-center max-w-2xl mx-auto">
-              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              <h2 className="text-3xl font-bold tracking-tight sm:text-4xl text-primary">
                 Publish Open Access With Us
               </h2>
               <p className="mt-4 text-lg text-secondary-foreground/80">
