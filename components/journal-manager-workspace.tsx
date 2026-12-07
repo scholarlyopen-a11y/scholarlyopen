@@ -3002,24 +3002,29 @@ scholarlyopen@gmail.com | https://scholarlyopen.org`
       // Ensure SOMED-26-RW01 has active reviewers and keeps assignedEditorName & Revision Under Evaluation status
       if (m.id === "SOMED-26-RW01" || m.title?.includes("Prevent Earlier")) {
         const cleanRev = ["Dr. Praveen Nagula", "Dr. Ragab Aziza", "Dr. German J. Chaud", "Ikeda N"]
-        const keepStatus = m.status === "Accepted" || m.status === "Rejected" || m.status === "Revision Under Evaluation"
+        const keepStatus = m.status === "Accepted" || m.status === "Rejected" || m.status === "Revision Under Evaluation" || m.status === "Under Review"
         return {
           ...m,
           id: "SOMED-26-RW01",
           journal: "Scholarly Open: Medicine",
           status: keepStatus ? m.status : "Revision Required",
-          submissionStage: m.status === "Revision Under Evaluation" ? (m.submissionStage || "Revision Under Evaluation (Round 2)") : "Round 2 Minor Revision Requested",
+          submissionStage:
+            m.status === "Under Review"
+              ? (m.submissionStage || "Under Peer Review (Round 2)")
+              : m.status === "Revision Under Evaluation"
+              ? (m.submissionStage || "Revision Under Evaluation (Round 2)")
+              : "Round 2 Minor Revision Requested",
           authorName: "Dr. Sam Lee",
           authorEmail: (m.authorEmail && !m.authorEmail.includes("vane")) ? m.authorEmail : "Applied.EBM.Institute@proton.me",
-          fileName: m.fileName || "Sam_Lee_Acute_Aortic_Dissection_EBM_Manuscript.docx",
-          fileSize: m.fileSize || "39.5 KB",
-          fileUrl: m.fileUrl || "/manuscripts/SOMED-26-RW01-revised-manuscript.docx",
-          revisedFileName: m.revisedFileName || "Sam_Lee_Acute_Aortic_Dissection_EBM_Manuscript.docx",
-          revisedFileSize: m.revisedFileSize || "39.5 KB",
-          revisedFileUrl: m.revisedFileUrl || "/manuscripts/SOMED-26-RW01-revised-manuscript.docx",
-          rebuttalFileName: m.rebuttalFileName || "Response to Reviewers_101926.docx",
-          rebuttalFileSize: m.rebuttalFileSize || "25.8 KB",
-          rebuttalFileUrl: m.rebuttalFileUrl || "/manuscripts/SOMED-26-RW01-rebuttal.docx",
+          fileName: m.fileName || "SOMED-26-RW01_Round_2_Revised_Manuscript_TRACKED.docx",
+          fileSize: m.fileSize || "1.9 MB",
+          fileUrl: m.fileUrl || "https://lfnwqbzcwticwdjowsmv.supabase.co/storage/v1/object/public/manuscripts/SOMED-26-RW01/revision_1796085935910_SOMED-26-RW01_Round_2_Revised_Manuscript_TRACKED.docx",
+          revisedFileName: m.revisedFileName || "SOMED-26-RW01_Round_2_Revised_Manuscript_TRACKED.docx",
+          revisedFileSize: m.revisedFileSize || "1.9 MB",
+          revisedFileUrl: m.revisedFileUrl || "https://lfnwqbzcwticwdjowsmv.supabase.co/storage/v1/object/public/manuscripts/SOMED-26-RW01/revision_1796085935910_SOMED-26-RW01_Round_2_Revised_Manuscript_TRACKED.docx",
+          rebuttalFileName: m.rebuttalFileName || "SOMED-26-RW01_Response_to_Reviewers_Round_2.docx",
+          rebuttalFileSize: m.rebuttalFileSize || "23.8 KB",
+          rebuttalFileUrl: m.rebuttalFileUrl || "https://lfnwqbzcwticwdjowsmv.supabase.co/storage/v1/object/public/manuscripts/SOMED-26-RW01/rebuttal_1796085937255_SOMED-26-RW01_Response_to_Reviewers_Round_2.docx",
           rebuttalText: m.rebuttalText || "Dear Handling Editor and Reviewers,\n\nWe thank the reviewers for their constructive comments and rigorous evaluation of our manuscript SOMED-26-RW01 titled 'Prevent Earlier, Recognize Sooner, Treat Faster: An Evidence-Based Healthcare Operations Approach to Acute Aortic Dissection.'\n\nWe have thoroughly revised the manuscript according to all referee recommendations, incorporated door-to-imaging clinical workflow benchmarks (<30 min), updated multidisciplinary care coordination guidelines, and expanded operational metrics. Below and in the attached separate response document is our detailed point-by-point response.",
           assignedEditorName: "S. K. Kanthlal, M.Pharm., Ph.D.",
           previousEditorName: "Weihua Gong, M.D., Ph.D.",
@@ -5285,6 +5290,30 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                                     <Clock className="h-3.5 w-3.5" />
                                     <span>Review Tracker</span>
                                   </Button>
+                                  {(ms.revisedFileUrl || ms.rebuttalFileUrl || (ms.revisionHistory && ms.revisionHistory.length > 0)) && (
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={() => {
+                                        setSelectedRevisionManuscript(ms)
+                                        const isMedAortic = ms.id === "SOMED-26-RW01" || ms.title?.toLowerCase().includes("aortic")
+                                        const defaultRevs = isMedAortic
+                                          ? ["Dr. Praveen Nagula"]
+                                          : ((initialReviews || []).filter(r => (r.paperId || (r as any).manuscriptId) === ms.id).map(r => r.reviewerName).filter(Boolean).length > 0
+                                              ? Array.from(new Set((initialReviews || []).filter(r => (r.paperId || (r as any).manuscriptId) === ms.id).map(r => r.reviewerName).filter(Boolean)))
+                                              : (ms.reviewers && ms.reviewers.length > 0 ? ms.reviewers : []))
+                                        setSelectedRound2Reviewers(defaultRevs)
+                                        setEditorRoutingNote(`Revised version of ${ms.id} is active in Round 2 peer evaluation.`)
+                                        setRevisionActionSuccess(null)
+                                        setIsRevisionModalOpen(true)
+                                      }}
+                                      className="h-8 text-xs font-semibold text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800/60 hover:bg-purple-50 dark:hover:bg-purple-950/30 px-2.5 rounded-lg cursor-pointer flex items-center gap-1"
+                                      title="Open Round 2 Revision & Reviewer Dispatch Modal"
+                                    >
+                                      <Sliders className="h-3.5 w-3.5" />
+                                      <span>Round 2</span>
+                                    </Button>
+                                  )}
                                 </>
                               ) : ms.status === "Revision Required" ? (
                                 <>
@@ -14231,6 +14260,12 @@ scholarlyopen@gmail.com | https://www.scholarlyopen.org`,
                           selectedReviewerPackageFiles.blindedRebuttal ? "• Blinded Author Rebuttal (.docx): Point-by-point responses (anonymized for double-blind review)" : null,
                         ].filter(Boolean).join("\n") || "• (No revision files attached)"
 
+                        const singleRev = reviewerDetailsList.length === 1 ? reviewerDetailsList[0] : null
+                        const initialActionUrl = singleRev
+                          ? `${baseUrl}/editorial360?action=round2&id=${encodeURIComponent(ms.id)}&journal=${encodeURIComponent(journalName)}&email=${encodeURIComponent(singleRev.email)}&name=${encodeURIComponent(singleRev.name)}`
+                          : `${baseUrl}/editorial360?action=round2&id=${encodeURIComponent(ms.id)}&journal=${encodeURIComponent(journalName)}`
+                        const initialGreeting = singleRev ? `Dear ${singleRev.name},` : "Dear Colleague,"
+
                         setIsRevisionModalOpen(false)
                         openEmailDispatch({
                           templateId: "round2_review_dispatch",
@@ -14240,9 +14275,9 @@ scholarlyopen@gmail.com | https://www.scholarlyopen.org`,
                           paperId: ms.id,
                           paperTitle: ms.title,
                           actionLabel: "Access Reviewer Evaluation Desk",
-                          actionUrl: `${baseUrl}/editorial360?action=round2&id=${encodeURIComponent(ms.id)}&journal=${encodeURIComponent(journalName)}`,
+                          actionUrl: initialActionUrl,
                           defaultSubject: `[${journalName}] Round 2 Peer Review Invitation: Revised Manuscript ${ms.id}`,
-                          defaultBody: `Dear Colleague,
+                          defaultBody: `${initialGreeting}
 
 Thank you very much for your thorough and constructive peer review of manuscript ${ms.id} ("${ms.title}") during the initial evaluation round.
 
@@ -14258,7 +14293,7 @@ Evaluation Summary & Resources:
 ${reviewerAttachedFiles}
 
 Please click the secure button below to access the evaluation form and revised files:
-${baseUrl}/editorial360?action=round2&id=${encodeURIComponent(ms.id)}&journal=${encodeURIComponent(journalName)}
+${initialActionUrl}
 
 Thank you for your dedicated service to scholarly rigor and academic excellence.
 
@@ -14275,16 +14310,17 @@ scholarlyopen@gmail.com | https://www.scholarlyopen.org`,
                             const emailList = data.recipientEmail.split(",").map((e: string) => e.trim()).filter(Boolean)
 
                             for (const targetEmail of emailList) {
-                              const matchingRev = reviewerDetailsList.find(r => r.email.toLowerCase() === targetEmail.toLowerCase())
-                              const targetName = matchingRev ? matchingRev.name : (data.recipientName || "Peer Reviewer")
+                              const matchingRev = reviewerDetailsList.find(r => r.email.toLowerCase() === targetEmail.toLowerCase()) || resolveReviewerDetails(targetEmail)
+                              const targetName = matchingRev && matchingRev.email ? matchingRev.name : (data.recipientName || "Peer Reviewer")
                               const directLink = `${baseUrl}/editorial360?action=round2&id=${encodeURIComponent(ms.id)}&journal=${encodeURIComponent(journalName)}&email=${encodeURIComponent(targetEmail)}&name=${encodeURIComponent(targetName)}`
+                              const escapedBase = baseUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
                               const personalizedBody = (data.bodyText || "")
-                                .replace(/Dear Colleague,/gi, `Dear ${targetName},`)
-                                .replace(new RegExp(`${baseUrl.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&')}/editorial360\\?action=[^\\s\\n<]+`, "g"), directLink)
+                                .replace(/Dear [^,\n]+,/i, `Dear ${targetName},`)
+                                .replace(new RegExp(`${escapedBase}/editorial360\\?action=[^\\s\\n<]+`, "g"), directLink)
                               const personalizedHtml = data.renderedHtml
                                 ? data.renderedHtml
-                                    .replace(/Dear Colleague,/gi, `Dear ${targetName},`)
-                                    .replace(new RegExp(`${baseUrl.replace(/[.*+?^${}()|[\\]\\]/g, '\\$&')}/editorial360\\?action=[^"'>\\s]+`, "g"), directLink)
+                                    .replace(/Dear [^,<]+,/i, `Dear ${targetName},`)
+                                    .replace(new RegExp(`${escapedBase}/editorial360\\?action=[^"'>\\s<]+`, "g"), directLink)
                                 : undefined
 
                               const res = await fetch("/api/editorial360/email", {
@@ -14315,7 +14351,7 @@ scholarlyopen@gmail.com | https://www.scholarlyopen.org`,
                                 journal: effectiveJournal,
                                 campaignType: "round2_review_dispatch",
                                 subject: data.subject,
-                                body: data.renderedHtml || data.bodyText || "",
+                                body: personalizedHtml || personalizedBody || data.renderedHtml || data.bodyText || "",
                                 status: resData.sentViaSmtp ? "Delivered" : "Simulated"
                               }
 
