@@ -1194,7 +1194,7 @@ export function ReviewerWorkspace({
 
       if (isAortic) {
         const link = document.createElement("a")
-        link.href = "/manuscripts/SOMED-26-RW01-revised-manuscript-blinded.docx"
+        link.href = "https://lfnwqbzcwticwdjowsmv.supabase.co/storage/v1/object/public/manuscripts/SOMED-26-RW01/blinded_revised_manuscript_r2.docx"
         link.download = "Blinded_Revised_Manuscript_SOMED-26-RW01.docx"
         document.body.appendChild(link)
         link.click()
@@ -1259,7 +1259,7 @@ SUPPLEMENTARY DATASET 1:
 
       if (isAortic) {
         const link = document.createElement("a")
-        link.href = "/manuscripts/SOMED-26-RW01-rebuttal-blinded.docx"
+        link.href = "https://lfnwqbzcwticwdjowsmv.supabase.co/storage/v1/object/public/manuscripts/SOMED-26-RW01/blinded_rebuttal_r2.docx"
         link.download = "Blinded_Author_Rebuttal_SOMED-26-RW01.docx"
         document.body.appendChild(link)
         link.click()
@@ -1316,7 +1316,7 @@ All chemical research procedures adhere strictly to COPE ethics guidelines and l
 
       if (isAortic) {
         const link = document.createElement("a")
-        link.href = "/manuscripts/SOMED-26-RW01-revised-manuscript-blinded.docx"
+        link.href = "https://lfnwqbzcwticwdjowsmv.supabase.co/storage/v1/object/public/manuscripts/SOMED-26-RW01/blinded_revised_manuscript_r2.docx"
         link.download = "Blinded_Revised_Manuscript_SOMED-26-RW01.docx"
         document.body.appendChild(link)
         link.click()
@@ -1989,7 +1989,7 @@ COPE Guidance & Plan S Benchmark Archive
                 <span>{isDe ? "Runde 2 Begutachtungsformular öffnen" : "Open Round 2 Review & Decision Form"}</span>
               </Button>
               <a
-                href="/manuscripts/SOMED-26-RW01-revised-manuscript-blinded.docx"
+                href="https://lfnwqbzcwticwdjowsmv.supabase.co/storage/v1/object/public/manuscripts/SOMED-26-RW01/blinded_revised_manuscript_r2.docx"
                 download
                 className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
               >
@@ -1997,7 +1997,7 @@ COPE Guidance & Plan S Benchmark Archive
                 <span>{isDe ? "Revidiertes Manuskript (DOCX)" : "Download Revised Manuscript (DOCX)"}</span>
               </a>
               <a
-                href="/manuscripts/SOMED-26-RW01-rebuttal-blinded.docx"
+                href="https://lfnwqbzcwticwdjowsmv.supabase.co/storage/v1/object/public/manuscripts/SOMED-26-RW01/blinded_rebuttal_r2.docx"
                 download
                 className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
               >
