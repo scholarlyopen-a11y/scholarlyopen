@@ -2195,15 +2195,20 @@ export default function Editorial360Page() {
         console.error("Failed to load saved reviews from localStorage", err)
       }
 
-      // Load saved reviewer profile from localStorage
+      // Load saved reviewer profile from localStorage only when not deep-linking directly as a specific reviewer
       try {
-        const defaultRevKey = "so_reviewer_profile_m.vance@university-charite.de"
-        const altRevKey = "so_reviewer_profile_reviewer@scholarlyopen.org"
-        const savedProfileStr = localStorage.getItem(defaultRevKey) || localStorage.getItem(altRevKey)
-        if (savedProfileStr) {
-          const parsedProf = JSON.parse(savedProfileStr)
-          if (parsedProf && parsedProf.name) {
-            setReviewerProfile(parsedProf)
+        const directParams = new URLSearchParams(window.location.search)
+        const directAction = directParams.get("action")
+        const directEmail = directParams.get("email")
+        if (!(directAction === "review" || directAction === "round2" || directEmail)) {
+          const defaultRevKey = "so_reviewer_profile_m.vance@university-charite.de"
+          const altRevKey = "so_reviewer_profile_reviewer@scholarlyopen.org"
+          const savedProfileStr = localStorage.getItem(defaultRevKey) || localStorage.getItem(altRevKey)
+          if (savedProfileStr) {
+            const parsedProf = JSON.parse(savedProfileStr)
+            if (parsedProf && parsedProf.name) {
+              setReviewerProfile(parsedProf)
+            }
           }
         }
       } catch (err) {
@@ -2236,18 +2241,17 @@ export default function Editorial360Page() {
     }
   }, [])
 
-  // Sync reviewer profile whenever email or role changes
+  // Sync reviewer profile whenever email or role changes (never cross-contaminate across reviewers)
   useEffect(() => {
     if (typeof window !== "undefined" && role === "reviewer") {
       try {
-        const revEmail = (reviewerProfile?.email || email || "m.vance@university-charite.de").toLowerCase().trim()
+        const revEmail = (email || reviewerProfile?.email || "").toLowerCase().trim()
+        if (!revEmail) return
         const storageKey = `so_reviewer_profile_${revEmail}`
-        const saved = localStorage.getItem(storageKey) || 
-                      localStorage.getItem("so_reviewer_profile_m.vance@university-charite.de") ||
-                      localStorage.getItem("so_reviewer_profile_reviewer@scholarlyopen.org")
+        const saved = localStorage.getItem(storageKey)
         if (saved) {
           const parsed = JSON.parse(saved)
-          if (parsed && parsed.name) {
+          if (parsed && parsed.name && (!parsed.email || parsed.email.toLowerCase().trim() === revEmail)) {
             setReviewerProfile(prev => ({ ...prev, ...parsed }))
           }
         }
@@ -9753,21 +9757,21 @@ Specific comments to the Author(s):
                   <ReviewerWorkspace
                     language={language}
                     user={{
-                      name: reviewerProfile?.name || (email.toLowerCase().includes("chaud") ? "Dr. German J. Chaud" : "Dr. German J. Chaud"),
-                      email: reviewerProfile?.email || (email.toLowerCase().includes("chaud") ? "germanchaud@gmail.com" : (email || "germanchaud@gmail.com")),
+                      name: reviewerProfile?.name || (email.toLowerCase().includes("nagula") ? "Dr. Praveen Nagula" : (profFullName || "Dr. German J. Chaud")),
+                      email: reviewerProfile?.email || email || "germanchaud@gmail.com",
                       orcid: reviewerProfile?.orcid || (email.toLowerCase().includes("chaud") ? "" : (profOrcid || regOrcid || "")),
-                      institution: reviewerProfile?.institution || "Hospital las Higueras, Talcahuano, Chile",
+                      institution: reviewerProfile?.institution || (email.toLowerCase().includes("nagula") ? "Department of Cardiology & Vascular Medicine" : "Hospital las Higueras, Talcahuano, Chile"),
                       photoUrl: ""
                     }}
                     initialProfile={reviewerProfile || {
                       title: "Dr.",
-                      name: "Dr. German J. Chaud",
-                      email: "germanchaud@gmail.com",
-                      institution: "Hospital las Higueras, Talcahuano, Chile",
-                      department: "Department of Cardiovascular Surgery",
-                      country: "Chile",
+                      name: email.toLowerCase().includes("nagula") ? "Dr. Praveen Nagula" : "Dr. German J. Chaud",
+                      email: email || "germanchaud@gmail.com",
+                      institution: email.toLowerCase().includes("nagula") ? "Department of Cardiology & Vascular Medicine" : "Hospital las Higueras, Talcahuano, Chile",
+                      department: email.toLowerCase().includes("nagula") ? "Department of Cardiology & Vascular Medicine" : "Department of Cardiovascular Surgery",
+                      country: email.toLowerCase().includes("nagula") ? "India" : "Chile",
                       photoUrl: "",
-                      badges: ["Cardiovascular Surgery Specialist", "COPE Ethics Certified", "Invited Peer Reviewer"]
+                      badges: ["Verified Peer Reviewer", "COPE Ethics Certified"]
                     }}
                     onSaveProfile={(updated) => {
                       setReviewerProfile(updated)

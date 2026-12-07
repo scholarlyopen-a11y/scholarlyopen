@@ -282,24 +282,24 @@ export function ReviewerWorkspace({
       }
     }
 
-    // Default & Invited Expert Referee: Dr. German J. Chaud
+    const isNagula = rawName.toLowerCase().includes("nagula") || rawEmail.toLowerCase().includes("nagula")
     const effectiveName = (rawName && !rawName.includes("Vane") && !rawName.includes("Referee") && !rawName.includes("Author")) ? rawName : "Dr. German J. Chaud"
     const effectiveEmail = (rawEmail && !rawEmail.includes("orcid") && !rawEmail.includes("proton") && !rawEmail.includes("vane")) ? rawEmail : "germanchaud@gmail.com"
-    const effectiveInst = (user?.institution && !user.institution.includes("Advanced Medical Sciences")) ? user.institution : "Hospital las Higueras, Talcahuano, Chile"
+    const effectiveInst = initialProfile?.institution || (user?.institution && !user.institution.includes("Advanced Medical Sciences") ? user.institution : (isNagula ? "Department of Cardiology & Vascular Medicine" : "Hospital las Higueras, Talcahuano, Chile"))
 
     return {
-      title: "Dr.",
+      title: initialProfile?.title || "Dr.",
       name: effectiveName,
       email: effectiveEmail,
       photoUrl: "",
-      badges: ["Cardiovascular Surgery Specialist", "COPE Ethics Certified", "Invited Peer Reviewer"],
+      badges: initialProfile?.badges || ["COPE Ethics Certified", "Invited Peer Reviewer"],
       institution: effectiveInst,
-      department: "Department of Cardiovascular Surgery",
-      country: "Chile",
+      department: initialProfile?.department || (isNagula ? "Department of Cardiology & Vascular Medicine" : "Department of Cardiovascular Surgery"),
+      country: initialProfile?.country || (isNagula ? "India" : "Chile"),
       orcid: (user?.orcid && user.orcid !== "0000-0002-1825-0097" && user.orcid !== "0000-0004-7711-2093") ? user.orcid : "",
       scholarUrl: "",
       primaryDiscipline: "medicine",
-      subDisciplines: ["Cardiovascular Surgery", "Aortic Dissection", "Thoracic Surgery", "Emergency Medicine"],
+      subDisciplines: isNagula ? ["Cardiology", "Acute Aortic Dissection", "Healthcare Operations"] : ["Cardiovascular Surgery", "Aortic Dissection", "Thoracic Surgery", "Emergency Medicine"],
       keywords: ["Acute Aortic Dissection", "Aortic Repair", "Cardiovascular Surgery", "Emergency Protocols", "Clinical Outcomes"],
       maxReviewsPerMonth: 2,
       preferredTurnaround: 14,
@@ -330,20 +330,21 @@ export function ReviewerWorkspace({
         photoUrl: user?.photoUrl || initialProfile?.photoUrl || prev.photoUrl || ""
       }))
     } else {
+      const isNagula = rawName.toLowerCase().includes("nagula") || rawEmail.toLowerCase().includes("nagula")
       setProfile(prev => ({
         ...prev,
-        title: "Dr.",
+        title: initialProfile?.title || "Dr.",
         name: (rawName && !rawName.includes("Vane") && !rawName.includes("Referee")) ? rawName : "Dr. German J. Chaud",
         email: (rawEmail && !rawEmail.includes("orcid") && !rawEmail.includes("proton")) ? rawEmail : "germanchaud@gmail.com",
-        institution: (user?.institution && !user.institution.includes("Advanced Medical Sciences")) ? user.institution : "Hospital las Higueras, Talcahuano, Chile",
-        department: "Department of Cardiovascular Surgery",
-        country: "Chile",
+        institution: initialProfile?.institution || (user?.institution && !user.institution.includes("Advanced Medical Sciences") ? user.institution : (isNagula ? "Department of Cardiology & Vascular Medicine" : "Hospital las Higueras, Talcahuano, Chile")),
+        department: initialProfile?.department || (isNagula ? "Department of Cardiology & Vascular Medicine" : "Department of Cardiovascular Surgery"),
+        country: initialProfile?.country || (isNagula ? "India" : "Chile"),
         primaryDiscipline: "medicine",
         photoUrl: "", // Never bleed Sam Lee or other author photos
         keywords: ["Acute Aortic Dissection", "Aortic Repair", "Cardiovascular Surgery", "Emergency Protocols", "Clinical Outcomes"]
       }))
     }
-  }, [user?.name, user?.photoUrl, user?.email, user?.institution, initialProfile?.name, initialProfile?.photoUrl])
+  }, [user?.name, user?.photoUrl, user?.email, user?.institution, initialProfile?.name, initialProfile?.email, initialProfile?.institution, initialProfile?.department, initialProfile?.country, initialProfile?.photoUrl])
 
   // Profile Modal Form States
   const [showProfileModal, setShowProfileModal] = useState(false)
