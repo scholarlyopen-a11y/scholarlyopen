@@ -1,9 +1,8 @@
 "use client"
 
 import Link from "next/link"
-import { useState, useEffect } from "react"
-import { Menu, X, ChevronDown, Globe, Sun, Moon } from "lucide-react"
-import { useTheme } from "next-themes"
+import { useState } from "react"
+import { Menu, X, ChevronDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   DropdownMenu,
@@ -23,12 +22,6 @@ import { LogoSO } from "./logo-so"
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const { language, setLanguage, t } = useLanguage()
-  const { theme, setTheme } = useTheme()
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
 
   const journalsList = [
     { name: t("journals.med.title"), href: "/journals/medicine" },
@@ -74,35 +67,19 @@ export function Header() {
       <nav className="mx-auto flex max-w-7xl items-center justify-between px-3 sm:px-4 py-2.5 sm:py-3 lg:px-6 xl:px-8">
         <div className="flex shrink-0 items-center">
           <Link href="/" className="-m-1.5 p-1.5 flex items-center">
-            <div className="flex h-10 w-[145px] sm:h-12 sm:w-[170px] lg:h-12 lg:w-[175px] xl:h-14 xl:w-[240px] 2xl:w-[280px] shrink-0 items-center">
+            <div className="flex h-10 w-[145px] sm:h-12 sm:w-[170px] lg:h-12 lg:w-[175px] xl:h-13 xl:w-[205px] 2xl:w-[230px] shrink-0 items-center">
               <LogoSO variant="lockup" className="h-full w-auto object-contain" priority />
             </div>
           </Link>
         </div>
 
-        <div className="flex lg:hidden items-center gap-1 sm:gap-2">
-          {/* Theme Toggle Mobile */}
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            className="text-[var(--primary-foreground)] hover:bg-primary/10 h-8 w-8 p-0 cursor-pointer"
-            title={mounted && theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
-            aria-label="Toggle Theme"
-          >
-            {mounted && theme === "dark" ? (
-              <Sun className="h-4 w-4 text-amber-300" />
-            ) : (
-              <Moon className="h-4 w-4" />
-            )}
-          </Button>
-
+        <div className="flex lg:hidden items-center gap-1.5 sm:gap-2">
           {/* Language Toggle Mobile */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="text-[var(--primary-foreground)] hover:bg-primary/10 h-8 px-2 text-xs">
-                <Globe className="h-3.5 w-3.5 mr-1" />
+              <Button variant="ghost" size="sm" className="text-[var(--primary-foreground)] hover:bg-primary/10 h-9 px-2.5 text-sm font-semibold">
                 {language.toUpperCase()}
+                <ChevronDown className="ml-1 h-3.5 w-3.5 opacity-80" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
@@ -126,16 +103,16 @@ export function Header() {
         </div>
 
         {/* Desktop Navigation - Home link omitted since Logo navigates Home, preserving horizontal breathing room */}
-        <div className="hidden lg:flex lg:gap-x-0.5 xl:gap-x-1 items-center justify-center flex-1 min-w-0 px-1.5 overflow-hidden">
+        <div className="hidden lg:flex lg:gap-x-1 xl:gap-x-2 items-center justify-center flex-1 min-w-0 px-2 overflow-hidden">
           {navigation
             .filter((item) => item.name !== t("nav.home"))
             .map((item) =>
               item.children ? (
                 <DropdownMenu key={item.name}>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" className="text-[11px] xl:text-xs 2xl:text-sm font-semibold text-[var(--primary-foreground)] hover:bg-primary/10 whitespace-nowrap px-1.5 xl:px-2 py-1 h-8 xl:h-9">
+                    <Button variant="ghost" className="text-sm xl:text-[15px] font-semibold text-[var(--primary-foreground)] hover:bg-primary/10 whitespace-nowrap px-2.5 xl:px-3 py-1.5 h-9">
                       {item.name}
-                      <ChevronDown className="ml-0.5 h-2.5 w-2.5 xl:h-3 xl:w-3 shrink-0" />
+                      <ChevronDown className="ml-1 h-3.5 w-3.5 shrink-0" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start" className="w-72">
@@ -162,7 +139,7 @@ export function Header() {
                 <Link
                   key={item.name}
                   href={item.href}
-                  className="px-1.5 xl:px-2 py-1 text-[11px] xl:text-xs 2xl:text-sm font-semibold text-[var(--primary-foreground)] hover:opacity-90 transition-colors whitespace-nowrap"
+                  className="px-2.5 xl:px-3 py-1.5 text-sm xl:text-[15px] font-semibold text-[var(--primary-foreground)] hover:opacity-90 transition-colors whitespace-nowrap"
                 >
                   {item.name}
                 </Link>
@@ -170,30 +147,13 @@ export function Header() {
             )}
         </div>
 
-        <div className="hidden lg:flex items-center justify-end gap-1 xl:gap-2 shrink-0">
-          {/* Theme Toggle Desktop */}
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-            className="text-[var(--primary-foreground)] hover:bg-primary/10 h-8 w-8 p-0 shrink-0 cursor-pointer"
-            title={mounted && theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
-            aria-label="Toggle Theme"
-          >
-            {mounted && theme === "dark" ? (
-              <Sun className="h-4 w-4 text-amber-300" />
-            ) : (
-              <Moon className="h-4 w-4" />
-            )}
-          </Button>
-
+        <div className="hidden lg:flex items-center justify-end gap-2 xl:gap-3 shrink-0">
           {/* Language Toggle Dropdown Desktop */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="text-[var(--primary-foreground)] hover:bg-primary/10 px-1.5 xl:px-2 py-1 text-[11px] xl:text-xs font-semibold shrink-0 cursor-pointer flex items-center h-8">
-                <Globe className="h-3 w-3 xl:h-3.5 xl:w-3.5 mr-1 opacity-90" />
+              <Button variant="ghost" size="sm" className="text-[var(--primary-foreground)] hover:bg-primary/10 px-2.5 py-1.5 text-sm font-semibold shrink-0 cursor-pointer flex items-center h-9">
                 {language.toUpperCase()}
-                <ChevronDown className="ml-0.5 h-2.5 w-2.5 opacity-70" />
+                <ChevronDown className="ml-1 h-3.5 w-3.5 opacity-80" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-36">
@@ -212,7 +172,7 @@ export function Header() {
             </DropdownMenuContent>
           </DropdownMenu>
           
-          <Button variant="accent" asChild className="border border-accent/60 text-xs xl:text-sm px-2.5 py-1 xl:px-3.5 xl:py-1.5 whitespace-nowrap shrink-0 h-8 xl:h-9">
+          <Button variant="accent" asChild className="border border-accent/60 text-sm font-semibold px-3.5 py-1.5 xl:px-4 whitespace-nowrap shrink-0 h-9">
             <Link href="/submit">
               <span className="lg:inline xl:hidden">Submit</span>
               <span className="hidden xl:inline">{t("nav.submitManuscript")}</span>
