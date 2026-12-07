@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import { ArrowRight, BookOpen, Users, Shield, Globe, FileCheck, Microscope, Landmark, Brain, Beaker, Unlock, Leaf, Heart, Settings, Stethoscope, Cpu, Sprout, UsersRound, HeartPulse, Atom, Wind } from "lucide-react"
+import { ArrowRight, Beaker, Sprout, UsersRound, Stethoscope } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Header } from "@/components/header"
@@ -10,7 +10,16 @@ import { Footer } from "@/components/footer"
 import { Badge } from "@/components/ui/badge"
 import { useLanguage } from "@/lib/language-context"
 import { HeroGlobe } from "@/components/hero-globe"
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs"
+import { APC_COST_ALLOCATION, APC_MODEL_SUMMARY } from "@/lib/data/apc-pricing"
+
+const COMPACT_ALLOCATION_LABELS: Record<string, string> = {
+  "Editorial Office & Publishing Operations": "Editorial Ops",
+  "Production, Typesetting & Indexing": "Production & XML",
+  "Operating Reserve & Growth Surplus": "Operating Reserve",
+  "Platform & Integrity Infrastructure": "Platform & Integrity",
+  "Global Waivers & Equity Reserve": "LMIC Waivers",
+  "Reviewer & Editor Recognition Pool*": "Reviewer Pool",
+}
 
 export default function HomePage() {
   const { t } = useLanguage()
@@ -50,22 +59,18 @@ export default function HomePage() {
 
   const features = [
     {
-      icon: Unlock,
       title: t("features.openAccess.title"),
       description: t("features.openAccess.description"),
     },
     {
-      icon: Shield,
       title: t("features.peerReview.title"),
       description: t("features.peerReview.description"),
     },
     {
-      icon: FileCheck,
       title: t("features.rapidPublication.title"),
       description: t("features.rapidPublication.description"),
     },
     {
-      icon: Users,
       title: t("features.editorialBoard.title"),
       description: t("features.editorialBoard.description"),
     },
@@ -107,11 +112,11 @@ export default function HomePage() {
   ]
 
   const stats = [
+    { value: "4", label: t("stats.journals") },
     { value: "100%", label: t("stats.openAccess") },
-    { value: "6", label: t("stats.journals") },
+    { value: "Double-Blind", label: t("stats.peerReview") },
+    { value: "100%", label: t("stats.waivers") },
     { value: String(editorCount), label: t("stats.editors") },
-    { value: "Global", label: t("stats.reach") },
-    { value: "COPE", label: t("stats.guidelines") },
   ]
 
   return (
@@ -129,6 +134,9 @@ export default function HomePage() {
           <div className="relative mx-auto max-w-7xl px-4 py-20 lg:px-8 lg:py-28">
             <div className="grid lg:grid-cols-2 gap-12 items-center">
               <div>
+                <p className="text-xs font-semibold uppercase tracking-widest text-accent mb-4">
+                  4 Flagship Journals · Sustainable Gold OA
+                </p>
                 <h1 className="text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl text-primary-foreground text-balance">
                   {t("hero.title")}
                 </h1>
@@ -183,13 +191,11 @@ export default function HomePage() {
               {journals.map((journal) => (
                 <Card key={journal.title} className="relative overflow-hidden border-border hover:border-primary/50 transition-colors group">
                   <CardHeader>
-                    <div className="flex items-start justify-between gap-4">
-                      <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-                        <journal.icon className="h-6 w-6 text-primary" />
-                      </div>
+                    <div className="flex items-center justify-between gap-4">
+                      <journal.icon className="h-5 w-5 text-primary" />
                       <Badge className={journal.typeColor}>{journal.type}</Badge>
                     </div>
-                    <CardTitle className="mt-4 group-hover:text-primary transition-colors">{journal.title}</CardTitle>
+                    <CardTitle className="mt-3 group-hover:text-primary transition-colors">{journal.title}</CardTitle>
                     <CardDescription className="text-base">{journal.description}</CardDescription>
                   </CardHeader>
                   <CardContent>
@@ -220,19 +226,16 @@ export default function HomePage() {
             </div>
             <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
               {features.map((feature) => (
-                <div key={feature.title} className="text-center">
-                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
-                    <feature.icon className="h-7 w-7 text-primary" />
-                  </div>
-                  <h3 className="mt-4 text-lg font-semibold">{feature.title}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground">{feature.description}</p>
+                <div key={feature.title} className="border-t-2 border-primary/20 pt-4">
+                  <h3 className="text-lg font-semibold">{feature.title}</h3>
+                  <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{feature.description}</p>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        {/* Open Access Models */}
+        {/* Open Access & Two-Track Review Model */}
         <section className="py-16 lg:py-24">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
             <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
@@ -244,47 +247,111 @@ export default function HomePage() {
                 <p className="mt-4 text-lg text-muted-foreground">
                   {t("oaModels.description")}
                 </p>
+
                 <div className="mt-8 space-y-6">
-                  <div className="flex gap-4">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                      <Unlock className="h-5 w-5 text-primary" />
+                  <div className="border-l-2 border-primary pl-4">
+                    <div className="flex items-center gap-2.5">
+                      <h3 className="font-semibold text-foreground">{t("oaModels.track1.title")}</h3>
+                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium text-primary">
+                        Default
+                      </span>
                     </div>
-                    <div>
-                      <h3 className="font-semibold">{t("oaModels.gold.title")}</h3>
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        {t("oaModels.gold.description")}
-                      </p>
-                    </div>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {t("oaModels.track1.description")}
+                    </p>
                   </div>
-                  <div className="flex gap-4">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                      <div className="h-5 w-5 rounded-full border-2 border-primary flex items-center justify-center text-[9px] font-bold tracking-tighter select-none leading-none">
-                        CC
-                      </div>
+
+                  <div className="border-l-2 border-border pl-4">
+                    <div className="flex items-center gap-2.5">
+                      <h3 className="font-semibold text-foreground">{t("oaModels.track2.title")}</h3>
+                      <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+                        Optional
+                      </span>
                     </div>
-                    <div>
-                      <h3 className="font-semibold">{t("oaModels.hybrid.title")}</h3>
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        {t("oaModels.hybrid.description")}
-                      </p>
-                    </div>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {t("oaModels.track2.description")}
+                    </p>
                   </div>
                 </div>
-                <div className="mt-8">
+
+                <div className="mt-8 flex items-center gap-5">
                   <Button variant="accent" asChild className="font-semibold">
                     <Link href="/open-access">
                       {t("oaModels.learnMore")}
                       <ArrowRight className="ml-2 h-4 w-4" />
                     </Link>
                   </Button>
+                  <Link href="/apc-fees" className="text-sm font-medium text-primary hover:underline">
+                    {t("oaModels.viewApc")}
+                  </Link>
                 </div>
               </div>
+
               <div className="relative">
-                <div className="aspect-square rounded-2xl bg-gradient-to-r from-[var(--primary)] via-[var(--primary-mid)] to-[var(--primary-dark)] border border-border p-8 flex items-center justify-center">
-                  <div className="text-center text-white">
-                    <BookOpen className="h-24 w-24 mx-auto text-white" />
-                    <p className="mt-4 font-medium">{t("oaModels.accessible")}</p>
-                    <p className="mt-2 text-sm text-white/80">{t("oaModels.fromMainz")}</p>
+                <div className="rounded-2xl border border-border bg-card p-7 sm:p-8 shadow-sm">
+                  <div className="flex items-baseline justify-between gap-4 border-b border-border pb-6">
+                    <div>
+                      <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                        Launch APC · 50% Off
+                      </span>
+                      <div className="mt-1 text-3xl font-bold tracking-tight text-foreground">
+                        €490–€740
+                      </div>
+                      <p className="mt-1 text-xs text-muted-foreground">
+                        vs. <span className="line-through">{APC_MODEL_SUMMARY.commercialBenchmark}</span> commercial OA
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-2xl font-bold text-primary">€0</div>
+                      <div className="text-xs text-muted-foreground">Submission fee</div>
+                    </div>
+                  </div>
+
+                  <div className="mt-6">
+                    <div className="flex items-center justify-between text-xs font-medium text-muted-foreground mb-3">
+                      <span>APC Allocation</span>
+                      <span>100% Accounted</span>
+                    </div>
+                    <div className="flex h-3 w-full overflow-hidden rounded-full bg-muted" role="img" aria-label="APC Cost Allocation">
+                      {APC_COST_ALLOCATION.map((item) => (
+                        <div
+                          key={item.label}
+                          style={{ width: `${item.share}%`, backgroundColor: item.color }}
+                          title={`${COMPACT_ALLOCATION_LABELS[item.label] || item.label}: ${item.share}%`}
+                          className="h-full"
+                        />
+                      ))}
+                    </div>
+
+                    <div className="mt-6 grid grid-cols-2 gap-x-6 gap-y-3">
+                      {APC_COST_ALLOCATION.map((item) => (
+                        <div key={item.label} className="flex items-center justify-between gap-2 text-sm">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span
+                              className="h-2.5 w-2.5 rounded-full shrink-0"
+                              style={{ backgroundColor: item.color }}
+                            />
+                            <span className="text-muted-foreground truncate">
+                              {COMPACT_ALLOCATION_LABELS[item.label] || item.label}
+                            </span>
+                          </div>
+                          <span className="font-mono font-semibold text-foreground shrink-0">
+                            {item.share}%
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="mt-7 pt-5 border-t border-border flex items-center justify-between gap-3 text-xs">
+                    <span className="text-muted-foreground">100% LMIC &amp; hardship waivers</span>
+                    <Link
+                      href="/open-access#transparency"
+                      className="font-medium text-primary hover:underline inline-flex items-center gap-1 shrink-0"
+                    >
+                      Transparency
+                      <ArrowRight className="h-3 w-3" />
+                    </Link>
                   </div>
                 </div>
               </div>
