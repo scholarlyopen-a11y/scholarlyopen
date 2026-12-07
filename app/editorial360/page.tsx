@@ -10366,7 +10366,7 @@ Specific comments to the Author(s):
                                                 <span>{isDe ? "Dossier ansehen" : "View Dossier"}</span>
                                               </Button>
                                               
-                                              {(isRevisionAction || isRevisionUnderEval || (isReview && !isAccepted) || m.id === "SOMED-26-RW01") && (
+                                              {(isRevisionAction || isRevisionUnderEval || m.id === "SOMED-26-RW01") ? (
                                                 <Button
                                                   onClick={() => {
                                                     setRevisionPaperId(m.id)
@@ -10376,12 +10376,20 @@ Specific comments to the Author(s):
                                                 >
                                                   <Upload className="h-3.5 w-3.5" />
                                                   <span>
-                                                    {(isRevisionUnderEval || isReview)
+                                                    {isRevisionUnderEval
                                                       ? (isDe ? "Dateien aktualisieren / hochladen" : "Update / Upload Files")
                                                       : (isDe ? "Überarbeitetes Manuskript hochladen" : "Upload Revised Manuscript (R2)")}
                                                   </span>
                                                 </Button>
-                                              )}
+                                              ) : isReview && !isAccepted ? (
+                                                <span
+                                                  title={isDe ? "Während der aktiven Begutachtung gesperrt — Änderungen werden erst in der Revisionsphase freigeschaltet." : "Version locked while peer review is underway — edits unlock when a revision is requested."}
+                                                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-[11px] font-medium bg-slate-100 dark:bg-[#131418] text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-[#272832] select-none"
+                                                >
+                                                  <ShieldCheck className="h-3.5 w-3.5 text-slate-400" />
+                                                  <span>{isDe ? "In Begutachtung gesperrt" : "Locked During Peer Review"}</span>
+                                                </span>
+                                              ) : null}
                                             </div>
                                           </div>
                                         )
@@ -10459,7 +10467,7 @@ Specific comments to the Author(s):
                                                     >
                                                       {isDe ? "Details" : "View"}
                                                     </button>
-                                                    {(isRevision || isRevisionUnderEval || (isReview && !isAccepted)) && (
+                                                    {(isRevision || isRevisionUnderEval) && (
                                                       <button
                                                         type="button"
                                                         onClick={() => {
@@ -10470,7 +10478,7 @@ Specific comments to the Author(s):
                                                       >
                                                         <Upload className="h-3 w-3" />
                                                         <span>
-                                                          {(isRevisionUnderEval || isReview)
+                                                          {isRevisionUnderEval
                                                             ? (isDe ? "Dateien aktualisieren" : "Update Files")
                                                             : (isDe ? "R2 hochladen" : "Upload R2")}
                                                         </span>
