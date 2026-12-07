@@ -1138,14 +1138,31 @@ export default function Editorial360Page() {
       if (urlAction && (urlAction === "review" || urlAction === "round2")) {
         setRole("reviewer")
         const targetPaperId = urlId || "SOMED-26-RW01"
-        const isChaud = (urlEmail && urlEmail.toLowerCase().includes("chaud")) || 
-                        (urlName && urlName.toLowerCase().includes("chaud")) || 
-                        targetPaperId.toUpperCase() === "SOMED-26-RW01" || 
-                        (!urlEmail && !urlName)
+        const isNagula = Boolean(
+          (urlEmail && urlEmail.toLowerCase().includes("nagula")) ||
+          (urlName && urlName.toLowerCase().includes("nagula"))
+        )
+        const isChaud = !isNagula && (
+          (urlEmail && urlEmail.toLowerCase().includes("chaud")) ||
+          (urlName && urlName.toLowerCase().includes("chaud")) ||
+          (!urlEmail && !urlName && targetPaperId.toUpperCase() === "SOMED-26-RW01")
+        )
 
-        const effectiveName = isChaud ? "Dr. German J. Chaud" : (urlName || "Academic Referee")
-        const effectiveEmail = isChaud ? "germanchaud@gmail.com" : (urlEmail || "reviewer@scholarlyopen.org")
-        const effectiveInst = isChaud ? "Hospital las Higueras, Talcahuano, Chile" : (urlJournal || "Academic Medical Center")
+        const effectiveName = isChaud
+          ? "Dr. German J. Chaud"
+          : isNagula
+          ? "Dr. Praveen Nagula"
+          : (urlName || "Academic Referee")
+        const effectiveEmail = isChaud
+          ? "germanchaud@gmail.com"
+          : isNagula
+          ? "drpraveennagula@gmail.com"
+          : (urlEmail || "reviewer@scholarlyopen.org")
+        const effectiveInst = isChaud
+          ? "Hospital las Higueras, Talcahuano, Chile"
+          : isNagula
+          ? "Department of Cardiology & Vascular Medicine"
+          : (urlJournal || "Academic Medical Center")
 
         setEmail(effectiveEmail)
         setRegEmail(effectiveEmail)
@@ -1163,12 +1180,22 @@ export default function Editorial360Page() {
           name: effectiveName,
           email: effectiveEmail,
           institution: effectiveInst,
-          department: isChaud ? "Department of Cardiovascular Surgery" : "Department of Clinical Medicine",
-          country: isChaud ? "Chile" : "International",
-          specialization: isChaud ? "Cardiovascular Surgery, Acute Aortic Dissection, Thoracic Surgery" : "Clinical Medicine",
+          department: isChaud
+            ? "Department of Cardiovascular Surgery"
+            : isNagula
+            ? "Department of Cardiology & Vascular Medicine"
+            : "Department of Clinical Medicine",
+          country: isChaud ? "Chile" : isNagula ? "India" : "International",
+          specialization: isChaud
+            ? "Cardiovascular Surgery, Acute Aortic Dissection, Thoracic Surgery"
+            : isNagula
+            ? "Cardiology, Acute Aortic Dissection, Cardiovascular Surgery, Healthcare Operations"
+            : "Clinical Medicine",
           photoUrl: "",
-          badges: isChaud 
+          badges: isChaud
             ? ["Cardiovascular Surgery Specialist", "COPE Ethics Certified", "Invited Peer Reviewer"]
+            : isNagula
+            ? ["Cardiology Specialist", "COPE Ethics Certified", "Invited Peer Reviewer"]
             : ["Verified Referee", "COPE Ethics Verified"]
         }
         setReviewerProfile(reviewerProfileData)
@@ -1199,7 +1226,7 @@ export default function Editorial360Page() {
               ...p, 
               status: "In Progress", 
               isRound2: true,
-              fileUrl: "/manuscripts/SOMED-26-RW01-revised-manuscript-blinded.docx"
+              fileUrl: "https://lfnwqbzcwticwdjowsmv.supabase.co/storage/v1/object/public/manuscripts/SOMED-26-RW01/blinded_revised_manuscript_r2.docx"
             } : p)
           }
           return [
@@ -1211,7 +1238,7 @@ export default function Editorial360Page() {
               deadline: new Date(Date.now() + 14 * 86400000).toISOString().split("T")[0],
               status: "In Progress",
               isRound2: true,
-              fileUrl: "/manuscripts/SOMED-26-RW01-revised-manuscript-blinded.docx"
+              fileUrl: "https://lfnwqbzcwticwdjowsmv.supabase.co/storage/v1/object/public/manuscripts/SOMED-26-RW01/blinded_revised_manuscript_r2.docx"
             }
           ]
         })
