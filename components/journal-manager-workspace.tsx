@@ -13930,7 +13930,7 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                       const editor = resolveEditorDetails(ms.assignedEditorName, ms.id)
                       const journalName = ms.journal || "Scholarly Open: Medicine"
                       const baseUrl = typeof window !== "undefined" && window.location.origin ? window.location.origin : "https://www.scholarlyopen.org"
-                      const directAccessUrl = `${baseUrl}/editorial360?action=handling_editor&id=${encodeURIComponent(ms.id)}&journal=${encodeURIComponent(journalName)}&email=${encodeURIComponent(editor.email)}&name=${encodeURIComponent(editor.name)}`
+                      const portalLoginUrl = `${baseUrl}/editorial360`
 
                       const editorFilesSummary = [
                         selectedEditorPackageFiles.unblindedManuscript
@@ -13945,7 +13945,7 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                       ].filter(Boolean).join("\n") || "• (No revision files attached)"
 
                       const contextNote = ms.id === "SOMED-26-RW01"
-                        ? `The author has submitted the condensed Round 2 revision (abstract 214 words; narrowed Perspective scope in Section 1.3; Donabedian + CFIR 2.0 alignment) addressing your editorial directives and both peer evaluations (Dr. Praveen Nagula and Dr. Chaud GJ).\n\nAdministrative Pre-Check Verified (Completed):\n• Signed Authorship Change Request Form updated on file: Sam Lee (ORCID: 0009-0009-6801-4031, signed 11/25/2026) and added co-author Dr. Frankie Lee (ORCID: 0009-0003-3787-3908, signed 11/29/2026).\n• Per Section 4c, Caihong Zhu declined co-authorship and acknowledgements listing and has been formally removed.`
+                        ? `The author has submitted the Round 2 revision (condensed manuscript, 214-word abstract, narrowed Perspective scope in Section 1.3) addressing your editorial directives and both peer evaluations (Dr. Praveen Nagula and Dr. Chaud GJ).\n\nAuthorship Change Request Notice:\nPlease also review the signed Authorship Change Request Form accompanying this submission: Dr. Frankie Lee (Grand Canyon University, ORCID: 0009-0003-3787-3908) has been added as co-author alongside corresponding author Sam Lee (ORCID: 0009-0009-6801-4031), with both written consents signed and verified, while Caihong Zhu has formally opted out and will not be listed as a co-author or in the Acknowledgements.`
                         : `The author team has addressed the editorial directives and peer-review critiques in this revised package.`
 
                       setIsRevisionModalOpen(false)
@@ -13956,25 +13956,22 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                         journal: journalName,
                         paperId: ms.id,
                         paperTitle: ms.title,
-                        actionLabel: "Access Handling Editor Desk",
-                        actionUrl: directAccessUrl,
-                        defaultSubject: `[${journalName}] Revised Manuscript & Signed Authorship Dossier Ready for Editorial Evaluation: ${ms.id}`,
+                        actionLabel: "Sign In to editorial360",
+                        actionUrl: portalLoginUrl,
+                        defaultSubject: `[${journalName}] Revised Manuscript Ready for Editorial Evaluation: ${ms.id}`,
                         defaultBody: `Dear ${editor.name},
 
-We are pleased to inform you that the revised manuscript package for ${ms.id} has completed Journal Manager administrative verification and is ready for your Handling Editor evaluation:
+We are pleased to inform you that the revised manuscript package for ${ms.id} has completed administrative verification and is ready for your Handling Editor evaluation:
 "${ms.title}"
 
-Submission & Revision Files (Direct Links):
+Submission & Revision Files:
 ${editorFilesSummary}
 
 Editorial & Authorship Summary:
 ${contextNote}
 
 Action Required:
-As Handling Editor, please review the revised manuscript, point-by-point response, and signed authorship change form to issue your editorial decision (Accept, Minor Revision, Request Additional Revisions, or Dispatch Round 2 Review).
-
-Click the button below to access your Handling Editor workspace directly:
-${directAccessUrl}
+Please sign in to your editorial360 account (${portalLoginUrl}) to review the revised manuscript package, signed authorship change form, and point-by-point response, and to issue your editorial decision.
 
 Thank you for your academic leadership and dedication to scientific excellence.
 
