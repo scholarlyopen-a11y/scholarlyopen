@@ -1472,8 +1472,9 @@ export default function Editorial360Page() {
 
       if (urlAction === "claim_submission") {
         const claimId = params.get("id") || "SOMED-26-RW01"
-        const claimEmail = params.get("email") || "Applied.EBM.Institute@proton.me"
-        const claimName = params.get("name") || "Dr. Sam Lee"
+        const isClaimAortic = claimId === "SOMED-26-RW01" || claimId.toLowerCase().includes("rw01")
+        const claimEmail = params.get("email") || (isClaimAortic ? "Applied.EBM.Institute@proton.me" : "francis@whut.edu.cn")
+        const claimName = params.get("name") || (isClaimAortic ? "Dr. Sam Lee" : "Author")
         setRole("author")
         if (claimEmail) {
           setEmail(claimEmail)
@@ -1487,13 +1488,20 @@ export default function Editorial360Page() {
         setActiveAuthorTab("submissions")
         setAuthorFilter("all")
 
-        // Immediately link and inject the claimed manuscript with Revision Required status (Round 2)
         setManuscripts(prev => {
-          const exists = prev.some(m => m.id === claimId || (claimId === "SOMED-26-RW01" && (m.id === "SOMED-26-RW01" || m.title?.toLowerCase().includes("prevent earlier") || m.title?.toLowerCase().includes("aortic"))))
+          const exists = prev.some(m => m.id === claimId || (isClaimAortic && (m.id === "SOMED-26-RW01" || m.title?.toLowerCase().includes("prevent earlier") || m.title?.toLowerCase().includes("aortic"))))
           let updated: Manuscript[]
           if (exists) {
             updated = prev.map(m => {
-              if (m.id === claimId || (claimId === "SOMED-26-RW01" && (m.id === "SOMED-26-RW01" || m.title?.toLowerCase().includes("prevent earlier") || m.title?.toLowerCase().includes("aortic")))) {
+              if (m.id === claimId || (isClaimAortic && (m.id === "SOMED-26-RW01" || m.title?.toLowerCase().includes("prevent earlier") || m.title?.toLowerCase().includes("aortic")))) {
+                if (!isClaimAortic) {
+                  return {
+                    ...m,
+                    authorName: m.authorName || claimName,
+                    author: m.author || claimName,
+                    authorEmail: m.authorEmail || claimEmail
+                  }
+                }
                 const keepStatus = m.status === "Revision Under Evaluation" || m.status === "Accepted" || m.status === "Rejected"
                 return {
                   ...INITIAL_MEDICINE_MANUSCRIPT,
@@ -1518,7 +1526,7 @@ export default function Editorial360Page() {
               }
               return m
             })
-          } else {
+          } else if (isClaimAortic) {
             const newClaimed: Manuscript = {
               ...INITIAL_MEDICINE_MANUSCRIPT,
               id: claimId,
@@ -1535,6 +1543,8 @@ export default function Editorial360Page() {
               handlingEditorDecision: "Minor Revision Required"
             }
             updated = [newClaimed, ...prev]
+          } else {
+            updated = prev
           }
           try {
             localStorage.setItem("editorial360_manuscripts", JSON.stringify(updated))
@@ -1542,9 +1552,10 @@ export default function Editorial360Page() {
           return updated
         })
 
-        // Automatically open the revision dialogue so Dr. Sam Lee directly sees Dr. Kanthlal's directive & R2 submission form
-        setRevisionPaperId(claimId)
-        setIsRevisionDialogOpen(true)
+        if (isClaimAortic) {
+          setRevisionPaperId(claimId)
+          setIsRevisionDialogOpen(true)
+        }
 
         try {
           sessionStorage.setItem("editorial360_session", JSON.stringify({
@@ -1557,7 +1568,11 @@ export default function Editorial360Page() {
           }))
         } catch (e) {}
 
-        setSuccess(`Welcome, ${claimName}! Manuscript ${claimId} loaded for Round 2 Revision under 2nd Handling Editor Dr. S. K. Kanthlal.`)
+        setSuccess(
+          isClaimAortic
+            ? `Welcome, ${claimName}! Manuscript ${claimId} loaded for Round 2 Revision under 2nd Handling Editor Dr. S. K. Kanthlal.`
+            : `Welcome, ${claimName}! Manuscript ${claimId} is active in your Author Desk — you can track status or upload updated files anytime.`
+        )
       }
 
       const urlManuscriptId = params.get("manuscriptId")
@@ -4571,9 +4586,15 @@ Specific comments to the Author(s):
     }
 
     const expectedAccount = getAccountExpectedRole(lowerEmail)
+    // Allow appointed editors/board members who also have authored submissions (e.g., Prof. Verpoort on SOCHEM-26-RW101) to sign in under Author role
+    const allowDualAuthorAccess = Boolean(
+      role === "author" &&
+      expectedAccount?.role === "editor" &&
+      (lowerEmail.includes("verpoort") || lowerEmail === "francis@whut.edu.cn" || lowerEmail.includes("whut.edu.cn"))
+    )
 
     // Check if the user selected a different Login Role than their registered role (Requirement 4)
-    if (expectedAccount && expectedAccount.role !== role) {
+    if (expectedAccount && expectedAccount.role !== role && !allowDualAuthorAccess) {
       const currentRoleLabel = roles.find(r => r.id === role)?.label || role
       setError(
         language === "de"
@@ -4590,7 +4611,7 @@ Specific comments to the Author(s):
 
     // 1. Precise Role Resolution from Email
     let effectiveRole: UserRole = role
-    if (expectedAccount) {
+    if (expectedAccount && !allowDualAuthorAccess) {
       effectiveRole = expectedAccount.role
     }
 
@@ -5625,7 +5646,18 @@ Specific comments to the Author(s):
   const handleUploadRevision = async () => {
     const targetPaper = manuscripts.find(m => m.id === revisionPaperId)
     const isAortic = revisionPaperId === "SOMED-26-RW01" || revisionPaperId?.toLowerCase().includes("rw01")
-    const isFollowUpCorrection = Boolean(targetPaper?.status === "Revision Under Evaluation" || targetPaper?.supplementaryFileUrl)
+    const isPreReviewActiveUpdate = Boolean(
+      targetPaper?.status === "Under Review" ||
+      targetPaper?.status === "In Review" ||
+      targetPaper?.status === "Awaiting Initial Check"
+    )
+    const isFollowUpCorrection = Boolean(isPreReviewActiveUpdate || targetPaper?.status === "Revision Under Evaluation" || targetPaper?.supplementaryFileUrl)
+    const nextRevisionStatus = isPreReviewActiveUpdate && targetPaper?.status ? targetPaper.status : "Revision Under Evaluation"
+    const nextSubmissionStage = isPreReviewActiveUpdate
+      ? "Updated Files & Declarations Submitted (In Review)"
+      : isFollowUpCorrection
+      ? "Follow-Up Corrections Submitted (Round 2)"
+      : "Revision Under Evaluation (Round 2)"
     const nowIso = new Date().toISOString()
 
     // Preserve already-uploaded cloud files unless replaced in this submission
@@ -5774,8 +5806,8 @@ Specific comments to the Author(s):
     setManuscripts(prev => {
       const updated: Manuscript[] = prev.map(m => m.id === revisionPaperId ? { 
         ...m, 
-        status: "Revision Under Evaluation" as const,
-        submissionStage: isFollowUpCorrection ? "Follow-Up Corrections Submitted (Round 2)" : "Revision Under Evaluation (Round 2)",
+        status: nextRevisionStatus as any,
+        submissionStage: nextSubmissionStage,
         fileName: finalFileName,
         fileSize: finalFileSize,
         fileUrl: finalFileUrl || m.fileUrl,
@@ -5813,8 +5845,8 @@ Specific comments to the Author(s):
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           id: revisionPaperId,
-          status: "Revision Under Evaluation",
-          submission_stage: isFollowUpCorrection ? "Follow-Up Corrections Submitted (Round 2)" : "Revision Under Evaluation (Round 2)",
+          status: nextRevisionStatus,
+          submission_stage: nextSubmissionStage,
           file_name: finalFileName,
           file_size: finalFileSize,
           file_url: finalFileUrl || null,
@@ -10334,7 +10366,7 @@ Specific comments to the Author(s):
                                                 <span>{isDe ? "Dossier ansehen" : "View Dossier"}</span>
                                               </Button>
                                               
-                                              {(isRevisionAction || isRevisionUnderEval || m.id === "SOMED-26-RW01") && (
+                                              {(isRevisionAction || isRevisionUnderEval || (isReview && !isAccepted) || m.id === "SOMED-26-RW01") && (
                                                 <Button
                                                   onClick={() => {
                                                     setRevisionPaperId(m.id)
@@ -10344,7 +10376,7 @@ Specific comments to the Author(s):
                                                 >
                                                   <Upload className="h-3.5 w-3.5" />
                                                   <span>
-                                                    {isRevisionUnderEval
+                                                    {(isRevisionUnderEval || isReview)
                                                       ? (isDe ? "Dateien aktualisieren / hochladen" : "Update / Upload Files")
                                                       : (isDe ? "Überarbeitetes Manuskript hochladen" : "Upload Revised Manuscript (R2)")}
                                                   </span>
@@ -10427,7 +10459,7 @@ Specific comments to the Author(s):
                                                     >
                                                       {isDe ? "Details" : "View"}
                                                     </button>
-                                                    {isRevision && (
+                                                    {(isRevision || isRevisionUnderEval || (isReview && !isAccepted)) && (
                                                       <button
                                                         type="button"
                                                         onClick={() => {
@@ -10437,7 +10469,11 @@ Specific comments to the Author(s):
                                                         className="bg-[#0b99ff] hover:bg-[#0077cc] text-white font-semibold text-xs px-3.5 py-1.5 rounded-lg cursor-pointer shadow-xs transition-colors inline-flex items-center gap-1"
                                                       >
                                                         <Upload className="h-3 w-3" />
-                                                        <span>{isDe ? "R2 hochladen" : "Upload R2"}</span>
+                                                        <span>
+                                                          {(isRevisionUnderEval || isReview)
+                                                            ? (isDe ? "Dateien aktualisieren" : "Update Files")
+                                                            : (isDe ? "R2 hochladen" : "Upload R2")}
+                                                        </span>
                                                       </button>
                                                     )}
                                                   </div>
@@ -14747,8 +14783,8 @@ Specific comments to the Author(s):
 
                         if (matched.length === 0) {
                           return (
-                            <p className="text-slate-500 dark:text-slate-400 italic font-medium leading-normal py-4 text-center">
-                              Review comments are currently undergoing editorial moderation and will be released shortly.
+                            <p className="text-slate-500 dark:text-slate-400 italic font-medium leading-relaxed py-6 px-4 text-center">
+                              Peer review is currently in progress (no referee critiques have been released yet). You can use the right-hand panel to upload an updated manuscript file, add mandatory declarations (CRediT Author Contributions, Conflicts of Interest, Funding, Data Availability, AI Disclosure), or leave a note for the Editorial Office.
                             </p>
                           )
                         }
