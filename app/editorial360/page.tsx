@@ -1587,6 +1587,8 @@ export default function Editorial360Page() {
         setIsLoggedIn(true)
         setActiveEditorTab("desk")
 
+        const isKanthlalAction = (edName && (edName.toLowerCase().includes("kanthlal") || edName.toLowerCase().includes("kanthal"))) ||
+                                 (edEmail && (edEmail.toLowerCase().includes("kanthlal") || edEmail.toLowerCase().includes("lalpharm")))
         const isGong = (edName && (edName.toLowerCase().includes("gong") || edName.toLowerCase().includes("weihua"))) || 
                        (edEmail && (
                          edEmail.toLowerCase().includes("gong") || 
@@ -1601,57 +1603,96 @@ export default function Editorial360Page() {
 
         let targetEditorName = "Handling Editor"
         let targetEditorEmail = edEmail || "editor@scholarlyopen.org"
+        let sessionInstitution = "Editorial Board"
+        let sessionCountry = ""
+        let sessionOrcid = ""
+        let sessionPhotoUrl = ""
+        let sessionJournal = edJournal
 
-        if (isCacciola) {
+        if (isKanthlalAction) {
+          targetEditorName = "S. K. Kanthlal, M.Pharm., Ph.D."
+          targetEditorEmail = edEmail || "lalpharm@gmail.com"
+          sessionJournal = "Scholarly Open: Medicine"
+          sessionInstitution = "Kerala University of Health Sciences, Kerala, India"
+          sessionCountry = "India"
+          sessionOrcid = "0000-0003-2655-846X"
+          sessionPhotoUrl = "/images/editors/kanthlal-sk.png"
+          setEditorName(targetEditorName)
+          setEditorRank("Editorial Board Member & Handling Editor")
+          setEditorJournal(sessionJournal)
+          setEditorInstitution(sessionInstitution)
+          setEditorCountry(sessionCountry)
+          setEditorOrcid(sessionOrcid)
+          setEditorPhotoUrl(sessionPhotoUrl)
+          setEditorEmail(targetEditorEmail)
+          setEmail(targetEditorEmail)
+        } else if (isCacciola) {
           targetEditorName = "Francesco Cacciola, Ph.D."
           targetEditorEmail = edEmail || "cacciolaf@unime.it"
+          sessionJournal = "Scholarly Open: Chemistry"
+          sessionInstitution = "University of Messina, Italy"
+          sessionCountry = "Italy"
+          sessionOrcid = "0000-0002-1246-8804"
           setEditorName(targetEditorName)
           setEditorRank("Associate Editor & Handling Editor")
-          setEditorJournal("Scholarly Open: Chemistry")
-          setEditorInstitution("University of Messina, Italy")
-          setEditorCountry("Italy")
-          setEditorOrcid("0000-0002-1246-8804")
+          setEditorJournal(sessionJournal)
+          setEditorInstitution(sessionInstitution)
+          setEditorCountry(sessionCountry)
+          setEditorOrcid(sessionOrcid)
           setEditorEmail(targetEditorEmail)
           setEmail(targetEditorEmail)
         } else if (isGong) {
           targetEditorName = "Weihua Gong, M.D., Ph.D."
           targetEditorEmail = edEmail || "126010@sh9hospital.org.cn"
+          sessionJournal = "Scholarly Open: Medicine"
+          sessionInstitution = "Shanghai Jiao Tong University School of Medicine, China"
+          sessionCountry = "China"
+          sessionOrcid = "0000-0002-0213-7313"
+          sessionPhotoUrl = "/images/editors/weihua-gong.jpg"
           setEditorName(targetEditorName)
           setEditorRank("Associate Editor & Handling Editor")
-          setEditorJournal("Scholarly Open: Medicine")
-          setEditorInstitution("Shanghai Jiao Tong University School of Medicine, China")
-          setEditorCountry("China")
-          setEditorOrcid("0000-0002-0213-7313")
-          setEditorPhotoUrl("/images/editors/weihua-gong.jpg")
+          setEditorJournal(sessionJournal)
+          setEditorInstitution(sessionInstitution)
+          setEditorCountry(sessionCountry)
+          setEditorOrcid(sessionOrcid)
+          setEditorPhotoUrl(sessionPhotoUrl)
           setEditorEmail(targetEditorEmail)
           setEmail(targetEditorEmail)
         } else if (isSafaaAction) {
           targetEditorName = "Safaa El-Nahas, Ph.D."
           targetEditorEmail = edEmail || "safaa.elnahas@sci.svu.edu.eg"
+          sessionJournal = "Scholarly Open: Environmental Science"
+          sessionInstitution = "Department of Chemistry, Faculty of Science, South Valley University, Qena, Egypt"
+          sessionCountry = "Egypt"
+          sessionOrcid = "0000-0002-8185-1338"
+          sessionPhotoUrl = "/images/editors/safaa-el-nahas.jpg"
           setEditorName(targetEditorName)
-          setEditorPhotoUrl("/images/editors/safaa-el-nahas.jpg")
+          setEditorPhotoUrl(sessionPhotoUrl)
           setEditorRank("Editorial Board Member & Handling Editor")
-          setEditorJournal("Scholarly Open: Environmental Science")
-          setEditorInstitution("Department of Chemistry, Faculty of Science, South Valley University, Qena, Egypt")
-          setEditorCountry("Egypt")
-          setEditorOrcid("0000-0002-8185-1338")
+          setEditorJournal(sessionJournal)
+          setEditorInstitution(sessionInstitution)
+          setEditorCountry(sessionCountry)
+          setEditorOrcid(sessionOrcid)
           setEditorEmail(targetEditorEmail)
           setEmail(targetEditorEmail)
         } else if (isJustice) {
           targetEditorName = "Justice Kofi Boakye-Appiah, M.D., Ph.D."
           targetEditorEmail = edEmail || "editor.med@scholarlyopen.org"
+          sessionJournal = "Scholarly Open: Medicine"
+          sessionInstitution = "Department of Surgery, Komfo Anokye Teaching Hospital"
+          sessionCountry = "Ghana"
           setEditorName(targetEditorName)
           setEditorRank("Associate Editor & Handling Editor")
-          setEditorJournal("Scholarly Open: Medicine")
-          setEditorInstitution("Department of Surgery, Komfo Anokye Teaching Hospital")
-          setEditorCountry("Ghana")
+          setEditorJournal(sessionJournal)
+          setEditorInstitution(sessionInstitution)
+          setEditorCountry(sessionCountry)
           setEditorEmail(targetEditorEmail)
           setEmail(targetEditorEmail)
         } else {
           targetEditorName = edName || "Handling Editor"
           setEditorName(targetEditorName)
           setEditorRank("Associate Editor & Handling Editor")
-          setEditorJournal(edJournal)
+          setEditorJournal(sessionJournal)
           setEditorEmail(targetEditorEmail)
           setEmail(targetEditorEmail)
         }
@@ -1688,16 +1729,18 @@ export default function Editorial360Page() {
               email: targetEditorEmail,
               activeEditorTab: "desk",
               editorName: targetEditorName,
-              editorRank: "Associate Editor & Handling Editor",
-              editorJournal: "Scholarly Open: Medicine",
-              editorInstitution: "Shanghai Jiao Tong University School of Medicine, China",
-              editorCountry: "China",
-              editorOrcid: "0000-0002-0213-7313",
-              editorPhotoUrl: "/images/editors/weihua-gong.jpg",
+              editorRank: isKanthlalAction ? "Editorial Board Member & Handling Editor" : "Associate Editor & Handling Editor",
+              editorJournal: sessionJournal,
+              editorInstitution: sessionInstitution,
+              editorCountry: sessionCountry,
+              editorOrcid: sessionOrcid,
+              editorPhotoUrl: sessionPhotoUrl,
               timestamp: Date.now()
             }))
-            localStorage.setItem("editorial360_permanent_editor_" + targetEditorEmail.toLowerCase(), JSON.stringify({ password: "Gong2026!" }))
-            localStorage.setItem("editorial360_permanent_user_" + targetEditorEmail.toLowerCase(), JSON.stringify({ password: "Gong2026!" }))
+            if (isGong) {
+              localStorage.setItem("editorial360_permanent_editor_" + targetEditorEmail.toLowerCase(), JSON.stringify({ password: "Gong2026!" }))
+              localStorage.setItem("editorial360_permanent_user_" + targetEditorEmail.toLowerCase(), JSON.stringify({ password: "Gong2026!" }))
+            }
           }
         } catch (e) {}
 

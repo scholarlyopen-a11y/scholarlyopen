@@ -13933,10 +13933,20 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                       const directAccessUrl = `${baseUrl}/editorial360?action=handling_editor&id=${encodeURIComponent(ms.id)}&journal=${encodeURIComponent(journalName)}&email=${encodeURIComponent(editor.email)}&name=${encodeURIComponent(editor.name)}`
 
                       const editorFilesSummary = [
-                        selectedEditorPackageFiles.unblindedManuscript ? `• Revised Manuscript (.docx): ${ms.revisedFileName || "Revised Manuscript"} (${ms.revisedFileSize || ms.fileSize || "Attached"})` : null,
-                        selectedEditorPackageFiles.unblindedRebuttal ? `• Author Rebuttal (.docx): ${ms.rebuttalFileName || "Response to Reviewers"} (${ms.rebuttalFileSize || "Attached"})` : null,
-                        ms.supplementaryFileName ? `• Supplementary / Authorship Change Form: ${ms.supplementaryFileName} (${ms.supplementaryFileSize || "Attached"})` : null,
+                        selectedEditorPackageFiles.unblindedManuscript
+                          ? `• Revised Manuscript (.docx): ${ms.revisedFileName || "Revised Manuscript"} (${ms.revisedFileSize || ms.fileSize || "Attached"})${ms.revisedFileUrl ? `\n  Download: ${ms.revisedFileUrl}` : ""}`
+                          : null,
+                        selectedEditorPackageFiles.unblindedRebuttal
+                          ? `• Author Rebuttal (.docx): ${ms.rebuttalFileName || "Response to Reviewers"} (${ms.rebuttalFileSize || "Attached"})${ms.rebuttalFileUrl ? `\n  Download: ${ms.rebuttalFileUrl}` : ""}`
+                          : null,
+                        ms.supplementaryFileName
+                          ? `• Signed Authorship Change Request Form: ${ms.supplementaryFileName} (${ms.supplementaryFileSize || "Attached"})${ms.supplementaryFileUrl ? `\n  Download: ${ms.supplementaryFileUrl}` : ""}`
+                          : null,
                       ].filter(Boolean).join("\n") || "• (No revision files attached)"
+
+                      const contextNote = ms.id === "SOMED-26-RW01"
+                        ? `The author has submitted the condensed Round 2 revision (abstract 214 words; narrowed Perspective scope in Section 1.3; Donabedian + CFIR 2.0 alignment) addressing your editorial directives and both peer evaluations (Dr. Praveen Nagula and Dr. Chaud GJ).\n\nAdministrative Pre-Check Verified (Completed):\n• Signed Authorship Change Request Form updated on file: Sam Lee (ORCID: 0009-0009-6801-4031, signed 11/25/2026) and added co-author Dr. Frankie Lee (ORCID: 0009-0003-3787-3908, signed 11/29/2026).\n• Per Section 4c, Caihong Zhu declined co-authorship and acknowledgements listing and has been formally removed.`
+                        : `The author team has addressed the editorial directives and peer-review critiques in this revised package.`
 
                       setIsRevisionModalOpen(false)
                       openEmailDispatch({
@@ -13948,20 +13958,20 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
                         paperTitle: ms.title,
                         actionLabel: "Access Handling Editor Desk",
                         actionUrl: directAccessUrl,
-                        defaultSubject: `[${journalName}] Revised Manuscript Submitted for Editorial Evaluation: ${ms.id}`,
+                        defaultSubject: `[${journalName}] Revised Manuscript & Signed Authorship Dossier Ready for Editorial Evaluation: ${ms.id}`,
                         defaultBody: `Dear ${editor.name},
 
-We are pleased to inform you that the author has submitted the revised version of manuscript ${ms.id} titled:
+We are pleased to inform you that the revised manuscript package for ${ms.id} has completed Journal Manager administrative verification and is ready for your Handling Editor evaluation:
 "${ms.title}"
 
-Submission & Revision Files Summary:
+Submission & Revision Files (Direct Links):
 ${editorFilesSummary}
 
-Peer Review Re-Assessment Context:
-The author team has addressed the critiques from Round 1 peer evaluations (including reports from Dr. Praveen Nagula and Dr. Chaud GJ). The revision incorporates acute workflow benchmarks (<30 min door-to-imaging), clinical coordination protocols, and expanded operational metrics.
+Editorial & Authorship Summary:
+${contextNote}
 
 Action Required:
-As Handling Editor, please review the revised files and author responses to issue the editorial decision (Accept, Minor Revision, or Request Additional Revisions).
+As Handling Editor, please review the revised manuscript, point-by-point response, and signed authorship change form to issue your editorial decision (Accept, Minor Revision, Request Additional Revisions, or Dispatch Round 2 Review).
 
 Click the button below to access your Handling Editor workspace directly:
 ${directAccessUrl}
