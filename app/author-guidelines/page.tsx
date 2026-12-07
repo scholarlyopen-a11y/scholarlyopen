@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useEffect } from "react"
-import { ArrowRight, FileText, Image, Table, BookOpen, Download, AlertCircle } from "lucide-react"
+import { ArrowRight, FileText, Image, Table, BookOpen, Download, AlertCircle, ShieldCheck, CheckCircle2, Users } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Header } from "@/components/header"
@@ -108,9 +108,15 @@ export default function AuthorGuidelinesPage() {
                   </Link>
                 </Button>
                 <Button variant="outline" asChild>
-                  <a href="#" download>
+                  <a href="/downloads/Scholarly_Open_Manuscript_Template.txt" download>
                     <Download className="mr-2 h-4 w-4" />
                     {t("guidelines.downloadTemplate")}
+                  </a>
+                </Button>
+                <Button variant="ghost" asChild>
+                  <a href="/downloads/Scholarly_Open_Author_Checklist.txt" download>
+                    <Download className="mr-2 h-4 w-4" />
+                    Author Submission Checklist
                   </a>
                 </Button>
               </div>
@@ -171,6 +177,101 @@ export default function AuthorGuidelinesPage() {
                     </p>
                   </div>
                 </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Article Types, Blinding & Review Tracks */}
+        <section className="py-16 lg:py-20 bg-muted/20 border-y border-border">
+          <div className="mx-auto max-w-7xl px-4 lg:px-8 space-y-12">
+            <div>
+              <h2 className="text-3xl font-bold tracking-tight">Article Types &amp; Limits</h2>
+              <p className="mt-3 text-muted-foreground max-w-3xl">
+                Every submission requires a structured or concise abstract (maximum <strong>300 words</strong>) and 4–6 keywords. Main text limits exclude references, tables, and figure legends.
+              </p>
+              <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {[
+                  { type: "Original Research", length: "Up to 6,000–8,000 words", notes: "Full empirical, computational, or theoretical studies with IMRAD structure." },
+                  { type: "Review Article", length: "Up to 8,000–10,000 words", notes: "Systematic reviews (PRISMA), scoping syntheses, and critical literature assessments." },
+                  { type: "Perspective", length: "Up to 3,000 words", notes: "Focused forward-looking analyses, commentary, or conceptual frameworks (max 300-word abstract)." },
+                  { type: "Case Report", length: "Up to 2,500–3,000 words", notes: "Clinical, engineering, or applied case studies (CARE guidelines & written consent required)." },
+                ].map((item) => (
+                  <div key={item.type} className="p-5 rounded-xl bg-background border border-border">
+                    <div className="font-semibold text-foreground">{item.type}</div>
+                    <div className="text-xs font-mono text-primary font-semibold mt-1">{item.length}</div>
+                    <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{item.notes}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid gap-6 lg:grid-cols-2">
+              <div className="p-6 rounded-xl bg-background border border-border">
+                <div className="flex items-center gap-2 font-semibold text-foreground mb-2">
+                  <ShieldCheck className="h-5 w-5 text-primary" />
+                  <span>Peer Review Tracks &amp; Internal Editorial Blinding</span>
+                </div>
+                <ul className="space-y-2.5 text-sm text-muted-foreground mt-3 leading-relaxed">
+                  <li><strong>Strict Double-Blind (Default):</strong> Both authors and referees remain anonymous. <strong>You do not need to blind your manuscript files yourself</strong> — upload your complete manuscript inside editorial360 and our Editorial Office removes identifying metadata and prepares blinded copies internally.</li>
+                  <li><strong>Single-Blind Open Preprint Track:</strong> If your manuscript is posted as an open CC BY 4.0 preprint with visible author names, peer review transparently operates as Single-Blind (authors visible on preprint; reviewers strictly anonymous).</li>
+                  <li><strong>Portal Lock During Active Review:</strong> Once external peer review starts, manuscript records lock inside editorial360. Minor administrative metadata updates go via the Editorial Office, and formal text changes wait until revision opens.</li>
+                </ul>
+              </div>
+
+              <div className="p-6 rounded-xl bg-background border border-border">
+                <div className="flex items-center gap-2 font-semibold text-foreground mb-2">
+                  <Users className="h-5 w-5 text-primary" />
+                  <span>Author Names, ORCID iDs &amp; Authorship Changes</span>
+                </div>
+                <ul className="space-y-2.5 text-sm text-muted-foreground mt-3 leading-relaxed">
+                  <li><strong>ORCID iDs &amp; Affiliations:</strong> All corresponding and contributing authors are strongly encouraged to supply verified ORCID iDs, institutional affiliations, and email addresses for Crossref indexing. Single-name authors (mononyms) should confirm in their cover letter or metadata note that no family name applies.</li>
+                  <li><strong>Authorship Changes (COPE Standard):</strong> Adding, removing, or reordering authors after initial submission requires a completed <strong>Authorship Change Request Form</strong> signed by all existing and proposed authors alongside a clear justification.</li>
+                </ul>
+              </div>
+            </div>
+
+            {/* Mandatory End-Matter Declarations */}
+            <div>
+              <h2 className="text-3xl font-bold tracking-tight">Mandatory Manuscript Declarations</h2>
+              <p className="mt-3 text-muted-foreground max-w-3xl">
+                Every manuscript must include the following five statements at the end of the text prior to References so editors and reviewers can evaluate transparency and compliance during review:
+              </p>
+              <div className="mt-6 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {[
+                  {
+                    title: "1. Author Contributions (CRediT)",
+                    desc: "State every author's specific role using standard CRediT taxonomy terms (e.g., Conceptualization, Methodology, Investigation, Data Curation, Writing – Original Draft, Writing – Review & Editing, Supervision).",
+                  },
+                  {
+                    title: "2. Conflicts of Interest",
+                    desc: "Disclose all financial, institutional, patent, or personal competing interests — or explicitly state: \"The authors declare no conflicts of interest.\"",
+                  },
+                  {
+                    title: "3. Funding Statement",
+                    desc: "List all grant numbers, sponsors, and funding agencies that supported the work — or state: \"This research received no specific external funding.\"",
+                  },
+                  {
+                    title: "4. Data & Code Availability",
+                    desc: "Provide public repository DOIs/links (Zenodo, OSF, GitHub, Figshare) for underlying data and code, or state justified privacy/ethics restrictions.",
+                  },
+                  {
+                    title: "5. AI & LLM Disclosure",
+                    desc: "Declare any use of generative AI or large language models for writing, editing, coding, or image analysis — or confirm none were used. AI tools cannot be listed as authors.",
+                  },
+                  {
+                    title: "6. Sustainable Gold OA & APCs",
+                    desc: "Reviewers never see fee status. Fair APCs (€980–€1,480 EUR; 50% Launch: €490–€740 EUR) or up to 100% LMIC/hardship waivers apply only after acceptance. See /apc-fees.",
+                  },
+                ].map((decl) => (
+                  <div key={decl.title} className="p-5 rounded-xl bg-background border border-border">
+                    <div className="flex items-start gap-2">
+                      <CheckCircle2 className="h-4 w-4 text-primary shrink-0 mt-1" />
+                      <h3 className="font-semibold text-sm text-foreground">{decl.title}</h3>
+                    </div>
+                    <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{decl.desc}</p>
+                  </div>
+                ))}
               </div>
             </div>
           </div>

@@ -118,12 +118,10 @@ export function Footer() {
 
   const footerLinks = {
     journals: [
-      { name: t("journals.ss.title"), href: "/journals/social-sciences-humanities" },
-      { name: t("journals.bio.title"), href: "/journals/biology" },
-      { name: t("journals.chem.title"), href: "/journals/chemistry" },
       { name: t("journals.med.title"), href: "/journals/medicine" },
-      { name: t("journals.eng.title"), href: "/journals/engineering" },
+      { name: t("journals.chem.title"), href: "/journals/chemistry" },
       { name: t("journals.env.title"), href: "/journals/environmental-science" },
+      { name: t("journals.ss.title"), href: "/journals/social-sciences-humanities" },
     ],
     forAuthors: [
       { name: t("nav.authorGuidelines"), href: "/author-guidelines" },
@@ -178,9 +176,9 @@ export function Footer() {
       </div>
 
       <div className="mx-auto max-w-7xl px-4 py-12 lg:px-8 lg:py-16">
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-6">
           {/* Brand */}
-          <div className="lg:col-span-1">
+          <div className="sm:col-span-2 lg:col-span-2">
             <Link href="/" className="flex items-center gap-3">
               <div className="flex h-24 w-[320px] max-w-full shrink-0 items-center">
                 <LogoSO variant="lockup" className="h-full w-auto object-contain" />
@@ -248,7 +246,7 @@ export function Footer() {
             </ul>
           </div>
 
-          {/* About & Policies */}
+          {/* About Us */}
           <div>
             <h3 className="text-sm font-semibold uppercase tracking-wider text-white/90">{t("footer.aboutUs")}</h3>
             <ul className="mt-4 space-y-3">
@@ -263,7 +261,11 @@ export function Footer() {
                 </li>
               ))}
             </ul>
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-white/90 mt-8">{t("footer.policies")}</h3>
+          </div>
+
+          {/* Policies */}
+          <div>
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-white/90">{t("footer.policies")}</h3>
             <ul className="mt-4 space-y-3">
               {footerLinks.policies.map((link) => (
                 <li key={link.name}>

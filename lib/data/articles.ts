@@ -18,7 +18,8 @@ export interface Article {
   handlingEditorSlug?: string
   reviewRound?: number
   reviewStatusText?: string
-  peerReviewMode?: "two-stage" | "double-blind" | "open"
+  peerReviewMode?: "two-stage" | "double-blind" | "single-blind" | "open"
+  apcTier?: "fullWaiver" | "launchOrLmicDiscount" | "modestStandardApc"
   openScienceBadges?: {
     openData?: string
     openCode?: string
@@ -33,45 +34,6 @@ export function isSampleArticle(article: { doi?: string; id?: string }): boolean
 
 // Live articles stream (supports both published Version of Record and open submissions Under Review)
 export const articles: Article[] = [
-  {
-    id: "SOMED-26-RW01",
-    title: "Prevent Earlier, Recognize Sooner, Treat Faster: A Proposed Evidence-Based Medicine–Integrated Rapid Response Framework (EBM-IRRF) for Acute Aortic Dissection",
-    authors: [
-      "Sam Lee, M.D., Ph.D."
-    ],
-    abstract: "Acute aortic dissection (AAD) remains a rapidly fatal cardiovascular emergency despite major advances in diagnostic imaging, perioperative management, intensive care, and cardiovascular surgery. This scholarly perspective proposes an Evidence-Based Medicine–Integrated Rapid Response Framework (EBM-IRRF) synthesizing contemporary clinical guidelines, major observational studies, and systems thinking across seven complementary healthcare operations strategies spanning the continuum of care from home and primary care to emergency treatment and long-term follow-up.",
-    keywords: [
-      "Acute Aortic Dissection",
-      "Evidence-Based Medicine",
-      "Rapid Response Framework",
-      "Healthcare Operations",
-      "Regional Aortic Networks",
-      "Interhospital Transfer",
-      "Multidisciplinary Care",
-      "Artificial Intelligence",
-      "Organizational Accountability",
-      "Quality Improvement"
-    ],
-    doi: "Pending Editorial Decision (Track: SOMED-26-RW01)",
-    publishedDate: "2026-10-26",
-    submissionDate: "2026-10-26",
-    articleType: "perspective",
-    journalSlug: "medicine",
-    section: "Cardiology & Healthcare Operations",
-    pdfUrl: "/manuscripts/SOMED-26-RW01-revised-manuscript.pdf",
-    lifecycleStatus: "under_review",
-    trackId: "SOMED-26-RW01",
-    handlingEditor: "Karez Namiq, M.D. M.Sc",
-    handlingEditorSlug: "karez-namiq",
-    reviewRound: 1,
-    reviewStatusText: "Under Peer Review · Round 1",
-    peerReviewMode: "two-stage",
-    openScienceBadges: {
-      preprintDoi: "SO-PREPRINT-2026-SOMED01",
-      openData: "https://zenodo.org"
-    },
-    isUnpublishedProof: false
-  },
   {
     id: "SOCHEM-26-RW101",
     title: "Recent advances in the application of MOF-based adsorbents for toxic dye removal from wastewater and their mechanism",
@@ -105,7 +67,8 @@ export const articles: Article[] = [
     handlingEditorSlug: "francesco-cacciola",
     reviewRound: 1,
     reviewStatusText: "Under Peer Review · Round 1",
-    peerReviewMode: "double-blind",
+    peerReviewMode: "single-blind",
+    apcTier: "fullWaiver",
     openScienceBadges: {
       preprintDoi: "SO-PREPRINT-2026-SOCHEM01",
       openData: "Available upon reasonable request"

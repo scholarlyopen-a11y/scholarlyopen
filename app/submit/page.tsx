@@ -15,17 +15,10 @@ import { HumanVerification } from "@/components/human-verification"
 import { GLOBAL_COUNTRIES } from "@/lib/data/countries"
 
 const JOURNAL_NAMES: Record<string, string> = {
-  "social-sciences-humanities": "Scholarly Open: Social Sciences & Humanities",
-  "biology": "Scholarly Open: Biology",
-  "chemistry": "Scholarly Open: Chemistry",
   "medicine": "Scholarly Open: Medicine",
-  "engineering": "Scholarly Open: Engineering & Applied Sciences",
+  "chemistry": "Scholarly Open: Chemistry",
   "environmental-science": "Scholarly Open: Environmental Science",
-  "clinical-ai-digital-health": "Scholarly Open: Clinical AI & Digital Health",
-  "ai-safety-governance": "Scholarly Open: AI Safety & Governance",
-  "quantum-engineering": "Scholarly Open: Quantum Engineering",
-  "synthetic-biology-bio-design": "Scholarly Open: Synthetic Biology & Bio-Design",
-  "space-resources-orbital-economy": "Scholarly Open: Space Resources & Orbital Economy",
+  "social-sciences-humanities": "Scholarly Open: Social Sciences & Humanities",
 }
 
 const checklist = [
@@ -510,12 +503,10 @@ export default function SubmitPage() {
                           required
                         >
                           <option value="">Select a discipline / journal</option>
-                          <option value="social-sciences-humanities">Social Sciences & Humanities</option>
-                          <option value="biology">Biology</option>
-                          <option value="chemistry">Chemistry</option>
                           <option value="medicine">Medicine</option>
-                          <option value="engineering">Engineering & Applied Sciences</option>
+                          <option value="chemistry">Chemistry</option>
                           <option value="environmental-science">Environmental Science</option>
+                          <option value="social-sciences-humanities">Social Sciences & Humanities</option>
                         </select>
                       </div>
                     </div>

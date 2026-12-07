@@ -1204,7 +1204,7 @@ export function EditorWorkspace({
   }
 
   const handleSubmitDecision = async () => {
-    if (!selectedPaperForDecision) return
+    if (!selectedPaperForDecision || isDecisionSending) return
 
     setIsDecisionSending(true)
     const paperId = selectedPaperForDecision.id

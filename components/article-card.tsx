@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Calendar, ExternalLink, FileText, Users, Clock, ShieldCheck, Globe, Activity, FileCheck, ArrowRight } from "lucide-react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -81,15 +81,20 @@ export function ArticleCard({ article, journalSlug }: ArticleCardProps) {
         </CardTitle>
 
         <CardDescription className="flex items-center gap-1.5 pt-0.5 text-xs">
-          {isUnderReview ? (
+          {isUnderReview && article.peerReviewMode !== "single-blind" && article.peerReviewMode !== "open" ? (
             <span className="italic text-muted-foreground flex items-center gap-1.5">
               <ShieldCheck className="h-3.5 w-3.5 text-slate-400 shrink-0" />
-              [Authors redacted for double-blind peer review · {article.authors.length} contributing authors]
+              Authors hidden (double-blind review)
             </span>
           ) : (
-            <span className="text-foreground/80 flex items-center gap-1.5">
+            <span className="text-foreground/80 flex flex-wrap items-center gap-1.5">
               <Users className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-              {article.authors.join(", ")}
+              <span>{article.authors.join(", ")}</span>
+              {isUnderReview && article.peerReviewMode === "single-blind" && (
+                <Badge variant="outline" className="text-[10px] font-medium bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/30">
+                  Open Preprint · Single-Blind
+                </Badge>
+              )}
             </span>
           )}
         </CardDescription>
@@ -133,9 +138,9 @@ export function ArticleCard({ article, journalSlug }: ArticleCardProps) {
           <div className="flex items-center gap-2 shrink-0">
             {article.pdfUrl && (
               <Button variant="outline" size="sm" asChild className="h-7 text-xs px-2.5">
-                <a href={isUnderReview && article.id === "SOCHEM-26-RW101" ? "/manuscripts/SOCHEM-26-RW101-manuscript-blinded.docx" : article.pdfUrl} target="_blank" rel="noopener noreferrer">
+                <a href={isUnderReview && article.id === "SOCHEM-26-RW101" && article.peerReviewMode !== "single-blind" ? "/manuscripts/SOCHEM-26-RW101-manuscript-blinded.docx" : article.pdfUrl} target="_blank" rel="noopener noreferrer">
                   <FileText className="h-3.5 w-3.5 mr-1" />
-                  {isUnderReview ? "Blinded Manuscript" : "Manuscript"}
+                  {isUnderReview ? (article.peerReviewMode === "single-blind" ? "Open Preprint" : "Blinded Manuscript") : "Manuscript"}
                 </a>
               </Button>
             )}
@@ -160,98 +165,139 @@ export function ArticleList({ articles, journalSlug }: { articles: Article[]; jo
   // Default active tab to "under_review" if no published articles exist yet, otherwise "published"
   const defaultTab = publishedArticles.length > 0 ? "published" : underReviewArticles.length > 0 ? "under_review" : "published"
   const [activeTab, setActiveTab] = useState<"published" | "under_review">(defaultTab)
+  const [sectionFilter, setSectionFilter] = useState<"all" | "research" | "review" | "perspective">("all")
+
+  useEffect(() => {
+    if (typeof window === "undefined") return
+    const typeParam = new URLSearchParams(window.location.search).get("type")
+    if (typeParam === "research" || typeParam === "review" || typeParam === "perspective") {
+      setSectionFilter(typeParam)
+    }
+  }, [])
+
+  const currentStream = activeTab === "under_review" ? underReviewArticles : publishedArticles
+
+  const filterByType = (list: Article[], kind: "all" | "research" | "review" | "perspective") => {
+    if (kind === "all") return list
+    if (kind === "research") return list.filter(a => a.articleType === "research" || a.articleType === "methodology")
+    if (kind === "review") return list.filter(a => a.articleType === "review")
+    return list.filter(a => a.articleType === "perspective" || a.articleType === "editorial")
+  }
+
+  const filteredStream = filterByType(currentStream, sectionFilter)
+  const sectionTabs: { id: "all" | "research" | "review" | "perspective"; label: string; count: number }[] = [
+    { id: "all", label: "All", count: currentStream.length },
+    { id: "research", label: "Research", count: filterByType(currentStream, "research").length },
+    { id: "review", label: "Reviews", count: filterByType(currentStream, "review").length },
+    { id: "perspective", label: "Perspectives", count: filterByType(currentStream, "perspective").length },
+  ]
 
   return (
-    <div className="space-y-6">
-      {/* Header and Dual-Stream Filter Tabs */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-              Articles & Preprints
-            </h3>
-            <Badge variant="outline" className="text-[10px] font-medium text-muted-foreground border-border">
-              Open Access
-            </Badge>
-          </div>
-          <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
-            Peer-reviewed research articles and manuscripts currently under editorial evaluation.
-          </p>
-        </div>
+    <div className="space-y-5">
+      {/* Header */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+          Articles &amp; Preprints
+        </h3>
 
         <div className="flex items-center gap-2 shrink-0">
           <Button variant="default" size="sm" asChild className="font-semibold text-xs shadow-xs">
             <Link href={`/submit?journal=${journalSlug}`}>
-              Submit a Manuscript
+              Submit Manuscript
             </Link>
           </Button>
           <Button variant="outline" size="sm" asChild className="text-xs">
             <Link href={`/journals/${journalSlug}/articles`}>
-              All Archives
+              Archives
               <ExternalLink className="h-3.5 w-3.5 ml-1" />
             </Link>
           </Button>
         </div>
       </div>
 
-      {/* Tabs Switcher */}
-      <div className="flex items-center gap-2 border-b border-border pb-3">
-        <button
-          type="button"
-          onClick={() => setActiveTab("under_review")}
-          className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all flex items-center gap-2 cursor-pointer ${
-            activeTab === "under_review"
-              ? "bg-primary text-primary-foreground shadow-xs"
-              : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground"
-          }`}
-        >
-          <Clock className="w-3.5 h-3.5" />
-          <span>Under Review</span>
-          <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-            activeTab === "under_review" ? "bg-white/20 text-white" : "bg-muted-foreground/20 text-foreground"
-          }`}>
-            {underReviewArticles.length}
-          </span>
-        </button>
+      {/* Unified Compact Toolbar */}
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-border pb-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setActiveTab("under_review")}
+            className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
+              activeTab === "under_review"
+                ? "bg-primary text-primary-foreground shadow-xs"
+                : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground"
+            }`}
+          >
+            <Clock className="w-3.5 h-3.5" />
+            <span>Under Review</span>
+            <span className={`px-1.5 rounded-full text-[10px] font-bold ${
+              activeTab === "under_review" ? "bg-white/20 text-white" : "bg-muted-foreground/20 text-foreground"
+            }`}>
+              {underReviewArticles.length}
+            </span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => setActiveTab("published")}
-          className={`px-4 py-2 text-xs font-semibold rounded-xl transition-all flex items-center gap-2 cursor-pointer ${
-            activeTab === "published"
-              ? "bg-primary text-primary-foreground shadow-xs"
-              : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground"
-          }`}
-        >
-          <FileCheck className="w-3.5 h-3.5" />
-          <span>Published Articles</span>
-          <span className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-            activeTab === "published" ? "bg-white/20 text-white" : "bg-muted-foreground/20 text-foreground"
-          }`}>
-            {publishedArticles.length}
-          </span>
-        </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("published")}
+            className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
+              activeTab === "published"
+                ? "bg-primary text-primary-foreground shadow-xs"
+                : "bg-muted/50 text-muted-foreground hover:bg-muted hover:text-foreground"
+            }`}
+          >
+            <FileCheck className="w-3.5 h-3.5" />
+            <span>Published</span>
+            <span className={`px-1.5 rounded-full text-[10px] font-bold ${
+              activeTab === "published" ? "bg-white/20 text-white" : "bg-muted-foreground/20 text-foreground"
+            }`}>
+              {publishedArticles.length}
+            </span>
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Article type filter">
+          {sectionTabs.map((tab) => {
+            const isActive = sectionFilter === tab.id
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setSectionFilter(tab.id)}
+                className={`px-2.5 py-1 text-xs font-medium rounded-md border transition-colors cursor-pointer inline-flex items-center gap-1.5 ${
+                  isActive
+                    ? "bg-foreground text-background border-foreground"
+                    : "bg-background text-muted-foreground border-border hover:text-foreground"
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span className={`text-[10px] font-mono ${
+                  isActive ? "text-background/80" : "text-muted-foreground"
+                }`}>
+                  {tab.count}
+                </span>
+              </button>
+            )
+          })}
+        </div>
       </div>
 
       {/* Active Tab View */}
       {activeTab === "under_review" ? (
         <div className="space-y-4">
-          {/* Sober International Standard Policy Note */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1 py-1 text-xs text-muted-foreground border-b border-border/60 pb-3">
-            <span className="flex items-center gap-1.5">
-              <Globe className="w-3.5 h-3.5 text-muted-foreground/80 shrink-0" />
-              <span>Preprints under active double-blind peer review · Open access under CC BY 4.0</span>
-            </span>
-            <Link href="/open-access" className="text-primary hover:underline inline-flex items-center gap-1 font-medium text-[11px] shrink-0">
-              Transparency Policy <ArrowRight className="w-3 h-3" />
-            </Link>
-          </div>
-
-          {underReviewArticles.length > 0 ? (
+          {filteredStream.length > 0 ? (
             <div className="grid gap-6">
-              {underReviewArticles.map((article) => (
+              {filteredStream.map((article) => (
                 <ArticleCard key={article.id} article={article} journalSlug={journalSlug} />
               ))}
+            </div>
+          ) : underReviewArticles.length > 0 ? (
+            <div className="text-center py-8 px-6 bg-muted/20 rounded-2xl border border-dashed border-border max-w-xl mx-auto space-y-3">
+              <p className="text-sm font-medium text-foreground">No items in this section yet under active review.</p>
+              <Button onClick={() => setSectionFilter("all")} size="sm" variant="outline" className="text-xs font-semibold">
+                Show All Active Submissions ({underReviewArticles.length})
+              </Button>
             </div>
           ) : (
             <div className="text-center py-10 px-6 bg-muted/20 rounded-2xl border border-dashed border-border max-w-xl mx-auto space-y-3">
@@ -268,11 +314,18 @@ export function ArticleList({ articles, journalSlug }: { articles: Article[]; jo
         </div>
       ) : (
         <div className="space-y-4">
-          {publishedArticles.length > 0 ? (
+          {filteredStream.length > 0 ? (
             <div className="grid gap-6">
-              {publishedArticles.map((article) => (
+              {filteredStream.map((article) => (
                 <ArticleCard key={article.id} article={article} journalSlug={journalSlug} />
               ))}
+            </div>
+          ) : publishedArticles.length > 0 ? (
+            <div className="text-center py-8 px-6 bg-muted/20 rounded-2xl border border-dashed border-border max-w-xl mx-auto space-y-3">
+              <p className="text-sm font-medium text-foreground">No published articles match this section filter yet.</p>
+              <Button onClick={() => setSectionFilter("all")} size="sm" variant="outline" className="text-xs font-semibold">
+                Show All Published Articles ({publishedArticles.length})
+              </Button>
             </div>
           ) : (
             <div className="space-y-4 text-center py-12 px-6 bg-muted/20 rounded-2xl border border-dashed border-border max-w-2xl mx-auto">

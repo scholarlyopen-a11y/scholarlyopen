@@ -1,4 +1,4 @@
-// Official 11 Journals Contact & Sender Mapping for Scholarly Open and editorial360
+// Official 4 Core Flagship Journals Contact & Sender Mapping for Scholarly Open and editorial360
 
 export interface OfficialJournal {
   name: string
@@ -10,71 +10,33 @@ export interface OfficialJournal {
 
 export const OFFICIAL_JOURNALS: OfficialJournal[] = [
   {
-    name: "Scholarly Open: Social Sciences & Humanities",
-    shortName: "Social Sciences & Humanities",
-    email: "editor.socsci@scholarlyopen.org",
-    category: "Humanities & Social Sciences"
-  },
-  {
-    name: "Scholarly Open: Biology",
-    shortName: "Biology",
-    email: "editor.bio@scholarlyopen.org",
-    category: "Life Sciences"
+    name: "Scholarly Open: Medicine",
+    shortName: "Medicine",
+    email: "editor.med@scholarlyopen.org",
+    category: "Medical & Health",
+    slug: "medicine",
   },
   {
     name: "Scholarly Open: Chemistry",
     shortName: "Chemistry",
     email: "editor.chem@scholarlyopen.org",
-    category: "Physical Sciences"
-  },
-  {
-    name: "Scholarly Open: Medicine",
-    shortName: "Medicine",
-    email: "editor.med@scholarlyopen.org",
-    category: "Medical & Health"
-  },
-  {
-    name: "Scholarly Open: Engineering",
-    shortName: "Engineering",
-    email: "editor.engg@scholarlyopen.org",
-    category: "Engineering"
+    category: "Physical Sciences",
+    slug: "chemistry",
   },
   {
     name: "Scholarly Open: Environmental Science",
     shortName: "Environmental Science",
     email: "editor.environsci@scholarlyopen.org",
-    category: "Earth & Environmental"
+    category: "Earth & Environmental",
+    slug: "environmental-science",
   },
   {
-    name: "Scholarly Open: Clinical AI & Digital Health",
-    shortName: "Clinical AI & Digital Health",
-    email: "editor.caidh@scholarlyopen.org",
-    category: "Applied Health & AI"
+    name: "Scholarly Open: Social Sciences & Humanities",
+    shortName: "Social Sciences & Humanities",
+    email: "editor.socsci@scholarlyopen.org",
+    category: "Humanities & Social Sciences",
+    slug: "social-sciences-humanities",
   },
-  {
-    name: "Scholarly Open: AI Safety & Governance",
-    shortName: "AI Safety & Governance",
-    email: "editor.aisg@scholarlyopen.org",
-    category: "AI & Policy"
-  },
-  {
-    name: "Scholarly Open: Quantum Engineering",
-    shortName: "Quantum Engineering",
-    email: "editor.qe@scholarlyopen.org",
-    category: "Quantum & Physics"
-  },
-  {
-    name: "Scholarly Open: Synthetic Biology & Bio-Design",
-    shortName: "Synthetic Biology & Bio-Design",
-    email: "editor.sbbd@scholarlyopen.org",
-    category: "Biotechnology"
-  },
-  {
-    name: "Scholarly Open: Space Resources & Orbital Economy",
-    shortName: "Space Resources & Orbital Economy",
-    email: "editor.sroe@scholarlyopen.org",
-    category: "Aerospace & Economy"
-  }
 ]
 
 export const JOURNAL_REPLY_TO_MAP: Record<string, string> = {
@@ -84,7 +46,7 @@ export const JOURNAL_REPLY_TO_MAP: Record<string, string> = {
   "Social Sciences": "editor.socsci@scholarlyopen.org",
   "Scholarly Open: Social Sciences Open": "editor.socsci@scholarlyopen.org",
 
-  // 2. Biology
+  // 2. Biology (legacy routing preserved)
   "Scholarly Open: Biology": "editor.bio@scholarlyopen.org",
   "Biology": "editor.bio@scholarlyopen.org",
   "Scholarly Open: Biology & Life Sciences": "editor.bio@scholarlyopen.org",
@@ -102,7 +64,7 @@ export const JOURNAL_REPLY_TO_MAP: Record<string, string> = {
   "Scholarly Open: Medicine & Health Sciences": "editor.med@scholarlyopen.org",
   "Medicine & Health Sciences": "editor.med@scholarlyopen.org",
 
-  // 5. Engineering
+  // 5. Engineering (legacy routing preserved)
   "Scholarly Open: Engineering": "editor.engg@scholarlyopen.org",
   "Engineering": "editor.engg@scholarlyopen.org",
   "Scholarly Open: Engineering & Applied Sciences": "editor.engg@scholarlyopen.org",
@@ -114,23 +76,15 @@ export const JOURNAL_REPLY_TO_MAP: Record<string, string> = {
   "Scholarly Open: Environmental Science & Sustainability": "editor.environsci@scholarlyopen.org",
   "Environmental Science & Sustainability": "editor.environsci@scholarlyopen.org",
 
-  // 7. Clinical AI & Digital Health
+  // 7–11. Legacy specialty routes preserved for backward compatibility
   "Scholarly Open: Clinical AI & Digital Health": "editor.caidh@scholarlyopen.org",
   "Clinical AI & Digital Health": "editor.caidh@scholarlyopen.org",
-
-  // 8. AI Safety & Governance
   "Scholarly Open: AI Safety & Governance": "editor.aisg@scholarlyopen.org",
   "AI Safety & Governance": "editor.aisg@scholarlyopen.org",
-
-  // 9. Quantum Engineering
   "Scholarly Open: Quantum Engineering": "editor.qe@scholarlyopen.org",
   "Quantum Engineering": "editor.qe@scholarlyopen.org",
-
-  // 10. Synthetic Biology & Bio-Design
   "Scholarly Open: Synthetic Biology & Bio-Design": "editor.sbbd@scholarlyopen.org",
   "Synthetic Biology & Bio-Design": "editor.sbbd@scholarlyopen.org",
-
-  // 11. Space Resources & Orbital Economy
   "Scholarly Open: Space Resources & Orbital Economy": "editor.sroe@scholarlyopen.org",
   "Space Resources & Orbital Economy": "editor.sroe@scholarlyopen.org",
 }
@@ -150,7 +104,7 @@ export function getJournalReplyTo(journalName?: string): string {
 
   // Exact match against OFFICIAL_JOURNALS
   const found = OFFICIAL_JOURNALS.find(
-    j => j.name.toLowerCase() === trimmed.toLowerCase() || 
+    j => j.name.toLowerCase() === trimmed.toLowerCase() ||
          j.shortName.toLowerCase() === trimmed.toLowerCase()
   )
   if (found) return found.email

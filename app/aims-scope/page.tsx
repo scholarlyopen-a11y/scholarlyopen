@@ -13,37 +13,20 @@ export const metadata: Metadata = {
 
 const disciplines = [
   {
-    icon: UsersRound,
-    title: "Social Sciences & Humanities",
-    description: "Our social sciences and humanities journal publishes research that advances understanding of human society, history, culture, behavior, and institutions.",
+    icon: Stethoscope,
+    title: "Medicine",
+    description: "Our medical journal publishes research that improves human health through clinical, translational, and public health studies.",
     areas: [
-      "Sociology and Social Policy",
-      "History, Philosophy, and Ethics",
-      "Literature and Cultural Studies",
-      "Linguistics and Language Studies",
-      "Political Science and International Relations",
-      "Economics and Development Studies",
-      "Psychology and Behavioral Sciences",
-      "Communication and Media Studies",
+      "Clinical Medicine and Diagnostics",
+      "Public Health and Epidemiology",
+      "Biomedical Research",
+      "Pharmaceutical Sciences",
+      "Nursing and Allied Health",
+      "Mental Health and Psychiatry",
+      "Global Health and Health Policy",
+      "Medical Education",
     ],
-    color: "primary",
-  },
-  {
-    icon: Leaf,
-    title: "Biology",
-    description: "Our biology journal publishes research on living systems, ecology, and biological innovations.",
-    areas: [
-      "Biochemistry and Structural Biology",
-      "Molecular and Cellular Biology",
-      "Ecology and Evolution",
-      "Genetics and Genomics",
-      "Conservation Biology",
-      "Developmental Biology",
-      "Systems Biology",
-      "Biotechnology",
-      "Environmental Biology",
-    ],
-    color: "green",
+    color: "accent",
   },
   {
     icon: Beaker,
@@ -62,22 +45,6 @@ const disciplines = [
     color: "yellow",
   },
   {
-    icon: Stethoscope,
-    title: "Medicine",
-    description: "Our medical journal publishes research that improves human health through clinical, translational, and public health studies.",
-    areas: [
-      "Clinical Medicine and Diagnostics",
-      "Public Health and Epidemiology",
-      "Biomedical Research",
-      "Pharmaceutical Sciences",
-      "Nursing and Allied Health",
-      "Mental Health and Psychiatry",
-      "Global Health and Health Policy",
-      "Medical Education",
-    ],
-    color: "accent",
-  },
-  {
     icon: Sprout,
     title: "Environmental Science",
     description: "Our environmental science journal publishes research on ecosystems, sustainability, and climate resilience.",
@@ -94,20 +61,20 @@ const disciplines = [
     color: "accent",
   },
   {
-    icon: Settings,
-    title: "Engineering & Applied Sciences",
-    description: "Our engineering and applied sciences journal publishes research on sustainable systems, infrastructure, applied physics, materials, and technology innovation.",
+    icon: UsersRound,
+    title: "Social Sciences & Humanities",
+    description: "Our social sciences and humanities journal publishes research that advances understanding of human society, history, culture, behavior, and institutions.",
     areas: [
-      "Civil and Structural Engineering",
-      "Electrical and Mechanical Systems",
-      "Sustainable Infrastructure",
-      "Biomedical Engineering",
-      "Materials and Manufacturing",
-      "Robotics and Automation",
-      "Energy Systems",
-      "Systems Design",
+      "Sociology and Social Policy",
+      "History, Philosophy, and Ethics",
+      "Literature and Cultural Studies",
+      "Linguistics and Language Studies",
+      "Political Science and International Relations",
+      "Economics and Development Studies",
+      "Psychology and Behavioral Sciences",
+      "Communication and Media Studies",
     ],
-    color: "chart-3",
+    color: "primary",
   },
 ]
 
@@ -152,7 +119,7 @@ export default function AimsScopePage() {
                 Aims & Scope
               </h1>
               <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
-                Scholarly Open is dedicated to publishing impactful research across our open-access journals, serving the global scholarly community through Gold open access.
+                Scholarly Open publishes peer-reviewed research across 4 flagship journals under a Sustainable Gold Open Access model.
               </p>
             </div>
           </div>

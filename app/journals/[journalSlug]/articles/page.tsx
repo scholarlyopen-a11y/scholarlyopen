@@ -4,7 +4,7 @@ import { ArrowLeft, BookOpen, Search, Send, Sparkles, AlertCircle } from "lucide
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
 import { articles, isSampleArticle } from "@/lib/data/articles"
-import { ArticleCard } from "@/components/article-card"
+import { ArticleList } from "@/components/article-card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 
@@ -137,11 +137,7 @@ export default async function JournalArticlesPage({ params }: JournalArticlesPag
           </div>
 
           {journalArticles.length > 0 ? (
-            <div className="space-y-6">
-              {journalArticles.map((article) => (
-                <ArticleCard key={article.id} article={article} journalSlug={journalSlug} />
-              ))}
-            </div>
+            <ArticleList articles={journalArticles} journalSlug={journalSlug} />
           ) : (
             <div className="space-y-4 text-center py-16 px-6 bg-muted/20 rounded-2xl border border-dashed border-border max-w-2xl mx-auto">
               <h3 className="text-xl font-bold tracking-tight text-foreground">Inaugural Volume in Formation</h3>

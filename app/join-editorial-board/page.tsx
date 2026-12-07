@@ -61,12 +61,10 @@ export default function JoinEditorialBoardPage() {
   }
 
   const journals = [
-    { id: "social-sciences-humanities", name: t("journals.ss.title") },
-    { id: "biology", name: t("journals.bio.title") },
-    { id: "chemistry", name: t("journals.chem.title") },
     { id: "medicine", name: t("journals.med.title") },
-    { id: "engineering", name: t("journals.eng.title") },
+    { id: "chemistry", name: t("journals.chem.title") },
     { id: "environmental-science", name: t("journals.env.title") },
+    { id: "social-sciences-humanities", name: t("journals.ss.title") },
   ]
 
   const roles = [
@@ -192,7 +190,7 @@ export default function JoinEditorialBoardPage() {
                           Reviewer Gateway
                         </span>
                         <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
-                          Want priority assignment and eligibility for the €10–€50 honoraria pool (capped at 1 review per month)? Take our 15-minute standardized online assessment.
+                          Want priority assignment and eligibility for the €15–€25 paid-submission recognition pool* (max 1 review/month) or 25% APC waiver vouchers? Take our 15-minute standardized online assessment.
                         </p>
                       </div>
                       <Button asChild size="sm" className="text-xs font-semibold shrink-0 gap-1.5 cursor-pointer">
@@ -220,7 +218,7 @@ export default function JoinEditorialBoardPage() {
                               <Award className="h-4 w-4" /> Fast-Track: Reviewer Gateway
                             </h4>
                             <p className="text-xs text-muted-foreground mt-2 leading-relaxed">
-                              Complete our 15-minute standardized online test evaluating constructive phrasing and COPE ethics to become a <strong>Certified Peer Reviewer</strong> and unlock the €10–€50 honoraria pool (capped at 1 review per month).
+                              Complete our 15-minute standardized online test evaluating constructive phrasing and COPE ethics to become a <strong>Certified Peer Reviewer</strong> and unlock the 5% paid-submission recognition pool (€15–€25, max 1/month) or stackable 25% APC waiver vouchers.
                             </p>
                             <div className="mt-4">
                               <Button asChild className="w-full text-xs font-semibold gap-1.5 cursor-pointer">

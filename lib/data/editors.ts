@@ -1232,7 +1232,7 @@ With over two decades of clinical and research experience, Dr. Gong has establis
   },
   {
     slug: "sam-lee",
-    name: "Sam Lee, M.D., Ph.D.",
+    name: "Sam Lee, Ph.D., DHA Candidate",
     role: "Editorial Board Member",
     affiliation: "College of Doctoral Studies\nGrand Canyon University, USA",
     specialization: "Healthcare Administration, Operations and Management; Health Services Research; Medicine & Evidence-Based Medicine",
@@ -1325,11 +1325,11 @@ With over two decades of clinical and research experience, Dr. Gong has establis
         type: "milestone"
       }
     ],
-    biography: `Sam Lee, M.D., Ph.D., DHA Candidate, is an accomplished physician-scientist, healthcare administrator, and evidence-based medicine researcher with over 30 years of clinical, academic, and biomedical research experience across the United States, China, and international healthcare systems. He currently serves as Principal Investigator at Grand Canyon University and is the Founder and Chief EBM Scientist at the Applied Clinical EBM Institute (ACEI) in Honolulu, Hawaii.
+    biography: `Sam Lee, Ph.D., DHA Candidate, is an accomplished healthcare administrator, medical scientist, and evidence-based medicine researcher with over 30 years of clinical, academic, and biomedical research experience across the United States, China, and international healthcare systems. He currently serves as Principal Investigator at Grand Canyon University and is the Founder and Chief EBM Scientist at the Applied Clinical EBM Institute (ACEI) in Honolulu, Hawaii.
 
 Currently a Doctor of Health Administration (DHA) candidate at the College of Doctoral Studies, Grand Canyon University (Phoenix, AZ / Honolulu, HI), Dr. Lee's doctoral research focuses on hospital-level organizational factors associated with risk-standardized mortality rates among U.S. acute care hospitals using publicly available CMS datasets.
 
-Dr. Lee earned his M.D. equivalent and completed surgical specialization at Shanghai Ruijin Hospital, affiliated with Shanghai Jiao Tong University School of Medicine (SJTUSM), practicing as a licensed General Surgeon for over ten years. He holds a Master of Science (M.Sc.) and a Ph.D. in Surgery (Medical Sciences) from SJTUSM. He conducted postdoctoral biomedical research as an NIH Postdoctoral Fellow and Research Scholar at the National Institutes of Health (NIH / NICHD / NIAID) in Bethesda, MD, and served as a Research Associate at St. Jude Children's Research Hospital and the University of Tennessee Health Science Center (UTHSC).
+Dr. Lee completed medical and surgical training at Shanghai Ruijin Hospital, affiliated with Shanghai Jiao Tong University School of Medicine (SJTUSM), practicing as a licensed General Surgeon for over ten years, and holds a Master of Science (M.Sc.) and a Ph.D. in Surgery (Medical Sciences) from SJTUSM. He conducted postdoctoral biomedical research as an NIH Postdoctoral Fellow and Research Scholar at the National Institutes of Health (NIH / NICHD / NIAID) in Bethesda, MD, and served as a Research Associate at St. Jude Children's Research Hospital and the University of Tennessee Health Science Center (UTHSC).
 
 His broad research portfolio spans evidence-based medicine (EBM), health services research, quantitative data analysis, healthcare quality improvement, cancer biology, epigenetics, and neurogenomics. Dr. Lee co-discovered Kynurenine Aminotransferase III (KAT III) and pioneered the first publicly searchable RNA-seq transcriptomic dataset for BXD mouse brains in the UCSC Genome Browser.`,
     publicationsNote: "Due to a legal name change, publications appear under his former name ZhengSheng Li and are indexed as Li, Z. or Li, D. Both names refer to the same author.",

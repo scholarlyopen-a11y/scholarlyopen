@@ -235,7 +235,7 @@ export async function getDbManuscripts(): Promise<DbManuscript[]> {
         } else if (m.id === "SOCHEM-26-RW101" || m.title?.toLowerCase().includes("mof")) {
           file_url = "https://lfnwqbzcwticwdjowsmv.supabase.co/storage/v1/object/public/manuscripts/SOCHEM-26-RW101/manuscript-MOFs_FV.docx"
         } else if (m.id === "SOMED-26-RW01" || m.title?.toLowerCase().includes("prevent earlier") || m.title?.toLowerCase().includes("acute aortic")) {
-          file_url = "/manuscripts/SOMED-26-RW01-revised-manuscript.docx"
+          file_url = "https://lfnwqbzcwticwdjowsmv.supabase.co/storage/v1/object/public/manuscripts/SOMED-26-RW01/revision_1796085935910_SOMED-26-RW01_Round_2_Revised_Manuscript_TRACKED.docx"
         } else if (m.file_name) {
           file_url = `/manuscripts/${m.file_name}`
         }
@@ -244,8 +244,8 @@ export async function getDbManuscripts(): Promise<DbManuscript[]> {
         ...m,
         ...revMeta,
         file_url,
-        revised_file_url: revMeta.revised_file_url || m.revised_file_url || (m.id === "SOMED-26-RW01" ? "/manuscripts/SOMED-26-RW01-revised-manuscript.docx" : undefined),
-        rebuttal_file_url: revMeta.rebuttal_file_url || m.rebuttal_file_url || (m.id === "SOMED-26-RW01" ? "/manuscripts/SOMED-26-RW01-rebuttal.docx" : undefined)
+        revised_file_url: revMeta.revised_file_url || m.revised_file_url || (m.id === "SOMED-26-RW01" ? "https://lfnwqbzcwticwdjowsmv.supabase.co/storage/v1/object/public/manuscripts/SOMED-26-RW01/revision_1796085935910_SOMED-26-RW01_Round_2_Revised_Manuscript_TRACKED.docx" : undefined),
+        rebuttal_file_url: revMeta.rebuttal_file_url || m.rebuttal_file_url || (m.id === "SOMED-26-RW01" ? "https://lfnwqbzcwticwdjowsmv.supabase.co/storage/v1/object/public/manuscripts/SOMED-26-RW01/rebuttal_1796085937255_SOMED-26-RW01_Response_to_Reviewers_Round_2.docx" : undefined)
       }
     })
   }

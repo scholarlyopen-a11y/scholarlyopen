@@ -31,12 +31,10 @@ export function Header() {
   }, [])
 
   const journalsList = [
-    { name: t("journals.ss.title"), href: "/journals/social-sciences-humanities" },
-    { name: t("journals.bio.title"), href: "/journals/biology" },
-    { name: t("journals.chem.title"), href: "/journals/chemistry" },
     { name: t("journals.med.title"), href: "/journals/medicine" },
-    { name: t("journals.eng.title"), href: "/journals/engineering" },
+    { name: t("journals.chem.title"), href: "/journals/chemistry" },
     { name: t("journals.env.title"), href: "/journals/environmental-science" },
+    { name: t("journals.ss.title"), href: "/journals/social-sciences-humanities" },
   ]
 
   const navigation = [

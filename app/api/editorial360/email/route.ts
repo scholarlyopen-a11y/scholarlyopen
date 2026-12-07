@@ -10,6 +10,8 @@ import { getJournalReplyTo, DEFAULT_EDITORIAL_EMAIL } from "@/lib/data/journal-c
 import { readEditorialData, writeEditorialData } from "@/lib/editorial-storage"
 
 const SENT_FILE = "sent-invitations.json"
+const DEDUP_WINDOW_MS = 5 * 60 * 1000
+const recentEmailDispatches = new Map<string, number>()
 
 interface EmailPayload {
   to: string
@@ -31,6 +33,7 @@ interface EmailPayload {
   senderName?: string
   role?: string
   includeEditorial360Logo?: boolean
+  forceResend?: boolean
 }
 
 export async function POST(req: Request) {
@@ -126,6 +129,21 @@ export async function POST(req: Request) {
     if (!finalSubject) {
       finalSubject = `editorial360 Notification: ${journal}`
     }
+
+    const dedupKey = `${body.to.trim().toLowerCase()}::${finalSubject.trim().toLowerCase()}`
+    const nowMs = Date.now()
+    for (const [k, ts] of recentEmailDispatches.entries()) {
+      if (nowMs - ts > DEDUP_WINDOW_MS * 3) recentEmailDispatches.delete(k)
+    }
+    const lastSentAt = recentEmailDispatches.get(dedupKey)
+    if (!body.forceResend && lastSentAt && nowMs - lastSentAt < DEDUP_WINDOW_MS) {
+      return NextResponse.json({
+        success: true,
+        deduplicated: true,
+        message: "Duplicate email suppressed (identical recipient and subject sent within 5 minutes).",
+      })
+    }
+    recentEmailDispatches.set(dedupKey, nowMs)
 
     // Build plain text alternative for optimal deliverability (eliminates MIME_HTML_ONLY spam penalty)
     const plainTextBody = (body.customBody || body.bodyText || finalHtml

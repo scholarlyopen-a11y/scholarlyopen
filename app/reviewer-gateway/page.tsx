@@ -742,7 +742,7 @@ export default function ReviewerGatewayPage() {
                     </div>
                     <div>
                       <h4 className="text-sm font-semibold">Honoraria Access</h4>
-                      <p className="text-xs text-muted-foreground mt-1">Unlocks immediate eligibility for our €10–€50 reward pool (capped at 1 review per month).</p>
+                      <p className="text-xs text-muted-foreground mt-1">Unlocks eligibility for our 5% paid-submission pool (€15–€25, max 1/month) or stackable 25% APC waiver vouchers.</p>
                     </div>
                   </CardContent>
                 </Card>

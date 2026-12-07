@@ -798,7 +798,7 @@ function UserProfileHeaderCard({ role, authorProfile, onExploreBadges }: UserPro
 
             <div className="p-3.5 rounded-xl bg-sky-50/60 dark:bg-sky-950/20 border border-sky-200/60 dark:border-sky-900/40 flex items-center justify-between text-xs">
               <span className="text-slate-600 dark:text-slate-300">
-                Active Governance: Automated peer-review auditing, 6% honoraria fund ledger, and reviewer candidate test pipeline.
+                Active Governance: Automated peer-review auditing, 5% recognition pool ledger (if paid submissions), and reviewer candidate test pipeline.
               </span>
             </div>
           </div>
@@ -7306,7 +7306,7 @@ Specific comments to the Author(s):
                             </p>
                           </div>
                           <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/40 text-[#0b99ff] border border-blue-200 dark:border-blue-800">
-                            {language === "de" ? "Wissenschaftliche Förderung" : "Diamond Open Access"}
+                            {language === "de" ? "Gold OA · Nachhaltige Anerkennung" : "Gold OA · Sustainability & Equity"}
                           </span>
                         </div>
 
@@ -7377,8 +7377,8 @@ Specific comments to the Author(s):
                           <Info className="w-3.5 h-3.5 text-[#0b99ff] shrink-0 mt-0.5" />
                           <span>
                             {language === "de"
-                              ? "Scholarly Open ist eine wachsende, unabhängige Open-Access-Initiative. Um wissenschaftliche Erkenntnisse barrierefrei zu halten, reinvestieren wir alle Ressourcen in APC-Verzichtsfonds für Universitätsbibliotheken und bedürftige Forscher anstelle kommerzieller Bar-Honorare."
-                              : "Scholarly Open is an emerging independent academic publisher. Rather than commercial cash disbursements, we allocate institutional resources directly into library infrastructure, complete APC waivers, and scholarship funds for researchers in unfunded and low-income countries."}
+                              ? "Scholarly Open arbeitet nach einem nachhaltigen Gold-Open-Access-Modell (Standard-APCs: €980–€1.480 EUR; 50% Launch: €490–€740 EUR). Bei bezahlten Einreichungen finanziert ein 5%-Anteil qualitätsgeprüfte Mikro-Honorare (€15–€25); bei erlassenen Manuskripten erhalten Gutachter ORCID-Verifizierung, Zertifikate und stapelbare 25%-APC-Gutscheine."
+                              : "Scholarly Open operates on a sustainable Gold Open Access model (€980–€1,480 EUR; 50% Launch: €490–€740 EUR). A 5% Recognition Pool* on paid submissions funds quality-gated reviewer micro-honoraria (€15–€25); on waived or launch papers, referees receive ORCID/Crossref verification, certificates, and stackable 25% APC Waiver Vouchers."}
                           </span>
                         </div>
                       </div>
@@ -12980,13 +12980,13 @@ Specific comments to the Author(s):
                             <div className="flex items-center gap-2">
                               <DollarSign className="h-6 w-6 text-emerald-500" />
                               <h3 className="text-xl font-bold text-slate-900 dark:text-white">
-                                {language === "de" ? "Gutachter-Honorare & Auszahlungsverwaltung (6% APC-Pool)" : "Reviewer Honoraria & Payout Management (6% APC Allocation)"}
+                                {language === "de" ? "Gutachter-Honorare & Auszahlungsverwaltung (5% Pool bei bezahlten APCs)" : "Reviewer Honoraria & Payout Management (5% Pool if Paid Submissions)"}
                               </h3>
                             </div>
                             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-3xl">
                               {language === "de" 
-                                ? "Verwaltung der 6%-Mikrovergütung für qualifizierte Peer-Reviewer (€50 pro Gutachten). Genehmigung und Freigabe für direkte Banküberweisungen (Wise/SEPA), APC-Voucher, Entwicklungsland-Waiver-Fonds oder universitäre Bibliotheksspenden." 
-                                : "Administer quality-gated micro-honoraria for verified peer reviews (€50 / 25 APC points). Authorize and release payouts across 4 disbursement channels: Direct Bank/Wise, APC Voucher, Low-Income Country Waiver Fund, or University Library OA Fund."}
+                                ? "Verwaltung der 5%-Mikrovergütung bei bezahlten Einreichungen für qualifizierte Peer-Reviewer (€15–€25). Genehmigung und Freigabe für Wise/PayPal/Payoneer, 25%-APC-Voucher oder Universitäts-OA-Fonds." 
+                                : "Administer quality-gated recognition for verified peer reviews (5% pool on full-rate paid submissions, €15–€25). Authorize Wise/PayPal/Payoneer disbursements or stackable 25% APC Waiver Vouchers on waived cycles."}
                             </p>
                           </div>
                           <div className="flex items-center gap-2 shrink-0">
@@ -13002,7 +13002,7 @@ Specific comments to the Author(s):
                           <div className="bg-white dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800">
                             <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Reserve Allocation</div>
                             <div className="text-xl font-extrabold text-slate-900 dark:text-white mt-1">€4,850.00</div>
-                            <div className="text-[10px] text-slate-500 mt-0.5">Calculated from 6% of active journal APCs</div>
+                            <div className="text-[10px] text-slate-500 mt-0.5">Calculated from 5% of paid submissions</div>
                           </div>
                           <div className="bg-white dark:bg-slate-950 p-4 rounded-xl border border-amber-500/20 bg-amber-500/5">
                             <div className="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Pending Reviewer Approvals</div>
@@ -13733,7 +13733,7 @@ Specific comments to the Author(s):
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-2">
                                 <DollarSign className="h-5 w-5 text-emerald-500" />
-                                <h3 className="text-base font-bold text-slate-900 dark:text-white">Reviewer Micro-Honoraria Status (6% Fund)</h3>
+                                <h3 className="text-base font-bold text-slate-900 dark:text-white">Reviewer Recognition Status (5% Paid-APC Pool)</h3>
                               </div>
                               <Button 
                                 size="sm" 
@@ -13744,7 +13744,7 @@ Specific comments to the Author(s):
                               </Button>
                             </div>
                             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                              Every completed peer review qualifies for €50 honorarium. Reviewers can direct cash out, redeem as APC credits, or donate to low-income fee-waiver pools or university libraries.
+                              Completed peer reviews on full-rate paid submissions qualify for €15–€25 recognition from the 5% pool (max 1/month); waived & launch reviews earn ORCID credit and stackable 25% APC Waiver Vouchers.
                             </p>
 
                             <div className="grid grid-cols-3 gap-3 mt-4">
@@ -14498,13 +14498,13 @@ Specific comments to the Author(s):
                             {language === "de" ? "Artikelbearbeitungsgebühr (APC) & Erlassrichtlinie" : "Article Processing Charge (APC) & Waiver Policy"}
                           </h5>
                           <span className="text-[10px] font-bold text-[#0b99ff] bg-sky-100 dark:bg-sky-900/60 px-2 py-0.5 rounded">
-                            €2,600 EUR
+                            €980–€1,480 EUR (Launch: €490–€740)
                           </span>
                         </div>
                         <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed mt-0.5">
                           {language === "de"
-                            ? "Scholarly Open ist Gold Open Access. Die APC von 2.600 € fällt nur bei endgültiger Annahme an (keine Einreichungsgebühr). Aktive Gutachter-Gutscheine oder institutionelle Erlasse werden vor der Rechnungsstellung direkt abgezogen."
-                            : "Scholarly Open operates on a Gold Open Access model. The standard APC of €2,600 EUR is payable only upon final acceptance (no submission fee). Contributor waivers or institutional funding agreements are deducted prior to invoice checkout."}
+                            ? "Scholarly Open arbeitet im Gold-Open-Access-Modell (CC BY 4.0). Die reguläre APC (€980–€1.480 EUR; mit 50% Launch-Rabatt €490–€740 EUR) wird erst nach endgültiger Annahme fällig (keine Einreichungsgebühr). Länder-, Härtefall- oder 25%-Beirats-/Gutachter-Erlasse werden direkt abgezogen."
+                            : "Scholarly Open operates on a sustainable Gold Open Access model (CC BY 4.0). Standard APCs of €980–€1,480 EUR (50% Inaugural Launch: €490–€740 EUR) apply only upon final acceptance (never any submission fee). Institutional, LMIC, hardship, or 25% Editor/Reviewer waivers are deducted prior to invoicing."}
                         </p>
                       </div>
                     </div>

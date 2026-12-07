@@ -36,15 +36,26 @@ const benefits = [
 
 const models = [
   {
-    title: "Gold Open Access",
-    badge: "Standard Model",
-    description: "All Scholarly Open journals publish immediately open access under a Creative Commons license. The author or their institution pays an Article Processing Charge (APC) to cover publication costs.",
+    title: "Sustainable Gold OA",
+    badge: "Default Model",
+    description: "Every article publishes immediately open access under CC BY 4.0. Fair APCs (€980–€1,480 EUR; Launch: €490–€740 EUR) sustain infrastructure, LMIC/hardship waivers, and paid-cycle reviewer recognition.",
     features: [
-      "Immediate open access upon publication",
-      "CC BY 4.0 license by default",
+      "Immediate open access upon publication (CC BY 4.0)",
       "Full copyright retained by authors",
-      "Indexed in major databases",
-      "Permanent free access",
+      "Strict Double-Blind review (blinded internally by Editorial Office)",
+      "100% low-income & hardship fee waivers",
+      "Live submission & waiver transparency",
+    ],
+  },
+  {
+    title: "Open Preprints",
+    badge: "Optional Track",
+    description: "Authors may post or opt into an open CC BY 4.0 preprint during evaluation. Because author names appear publicly on the preprint, peer review operates transparently as Single-Blind while reviewers remain anonymous.",
+    features: [
+      "Immediate dissemination prior to final decision",
+      "Authors attributed openly on preprint record",
+      "Reviewers remain strictly confidential",
+      "Promotes cleanly into the peer-reviewed Version of Record",
     ],
   },
 ]
@@ -53,7 +64,7 @@ export default function OpenAccessPage() {
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
-      
+
       <main className="flex-1">
         {/* Hero */}
         <section className="bg-muted/30 border-b border-border">
@@ -136,13 +147,13 @@ export default function OpenAccessPage() {
             <div className="grid gap-8 lg:grid-cols-2">
               {models.map((model) => (
                 <Card key={model.title} className="relative overflow-hidden">
-                  <div className="absolute top-4 right-4">
-                    <span className="text-xs font-medium text-primary bg-primary/10 px-3 py-1 rounded-full">
-                      {model.badge}
-                    </span>
-                  </div>
                   <CardHeader>
-                    <CardTitle className="text-2xl">{model.title}</CardTitle>
+                    <div className="flex items-start justify-between gap-3">
+                      <CardTitle className="text-2xl">{model.title}</CardTitle>
+                      <span className="text-xs font-medium text-primary bg-primary/10 px-3 py-1 rounded-full shrink-0">
+                        {model.badge}
+                      </span>
+                    </div>
                     <CardDescription className="text-base mt-2">{model.description}</CardDescription>
                   </CardHeader>
                   <CardContent>
@@ -157,6 +168,51 @@ export default function OpenAccessPage() {
                   </CardContent>
                 </Card>
               ))}
+            </div>
+
+            {/* Factual Open Access Model Comparison */}
+            <div className="mt-16 pt-12 border-t border-border">
+              <div className="max-w-2xl mb-8">
+                <h3 className="text-2xl font-bold tracking-tight">Comparing Open Access Models</h3>
+                <p className="mt-2 text-muted-foreground">
+                  How fees, funding, workflows, and indexing compare across open access models.
+                </p>
+              </div>
+              <div className="rounded-2xl border border-border bg-background overflow-hidden shadow-xs">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left border-collapse text-sm">
+                    <thead>
+                      <tr className="border-b border-border bg-muted/50 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                        <th className="py-3.5 px-5">Aspect</th>
+                        <th className="py-3.5 px-5">Diamond OA</th>
+                        <th className="py-3.5 px-5 text-primary bg-primary/5">Sustainable Gold OA (Scholarly Open)</th>
+                        <th className="py-3.5 px-5">Commercial Gold OA</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-border">
+                      {[
+                        ["Publication Fee", "€0 (grant/society funded)", "€490–€740 Launch · €980–€1,480 Std", "€2,200–€5,500+"],
+                        ["Reader Access", "Free · CC BY / CC BY-NC", "Free · CC BY 4.0 (author copyright)", "Free · CC BY or hybrid"],
+                        ["Unfunded / LMIC", "€0 for all authors", "100% waivers via APC reserve", "Country-tier waivers (varies)"],
+                        ["Operations Funding", "Institutional grant / volunteers", "Paid APCs + 5% recognition pool*", "APCs + library subscriptions"],
+                        ["Peer Review", "Varies by journal", "Double-blind default · Single-blind preprints", "Single- or double-blind"],
+                        ["Indexing", "Established DOAJ / Scopus", "Crossref & ORCID live · DOAJ/Scopus pending", "DOAJ, Scopus, WoS, PubMed"],
+                        ["Key Trade-off", "Free, but risks shutting down once host funds end", "Lower fee ops; indexing in progress", "Broad indexing at high cost"],
+                      ].map(([aspect, dia, sg, com]) => (
+                        <tr key={aspect} className="hover:bg-muted/20 transition-colors">
+                          <td className="py-3.5 px-5 font-medium text-foreground align-top">{aspect}</td>
+                          <td className="py-3.5 px-5 text-muted-foreground align-top">{dia}</td>
+                          <td className="py-3.5 px-5 font-semibold text-primary bg-primary/5 align-top">{sg}</td>
+                          <td className="py-3.5 px-5 text-muted-foreground align-top">{com}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="px-5 py-3 text-xs text-muted-foreground border-t border-border bg-muted/20">
+                  * Applies strictly to paid submissions; waived &amp; launch reviews earn ORCID verification &amp; waiver vouchers.
+                </p>
+              </div>
             </div>
           </div>
         </section>
@@ -261,7 +317,10 @@ export default function OpenAccessPage() {
                 </div>
               </div>
               <p className="mt-6 text-sm text-muted-foreground">
-                Research funder eligibility and open access reimbursement policies vary. We recommend verifying your funding institution’s specific mandates prior to submission.
+                Research funder eligibility and open access reimbursement policies vary. Review our full fee schedule, cost breakdown, and live{" "}
+                <Link href="/apc-fees#transparency" className="text-primary font-medium underline underline-offset-2">
+                  Publishing &amp; Waiver Transparency Dashboard
+                </Link>.
               </p>
             </div>
           </div>

@@ -7,14 +7,14 @@ import { Footer } from "@/components/footer"
 
 export const metadata: Metadata = {
   title: "Peer Review Process | Scholarly Open",
-  description: "Learn about our rigorous double-blind peer review process that ensures the quality and integrity of published research.",
+  description: "Learn about our strict double-blind peer review (with internal Editorial Office blinding), transparent single-blind open preprint track, and APC-gated reviewer recognition.",
 }
 
 const steps = [
   {
     number: 1,
-    title: "Submission",
-    description: "Authors submit their manuscript through our online submission system. The editorial office performs an initial check for completeness and scope.",
+    title: "Submission & Internal Blinding",
+    description: "Authors submit their manuscript inside editorial360. Our Editorial Office handles file and metadata anonymization internally for strict double-blind evaluation — no extra formatting burden on authors.",
     icon: FileText,
   },
   {
@@ -26,7 +26,7 @@ const steps = [
   {
     number: 3,
     title: "Peer Review",
-    description: "Manuscripts passing initial assessment are sent to at least two independent expert reviewers for double-blind evaluation.",
+    description: "Manuscripts proceed to at least two independent expert reviewers. Evaluation is strictly double-blind by default, or transparently single-blind when an open preprint with author identities is active.",
     icon: Shield,
   },
   {
@@ -51,8 +51,8 @@ const steps = [
 
 const principles = [
   {
-    title: "Double-Blind Review",
-    description: "Both authors and reviewers remain anonymous throughout the review process, ensuring objective evaluation free from bias.",
+    title: "Strict Double-Blind Default",
+    description: "Both authors and reviewers remain anonymous by default, with the Editorial Office preparing blinded files internally. Open preprints operate transparently under Single-Blind review.",
   },
   {
     title: "Expert Reviewers",
@@ -80,7 +80,7 @@ export default function PeerReviewPage() {
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
-      
+
       <main className="flex-1">
         {/* Hero */}
         <section className="bg-muted/30 border-b border-border">
@@ -90,7 +90,7 @@ export default function PeerReviewPage() {
                 Peer Review Process
               </h1>
               <p className="mt-6 text-lg text-muted-foreground leading-relaxed">
-                Our rigorous double-blind peer review process ensures that all published research meets the highest standards of scientific quality and integrity.
+                Our strict double-blind peer review process (with internal Editorial Office anonymization) and transparent single-blind open preprint track ensure published research meets the highest standards of scientific integrity.
               </p>
             </div>
           </div>
@@ -108,7 +108,7 @@ export default function PeerReviewPage() {
             <div className="relative">
               {/* Timeline line */}
               <div className="absolute left-6 top-0 bottom-0 w-px bg-border hidden md:block" />
-              
+
               <div className="space-y-8">
                 {steps.map((step, index) => (
                   <div key={step.number} className="relative flex gap-6">
@@ -116,7 +116,7 @@ export default function PeerReviewPage() {
                     <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-4 border-background bg-primary/10 text-primary">
                       <span className="text-primary font-bold text-lg">{step.number}</span>
                     </div>
-                    
+
                     {/* Content */}
                     <div className="flex-1 pb-8">
                       <div className="flex items-center gap-3 mb-2">
@@ -126,7 +126,7 @@ export default function PeerReviewPage() {
                         <h3 className="text-xl font-semibold">{step.title}</h3>
                       </div>
                       <p className="text-base text-muted-foreground leading-relaxed">{step.description}</p>
-                      
+
                       {/* Connector arrow for non-last items */}
                       {index < steps.length - 1 && (
                         <div className="hidden md:block absolute left-6 top-12 h-8 w-px">
@@ -248,10 +248,10 @@ export default function PeerReviewPage() {
         {/* Reviewer Recognition, Honoraria & Quality Governance */}
         <section id="reviewer-honoraria" className="py-16 lg:py-24 bg-muted/30 border-t border-border">
           <div className="mx-auto max-w-7xl px-4 lg:px-8">
-            <div className="max-w-3xl mb-12">
-              <h2 className="text-3xl font-bold tracking-tight">Reviewer & Editor Honoraria & Governance</h2>
-              <p className="mt-4 text-muted-foreground leading-relaxed">
-                To safeguard scientific rigor and recognize scholarly peer evaluation, Scholarly Open operates an equitable, quality-gated micro-honorarium fund and structured reviewer qualification gateway.
+            <div className="max-w-3xl mb-10">
+              <h2 className="text-3xl font-bold tracking-tight">Reviewer Recognition &amp; Governance</h2>
+              <p className="mt-3 text-muted-foreground leading-relaxed">
+                On full-rate paid submissions, a dedicated 5% Recognition Pool* supports quality-gated micro-honoraria. On waived and launch papers, reviewers earn verified academic credit and stackable APC vouchers.
               </p>
             </div>
 
@@ -259,29 +259,32 @@ export default function PeerReviewPage() {
               {/* Card 1: Honoraria Policy */}
               <div className="p-6 sm:p-8 rounded-2xl bg-background border border-border shadow-xs flex flex-col justify-between">
                 <div>
-                  <h3 className="text-lg font-bold mb-2">Reviewer & Editor Honoraria Policy</h3>
+                  <h3 className="text-lg font-bold mb-2">Reviewer &amp; Editor Recognition*</h3>
                   <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
-                    Unlike traditional commercial publishers, Scholarly Open allocates a dedicated micro-share of the APC directly to peer reviewers and academic handling editors. To safeguard scientific integrity, honoraria are strictly quality-gated and performance-scaled:
+                    Payouts stay strictly within our 5% Recognition Pool on standard paid APCs (€980–€1,480 EUR):
                   </p>
                   <ul className="mt-5 space-y-3 text-sm text-muted-foreground">
                     <li className="flex items-start gap-2.5">
                       <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                      <span><strong>Editor Rigor Scoring & Dynamic Calculation:</strong> The Handling Editor assigns an Editorial Rigor Score (0–100%). Reports scoring ≥ 80% dynamically receive <strong>€10 to €50 EUR</strong> (capped at 1 review per month). Reports scoring below 80% are ineligible until revised to COPE standards.</span>
+                      <span><strong>Paid Submissions (5% Pool*):</strong> Reports earning an Editorial Rigor Score ≥ 80% unlock <strong>€15–€25 EUR</strong> per reviewer (max 1 paid review/month) and <strong>€20–€25 EUR</strong> per Handling Editor decision cycle.</span>
                     </li>
                     <li className="flex items-start gap-2.5">
                       <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                      <span><strong>Exclusive Low-Fee Payment Rails:</strong> To protect global reviewers from prohibitive SWIFT bank wire fees (€15–€30), honoraria are disbursed exclusively via <strong>Wise</strong>, <strong>PayPal</strong>, or <strong>Payoneer</strong>. Traditional bank checks or wires are not used.</span>
+                      <span><strong>Waived &amp; Launch Submissions:</strong> Referees receive verified <strong>ORCID / Crossref credit, Certificate of Excellence, Editorial Masthead pathway, and a 25% APC Waiver Voucher</strong> per review (stackable up to 100% after 4 verified reviews).</span>
                     </li>
                     <li className="flex items-start gap-2.5">
                       <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                      <span><strong>100% Publication Waiver Alternative:</strong> Reviewers can convert honoraria into 100% APC waiver credits for their own future submissions, with an enhanced 3× credit multiplier for scholars from World Bank low-income economies. Reviewer credits and honoraria are awarded for rigor and timeliness; they never depend on whether the review recommendation is to accept or reject.</span>
+                      <span><strong>Payment Rails &amp; Independence:</strong> Honoraria disburse via <strong>Wise, PayPal, or Payoneer</strong> strictly for analytical rigor and timeliness — never tied to accept/reject outcomes.</span>
                     </li>
                     <li className="flex items-start gap-2.5">
                       <Check className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                      <span><strong>Handling Editor Stipend:</strong> Handling Editors receive a dedicated honorarium of €40 – €50 EUR per completed decision cycle upon synthesizing referee scorecards and issuing reasoned decision letters.</span>
+                      <span><strong>Live Metrics:</strong> View submission counts and fee allocation on our <Link href="/apc-fees#transparency" className="text-primary underline underline-offset-2 font-medium">Transparency Dashboard</Link>.</span>
                     </li>
                   </ul>
                 </div>
+                <p className="mt-5 pt-4 border-t border-border text-xs text-muted-foreground">
+                  * Applies strictly to paid submissions; waived &amp; launch reviews earn ORCID verification &amp; waiver vouchers.
+                </p>
               </div>
 
               {/* Card 2: Reviewer Gateway */}
