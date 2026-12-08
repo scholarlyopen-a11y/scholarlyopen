@@ -1530,16 +1530,18 @@ Scholarly Open`)
     const initialSubject = `Review Invitation: ${paper.id} - ${paper.title}`
     const initialBody = `Dear {{recipientName}},
 
-You have been invited to serve as an expert peer reviewer for the following manuscript submitted to ${paper.journal || user.journal}:
+You have been invited to serve as an expert peer reviewer for the following manuscript submitted to ${paper.journal || user.journal} (published by Scholarly Open i.G., Mainz, Germany):
 
 Manuscript ID: ${paper.id}
 Title: ${paper.title}
 
-We would be grateful if you could provide your expert assessment on the originality, methodology, and data integrity of this work. This evaluation is conducted under double-blind peer review standards in full compliance with COPE guidelines.
+We would be grateful for your independent assessment of the originality, methodology, and data integrity of this work (strict double-blind peer review; 14 calendar days recommended).
 
-We kindly request that you complete your evaluation within 14 calendar days of acceptance.
+Journal & Open Access Info:
+• Publisher: Scholarly Open i.G. — https://www.scholarlyopen.org/about | https://www.scholarlyopen.org/impressum
+• Model: Gold Open Access (CC BY 4.0) with transparent APCs (€490–€740 launch / €980–€1,480 standard) and 100% LMIC & hardship waivers — https://www.scholarlyopen.org/open-access | https://www.scholarlyopen.org/apc-fees
 
-Please use the buttons below to access your reviewer scorecard or confirm your availability.`
+Please use the buttons below to view the abstract and accept or decline this invitation.`
 
     setAssignEmailSubject(initialSubject)
     setAssignEmailBody(initialBody)

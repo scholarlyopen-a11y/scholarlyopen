@@ -38,16 +38,19 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplateDefinition[] = [
     defaultSubject: "Review Invitation: {{paperId}} - {{paperTitle}}",
     defaultBody: `Dear {{recipientName}},
 
-You have been invited to serve as an expert peer reviewer for the following manuscript submitted to {{journal}}:
+You have been invited to serve as an expert peer reviewer for the following manuscript submitted to {{journal}} (published by Scholarly Open i.G., Mainz, Germany):
 
 Manuscript ID: {{paperId}}
 Title: {{paperTitle}}
 
 {{customMessage}}
 
-This evaluation will be conducted under double-blind peer review standards in full compliance with COPE guidelines. We kindly request that you complete your evaluation within 14 calendar days of acceptance.
+Journal & Open Access Information:
+• Publisher: Scholarly Open i.G. (Independent Open Access Publisher) — https://www.scholarlyopen.org/about
+• Model: Gold Open Access (CC BY 4.0) with transparent APCs (€490–€740 launch / €980–€1,480 standard) and 100% LMIC & hardship waivers — https://www.scholarlyopen.org/open-access | https://www.scholarlyopen.org/apc-fees
+• Peer Review: Strict double-blind evaluation (14 calendar days recommended).
 
-Please use the buttons below to accept or decline this invitation:
+Please use the buttons below to view the abstract and accept or decline this invitation:
 
 Sincerely,
 Noor F.
@@ -124,7 +127,7 @@ Role Assignment: {{role}}
 Scope / Portfolio: {{journal}}
 Designated Email: {{recipientEmail}}
 
-As an active {{role}} in the editorial360 ecosystem, you will have access to real-time manuscript queues, double-blind peer review tools, and automated editorial decision support adhering to COPE ethical standards.
+As an active {{role}} in the editorial360 ecosystem, you will have access to real-time manuscript queues, double-blind peer review tools, and transparent editorial decision workflows adhering to strict publication ethics standards.
 
 Please use the secure button below to accept this invitation, complete your profile, and activate your workspace credentials:
 
@@ -611,16 +614,19 @@ Nachfolgend finden Sie die Manuskript-Details sowie die Links zur Bestätigung o
 ────────────────────────────────────────────────────
 Dear {{recipientName}},
 
-You have been invited to serve as an expert peer reviewer for the following manuscript submitted to {{journal}}:
+You have been invited to serve as an expert peer reviewer for the following manuscript submitted to {{journal}} (published by Scholarly Open i.G., Mainz, Germany):
 
 Manuscript ID: {{paperId}}
 Title: {{paperTitle}}
 
 {{customMessage}}
 
-This evaluation will be conducted under double-blind peer review standards in full compliance with COPE guidelines. We kindly request that you complete your evaluation within 14 calendar days of acceptance.
+Journal & Open Access Information:
+• Publisher: Scholarly Open i.G. (Independent Open Access Publisher) — https://www.scholarlyopen.org/about
+• Model: Gold Open Access (CC BY 4.0) with transparent APCs (€490–€740 launch / €980–€1,480 standard) and 100% LMIC & hardship waivers — https://www.scholarlyopen.org/open-access | https://www.scholarlyopen.org/apc-fees
+• Peer Review: Strict double-blind evaluation (14 calendar days recommended).
 
-Please use the buttons below to accept or decline this invitation:
+Please use the buttons below to view the abstract and accept or decline this invitation:
 
 Mit freundlichen Grüßen / Sincerely,
 Noor F.
@@ -909,8 +915,8 @@ export function generateBrandedEmailHtml(options: {
 
   // Optional highlight box if paper ID/title are specified
   const paperBox = (paperId && paperTitle) ? `
-    <div style="background-color: #f8fafc; border-left: 4px solid #0b99ff; padding: 14px 18px; margin: 18px 0 22px 0; border-radius: 4px;">
-      <div style="font-size: 11px; font-weight: 700; color: #0b99ff; text-transform: uppercase; letter-spacing: 0.5px;">Manuscript Reference: ${paperId}</div>
+    <div style="background-color: #f8fafc; border-left: 4px solid #005028; padding: 14px 18px; margin: 18px 0 22px 0; border-radius: 4px;">
+      <div style="font-size: 11px; font-weight: 700; color: #005028; text-transform: uppercase; letter-spacing: 0.5px;">Manuscript Reference: ${paperId}</div>
       <div style="font-size: 15px; font-weight: 700; color: #0f172a; margin-top: 4px; line-height: 1.4;">${paperTitle}</div>
     </div>
   ` : ""
@@ -920,7 +926,7 @@ export function generateBrandedEmailHtml(options: {
   if (actionLabel && actionUrl) {
     actionButtonsHtml = `
       <div style="margin: 28px 0 20px 0;">
-        <a href="${actionUrl}" style="background-color: #0b99ff; color: #ffffff; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 14px; display: inline-block; box-shadow: 0 2px 4px rgba(11, 153, 255, 0.2);">
+        <a href="${actionUrl}" style="background-color: #005028; color: #ffffff; padding: 12px 24px; border-radius: 6px; text-decoration: none; font-weight: bold; font-size: 14px; display: inline-block; box-shadow: 0 2px 4px rgba(0, 80, 40, 0.2);">
           ${actionLabel}
         </a>
         ${secondaryActionLabel && secondaryActionUrl ? `
@@ -942,7 +948,7 @@ export function generateBrandedEmailHtml(options: {
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f1f5f9; margin: 0; padding: 32px 12px;">
   <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px -2px rgba(0,0,0,0.06);">
     <!-- Standard Dual-Brand Header (CFPs & EBMs standard) -->
-    <div style="background-color: #ffffff; padding: 18px 24px; border-bottom: 2px solid #0b99ff;">
+    <div style="background-color: #ffffff; padding: 18px 24px; border-bottom: 2px solid #005028;">
       <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="border-collapse: collapse; width: 100%;">
         <tr>
           <td valign="middle" align="left" style="text-align: left; vertical-align: middle; min-width: 120px;">
@@ -986,12 +992,16 @@ export function generateBrandedEmailHtml(options: {
         Scholarly Open i.G. • Editorial Office • Mainz, Germany
       </div>
       <div style="color: #64748b;">
-        Rigorous Double-Blind Peer Review • Committee on Publication Ethics (COPE) Standards<br>
-        &copy; ${currentYear} Scholarly Open i.G. • Open Access CC BY 4.0 • editorial360 Platform
+        Strict Double-Blind Peer Review &bull; Gold Open Access (CC BY 4.0)<br>
+        &copy; ${currentYear} Scholarly Open i.G. &bull; Independent Open Access Publisher
       </div>
       <div style="margin-top: 8px;">
-        <a href="${baseUrl}/editorial360" style="color: #005028; text-decoration: none; font-weight: 600;">Access editorial360 Portal</a> • 
-        <a href="${baseUrl}/about" style="color: #64748b; text-decoration: none;">Ethics &amp; Malpractice Policies</a>
+        <a href="${baseUrl}/open-access" style="color: #005028; text-decoration: none; font-weight: 600;">Gold OA Policy</a> &bull; 
+        <a href="${baseUrl}/apc-fees" style="color: #005028; text-decoration: none; font-weight: 600;">APCs &amp; LMIC Waivers</a> &bull; 
+        ${branding.slug !== "scholarly-open" ? `<a href="${baseUrl}/journals/${branding.slug}" style="color: #64748b; text-decoration: none;">Journal Info</a> &bull; ` : ""}
+        <a href="${baseUrl}/about" style="color: #64748b; text-decoration: none;">Publisher</a> &bull; 
+        <a href="${baseUrl}/publication-ethics" style="color: #64748b; text-decoration: none;">Ethics</a> &bull; 
+        <a href="${baseUrl}/impressum" style="color: #64748b; text-decoration: none;">Impressum</a>
       </div>
 
       <!-- Anti-Spam / Solicitation Compliance (CAN-SPAM / GDPR) & Opt-Out Button -->

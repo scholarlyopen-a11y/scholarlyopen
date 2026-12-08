@@ -3514,16 +3514,18 @@ scholarlyopen@gmail.com | https://scholarlyopen.org`
       const initialSubject = `Review Invitation: ${msId} - ${msTitle}`
       const initialBody = `Dear {{recipientName}},
 
-You have been invited to serve as an expert peer reviewer for the following manuscript submitted to ${msJournal}:
+You have been invited to serve as an expert peer reviewer for the following manuscript submitted to ${msJournal} (published by Scholarly Open i.G., Mainz, Germany):
 
 Manuscript ID: ${msId}
 Title: ${msTitle}
 
-We would be grateful if you could provide your expert assessment on the originality, methodology, and data integrity of this work. This evaluation is conducted under double-blind peer review standards in full compliance with COPE guidelines.
+We would be grateful for your independent assessment of the originality, methodology, and data integrity of this work (strict double-blind peer review; 14 calendar days recommended).
 
-We kindly request that you complete your evaluation within 14 calendar days of acceptance.
+Journal & Open Access Info:
+• Publisher: Scholarly Open i.G. — https://www.scholarlyopen.org/about | https://www.scholarlyopen.org/impressum
+• Model: Gold Open Access (CC BY 4.0) with transparent APCs (€490–€740 launch / €980–€1,480 standard) and 100% LMIC & hardship waivers — https://www.scholarlyopen.org/open-access | https://www.scholarlyopen.org/apc-fees
 
-Please use the buttons below to access your reviewer scorecard or confirm your availability.`
+Please use the buttons below to view the abstract and accept or decline this invitation.`
 
       setAssignEmailSubject(initialSubject)
       setAssignEmailBody(initialBody)
@@ -4042,7 +4044,7 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
       return
     }
 
-    const defaultBodyText = `Dear ${revName},\n\nOn behalf of the Editorial Office of ${revJournal}, we cordially invite you to serve as an expert peer referee.\n\nGiven your notable contributions in ${revSpec}, your independent evaluation would provide essential academic rigor for our editorial decisions.\n\nReview Terms & Details:\n• Journal: ${revJournal}\n• Evaluation Track: ${assignedManuscript ? `Manuscript ${assignedManuscript.id} ("${assignedManuscript.title}")` : "Accredited Reviewer Pool Appointment"}\n• Turnaround Window: 14 Calendar Days\n• Recognition: €15.00 – €25.00 APC-gated honorarium on full-rate paid submissions via Wise/PayPal/Payoneer (5% pool*, max 1/month) or 25% APC Waiver Voucher (stackable up to 100%) on waived/launch papers\n• Certification: Academic Peer Review Dossier & Gateway Verification\n\nPlease confirm your availability to evaluate by reviewing the invitation guidelines.\n\nKind regards,\nEditorial Office\n${revJournal}\nScholarly Open i.G.`
+    const defaultBodyText = `Dear ${revName},\n\nOn behalf of the Editorial Office of ${revJournal} (published by Scholarly Open i.G., Mainz, Germany), we cordially invite you to serve as an expert peer referee.\n\nGiven your contributions in ${revSpec}, your independent evaluation would provide essential rigor for our editorial decisions.\n\nReview Terms & Open Access Info:\n• Journal: ${revJournal}\n• Publisher: Scholarly Open i.G. (Independent Open Access Publisher) — https://www.scholarlyopen.org/about\n• Publishing Model: Gold Open Access (CC BY 4.0) — https://www.scholarlyopen.org/open-access | https://www.scholarlyopen.org/apc-fees\n• Evaluation Track: ${assignedManuscript ? `Manuscript ${assignedManuscript.id} ("${assignedManuscript.title}")` : "Accredited Reviewer Pool Appointment"}\n• Turnaround Window: 14 Calendar Days\n• Recognition: 25% Stackable APC Voucher, LMIC Waiver Fund donation, or Verified Merit Certificate (full-rate paid articles also qualify for the 5% Paid-Cycle Pool)\n\nPlease use the buttons below to accept or decline this invitation.\n\nKind regards,\nEditorial Office\n${revJournal}\nScholarly Open i.G.`
 
     const finalBody = newRevCustomBody.trim() || defaultBodyText
     const finalSubject = newRevSubject.trim() || `[Scholarly Open] Peer Review Invitation: ${revJournal}`
