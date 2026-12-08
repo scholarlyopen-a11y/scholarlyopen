@@ -87,6 +87,7 @@ import { ForensicsInvestigationSuite } from "./forensics-investigation-suite"
 import { OFFICIAL_JOURNALS, getJournalReplyTo } from "@/lib/data/journal-contacts"
 import { REGIONAL_COUNTRY_GROUPS, GLOBAL_COUNTRIES } from "@/lib/data/countries"
 import { editors } from "@/lib/data/editors"
+import onboardingData from "@/lib/data/editorial-board-onboarding.json"
 
 export function formatAcademicCredentialName(name: string): string {
   if (!name) return ""
@@ -390,6 +391,10 @@ export const getBoardCandidatesForJournal = (journalName?: string, authorName?: 
   const targetSlug = branding.slug
   const cleanAuthor = (authorName || "").toLowerCase().replace(/^(dr\.|prof\.|dr|prof)\s+/i, "").trim()
 
+  const onboarded = Array.isArray((onboardingData as any)?.onboardedEditors)
+    ? ((onboardingData as any).onboardedEditors as any[])
+    : []
+
   const matched = editors.filter(e => {
     if (e.journalSlug !== targetSlug) return false
     if (!e.name || e.name.toLowerCase().includes("position open")) return false
@@ -398,15 +403,42 @@ export const getBoardCandidatesForJournal = (journalName?: string, authorName?: 
     return true
   })
 
+  // Resolve real personal email from onboarded editors registry when editors.ts holds a generic journal alias
+  const resolvePersonalEmail = (name: string, fallbackEmail?: string) => {
+    const cleanTarget = name.toLowerCase().replace(/,.*$/, "").replace(/^(dr\.|prof\.|dr|prof)\s+/i, "").trim()
+    const match = onboarded.find(o => {
+      const oName = String(o.name || "").toLowerCase().replace(/,.*$/, "").replace(/^(dr\.|prof\.|dr|prof)\s+/i, "").trim()
+      return oName === cleanTarget || oName.includes(cleanTarget) || cleanTarget.includes(oName)
+    })
+    return match?.email || fallbackEmail || `editor.${targetSlug}@scholarlyopen.org`
+  }
+
   // Format real board members
   const candidates = matched.map(e => ({
     name: e.name,
     role: e.role,
-    email: e.email || `editor.${targetSlug}@scholarlyopen.org`,
+    email: resolvePersonalEmail(e.name, e.email),
     affiliation: e.affiliation?.replace(/\n/g, ", "),
     journal: targetJournal.includes("Scholarly Open") ? targetJournal : `Scholarly Open: ${branding.cleanName}`,
     specialization: e.specialization || (e.expertise ? e.expertise.join(", ") : "Peer Review Oversight")
   }))
+
+  // Merge any onboarded editors for this journal not yet listed in baseEditors
+  onboarded.forEach((o) => {
+    if (o.journalSlug !== targetSlug || !o.name) return
+    if (cleanAuthor && String(o.name).toLowerCase().includes(cleanAuthor)) return
+    const exists = candidates.some(c => c.name.toLowerCase().replace(/,.*$/, "") === String(o.name).toLowerCase().replace(/,.*$/, ""))
+    if (!exists) {
+      candidates.push({
+        name: o.name,
+        role: o.role || "Editorial Board Member",
+        email: o.email || `editor.${targetSlug}@scholarlyopen.org`,
+        affiliation: o.affiliation || "",
+        journal: o.journal || `Scholarly Open: ${branding.cleanName}`,
+        specialization: o.specialization || "Peer Review Oversight",
+      })
+    }
+  })
 
   if (candidates.length > 0) return candidates
 
@@ -3560,7 +3592,21 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
         return { name: scoutFound.name || name, email: scoutFound.email, affiliation: scoutFound.institution || "" }
       }
 
-      // 4. Registered editorial board / reviewer list
+      // 4. Editorial Board & Onboarded Editors for the active manuscript's journal
+      const boardMatches = getBoardCandidatesForJournal(
+        selectedManuscript.journal,
+        selectedManuscript.author || selectedManuscript.authorName
+      )
+      const boardObj = boardMatches.find(b =>
+        b.name.trim().toLowerCase() === lower ||
+        lower.includes(b.name.trim().toLowerCase().replace(/,.*$/, "")) ||
+        b.name.trim().toLowerCase().includes(lower.replace(/,.*$/, ""))
+      )
+      if (boardObj && boardObj.email && boardObj.email !== "reviewer@scholarlyopen.org") {
+        return { name: boardObj.name, email: boardObj.email, affiliation: boardObj.affiliation || boardObj.specialization || "" }
+      }
+
+      // 5. Registered editorial board / reviewer list
       const regObj = reviewersList.find(x => 
         x.name.trim().toLowerCase() === lower || 
         lower.includes(x.name.trim().toLowerCase())
@@ -8948,42 +8994,115 @@ Please use the buttons below to access your reviewer scorecard or confirm your a
             </div>
 
             {/* TAB 1: EDITORIAL BOARD */}
-            {jmReviewerSourceTab === "matched" && (
-              <div className="space-y-2">
-                <div className="space-y-1.5">
-                  {reviewersList.map((rev) => {
-                    const isChecked = selectedReviewers.includes(rev.name)
-                    const activeCount = rev.activeTasks || (rev.name === "Dr. Marcus Vance" ? 2 : rev.name === "Dr. Evelyn Vane" ? 1 : 0)
-                    return (
-                      <div 
-                        key={rev.id} 
-                        onClick={() => {
-                          setSelectedReviewers(prev => 
-                            prev.includes(rev.name) ? prev.filter(r => r !== rev.name) : [...prev, rev.name]
-                          )
-                        }}
-                        className={`p-2.5 rounded-xl border text-xs cursor-pointer flex items-center justify-between transition-all ${
-                          isChecked 
-                            ? "bg-[#0b99ff]/10 border-[#0b99ff] text-slate-900 dark:text-white" 
-                            : "bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-slate-300"
-                        }`}
-                      >
-                        <div className="space-y-0.5">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-semibold text-slate-900 dark:text-white">{rev.name}</span>
-                            <span className="text-[11px] font-medium text-[#0b99ff] bg-[#0b99ff]/10 px-2 py-0.2 rounded">
-                              {activeCount} active {activeCount === 1 ? "review" : "reviews"}
-                            </span>
+            {jmReviewerSourceTab === "matched" && (() => {
+              const msJournal = selectedManuscript?.journal || "Scholarly Open: Medicine"
+              const msAuthor = selectedManuscript?.author || selectedManuscript?.authorName || ""
+              const journalBoardMembers = getBoardCandidatesForJournal(msJournal, msAuthor)
+              const targetSlug = getJournalBranding(msJournal).slug
+
+              const isDisciplineMatchedReferee = (rev: JmReviewer) => {
+                const hay = `${rev.discipline || ""} ${rev.specialization || ""} ${(rev.keywords || []).join(" ")}`.toLowerCase()
+                if (targetSlug === "chemistry") {
+                  if (/(cardiology|aortic|cardiovascular|internal medicine|emergency care|clinical medicine)/i.test(hay)) return false
+                  return /(chem|material|polymer|mof|catalys|nano|adsor|dye|wastewater|energy|surface|computational|organic)/i.test(hay)
+                }
+                if (targetSlug === "medicine") {
+                  return /(med|clinical|cardio|aortic|oncol|surg|health|pharma|patient|hospital)/i.test(hay)
+                }
+                if (targetSlug === "environmental-science") {
+                  if (/(cardiology|aortic|cardiovascular surgery)/i.test(hay)) return false
+                  return /(environ|climate|water|waste|recycle|energy|sustain|ecolog|pollution|hydrogen|adsor)/i.test(hay)
+                }
+                if (targetSlug === "social-sciences-humanities") {
+                  return /(social|humanit|archaeol|policy|histor|educat|psych|econom|law|govern)/i.test(hay)
+                }
+                return true
+              }
+
+              const matchedRegisteredReferees = reviewersList.filter(rev =>
+                isDisciplineMatchedReferee(rev) &&
+                !journalBoardMembers.some(b => b.name.toLowerCase().replace(/,.*$/, "") === rev.name.toLowerCase().replace(/,.*$/, ""))
+              )
+
+              return (
+                <div className="space-y-3">
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-500 px-0.5">
+                      <span>{msJournal} Editorial Board</span>
+                      <span>{journalBoardMembers.length} available</span>
+                    </div>
+                    {journalBoardMembers.map((ed) => {
+                      const isChecked = selectedReviewers.includes(ed.name)
+                      return (
+                        <div
+                          key={ed.name}
+                          onClick={() => {
+                            setSelectedReviewers(prev =>
+                              prev.includes(ed.name) ? prev.filter(r => r !== ed.name) : [...prev, ed.name]
+                            )
+                          }}
+                          className={`p-2.5 rounded-xl border text-xs cursor-pointer flex items-center justify-between transition-all ${
+                            isChecked
+                              ? "bg-[#0b99ff]/10 border-[#0b99ff] text-slate-900 dark:text-white"
+                              : "bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-slate-300"
+                          }`}
+                        >
+                          <div className="space-y-0.5 pr-3">
+                            <div className="flex items-center gap-2 flex-wrap">
+                              <span className="font-semibold text-slate-900 dark:text-white">{ed.name}</span>
+                              <span className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-500/10 px-2 py-0.2 rounded">
+                                {ed.role || "Editorial Board"}
+                              </span>
+                            </div>
+                            <div className="text-[11px] text-slate-500 line-clamp-1">{ed.specialization}</div>
                           </div>
-                          <div className="text-[11px] text-slate-500">{rev.specialization}</div>
+                          <input type="checkbox" checked={isChecked} onChange={() => {}} className="rounded text-[#0b99ff] h-4 w-4 shrink-0" />
                         </div>
-                        <input type="checkbox" checked={isChecked} onChange={() => {}} className="rounded text-[#0b99ff] h-4 w-4 shrink-0" />
+                      )
+                    })}
+                  </div>
+
+                  {matchedRegisteredReferees.length > 0 && (
+                    <div className="space-y-1.5 pt-2 border-t border-slate-200 dark:border-slate-800">
+                      <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-slate-500 px-0.5">
+                        <span>Discipline-Matched Referees</span>
+                        <span>{matchedRegisteredReferees.length}</span>
                       </div>
-                    )
-                  })}
+                      {matchedRegisteredReferees.map((rev) => {
+                        const isChecked = selectedReviewers.includes(rev.name)
+                        const activeCount = rev.activeTasks || 0
+                        return (
+                          <div
+                            key={rev.id}
+                            onClick={() => {
+                              setSelectedReviewers(prev =>
+                                prev.includes(rev.name) ? prev.filter(r => r !== rev.name) : [...prev, rev.name]
+                              )
+                            }}
+                            className={`p-2.5 rounded-xl border text-xs cursor-pointer flex items-center justify-between transition-all ${
+                              isChecked
+                                ? "bg-[#0b99ff]/10 border-[#0b99ff] text-slate-900 dark:text-white"
+                                : "bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-slate-300"
+                            }`}
+                          >
+                            <div className="space-y-0.5 pr-3">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="font-semibold text-slate-900 dark:text-white">{rev.name}</span>
+                                <span className="text-[11px] font-medium text-[#0b99ff] bg-[#0b99ff]/10 px-2 py-0.2 rounded">
+                                  {activeCount} active {activeCount === 1 ? "review" : "reviews"}
+                                </span>
+                              </div>
+                              <div className="text-[11px] text-slate-500">{rev.specialization}</div>
+                            </div>
+                            <input type="checkbox" checked={isChecked} onChange={() => {}} className="rounded text-[#0b99ff] h-4 w-4 shrink-0" />
+                          </div>
+                        )
+                      })}
+                    </div>
+                  )}
                 </div>
-              </div>
-            )}
+              )
+            })()}
 
             {/* TAB 2: GLOBAL SCHOLARS (CLEAN MINIMAL METADATA) */}
             {jmReviewerSourceTab === "suggested" && (() => {

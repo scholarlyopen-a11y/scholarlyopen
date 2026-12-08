@@ -1348,10 +1348,10 @@ REFEREE INSTRUCTIONS & EVALUATION RUBRIC:
 - Evaluate scientific originality, methodology rigor, statistical validity, and data transparency.
 - Record constructive feedback for the authors in Section 1.
 - Provide confidential recommendations for the Handling Editor in Section 2.
-- Submit final scorecard via editorial360 Referee Workspace to claim your €50 honorarium.
+- Submit final scorecard via editorial360 Referee Workspace to claim your recognition credit (25% stackable APC voucher or €15–€25 paid-cycle pool*).
 
 Scholarly Open i.G. • editorial360 Governance Framework
-COPE Guidance & Plan S Benchmark Archive
+Publication Ethics & Plan S Transparency Archive
 `
       handleDownloadFile(`${id}_Complete_Blinded_Package.txt`, content)
       setSelectedPackageRev(null)
@@ -1371,15 +1371,15 @@ COPE Guidance & Plan S Benchmark Archive
         reviewerEmail: profile.email || "reviewer@scholarlyopen.org",
         institution: profile.institution || "Charité – Universitätsmedizin Berlin",
         manuscriptId: "SOMED-26-RS001",
-        amount: 50,
+        amount: 25,
         option: payoutOption,
         details: payoutOption === "bank"
           ? `${payoutService} | Account Email: ${payoutEmail || profile.email || "reviewer@scholarlyopen.org"} | Recipient: ${payoutBeneficiary || recipientName}`
           : payoutOption === "voucher"
-            ? "APC Credit Voucher generated for next submission across 13 journals (independent of review recommendation)"
+            ? "25% Stackable APC Credit Voucher generated for next submission across Scholarly Open flagship journals (independent of review recommendation)"
             : payoutOption === "waiver_fund"
-              ? "Solidarity Waiver Pool for World Bank Low-Income Economies"
-              : `Institutional Library Donation: ${payoutLibraryName || (profile.institution + " Medical Library OA Fund")}`,
+              ? "10% Global Waivers & Equity Reserve for World Bank Low-Income Economies"
+              : `Recognition Pool Allocation: ${payoutLibraryName || "Global Open Science Equity Fund"}`,
         requestedAt: new Date().toISOString().split("T")[0],
         status: "Pending"
       }
@@ -1399,8 +1399,8 @@ COPE Guidance & Plan S Benchmark Archive
       }).catch(err => console.error("Cloud payout request sync failed:", err))
 
       setPayoutSuccessMsg(isDe
-        ? `Auszahlungsantrag (${ticketId}) eingereicht! Die Buchhaltung/Admin prüft und gibt die €50 frei.`
-        : `Disbursement request (${ticketId}) submitted! Managing Editor will review and release the €50 honorarium within 24–48 hours.`)
+        ? `Antrag (${ticketId}) eingereicht! Die Redaktion prüft und verbucht die Gutachter-Anerkennung.`
+        : `Recognition request (${ticketId}) submitted! Managing Editor will review and finalize within 24–48 hours.`)
       setTimeout(() => setPayoutSuccessMsg(null), 6000)
     }, 600)
   }
@@ -1876,7 +1876,7 @@ COPE Guidance & Plan S Benchmark Archive
                 {isDe ? "Begutachtungs-Status & Editorial-Standards" : "Editorial Review Status & Rigor Standards"}
               </h3>
               <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-800/60">
-                {isDe ? "COPE-Audit: Konform" : "COPE Ethics Verified"}
+                {isDe ? "Ethik-Audit: Geprüft" : "Review Ethics Verified"}
               </span>
             </div>
 
@@ -1917,7 +1917,7 @@ COPE Guidance & Plan S Benchmark Archive
                   100% {isDe ? "Konform" : "Compliant"}
                 </div>
                 <div className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider mt-0.5">
-                  {isDe ? "PUBLIKATIONSETHIK" : "COPE ETHICS BENCHMARK"}
+                  {isDe ? "PUBLIKATIONSETHIK" : "ETHICS STANDARD"}
                 </div>
               </div>
             </div>
@@ -2941,7 +2941,7 @@ COPE Guidance & Plan S Benchmark Archive
                                                                                 <div className="p-3 rounded bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40 space-y-2">
                                                                                   <div className="flex items-center gap-1.5 font-bold text-amber-800 dark:text-amber-400">
                                                                                     <ShieldCheck className="h-4 w-4" />
-                                                                                    <span>{isDe ? "COPE-Vertraulichkeit & Anti-KI-Erklärung" : "COPE Confidentiality & Anti-AI Declaration"}</span>
+                                                                                    <span>{isDe ? "Vertraulichkeits- & Anti-KI-Erklärung" : "Confidentiality & Anti-AI Declaration"}</span>
                                                                                   </div>
                                                                                   <label className="flex items-start gap-2 cursor-pointer">
                                                                                     <input
@@ -2953,7 +2953,7 @@ COPE Guidance & Plan S Benchmark Archive
                                                                                     <span className="text-[11px] text-amber-900 dark:text-amber-300 leading-tight">
                                                                                       {isDe
                                                                                         ? "Ich versichere, dass ich dieses unveröffentlichte Manuskript nicht in öffentliche generative KI-Modelle (wie ChatGPT) hochlade und die Autorendaten strikt vertraulich behandle."
-                                                                                        : "I confirm that I will not upload this unpublished manuscript to public generative AI tools (such as ChatGPT), and will uphold strict author confidentiality under COPE standards."}
+                                                                                        : "I confirm that I will not upload this unpublished manuscript to public generative AI tools (such as ChatGPT), and will uphold strict author confidentiality standards."}
                                                                                     </span>
                                                                                   </label>
                                                                                 </div>

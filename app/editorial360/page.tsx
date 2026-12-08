@@ -7015,11 +7015,18 @@ Specific comments to the Author(s):
   }
 
   const foundPaper = manuscripts.find(m => m.id && invitationPaperId && m.id.toLowerCase() === invitationPaperId.toLowerCase())
+  const isChemMofInvite = invitationPaperId?.toLowerCase() === "sochem-26-rw101"
   const invitedManuscript = foundPaper || {
     id: invitationPaperId || "SOENG-26-RJ110",
-    title: invitationTitle || (invitationPaperId ? `Manuscript ${invitationPaperId}` : "Advanced Engineering and Scientific Investigation"),
-    journal: invitationJournal || (invitationPaperId?.startsWith("SOENG") ? "Scholarly Open: Engineering" : invitationPaperId?.startsWith("SOBIO") ? "Scholarly Open: Biology" : "Scholarly Open"),
-    abstract: (foundPaper as any)?.abstract || "This manuscript was submitted for double-blind peer evaluation adhering to Committee on Publication Ethics (COPE) guidelines.",
+    title: invitationTitle || (isChemMofInvite
+      ? "Recent advances in the application of MOF-based adsorbents for toxic dye removal from wastewater and their mechanism"
+      : invitationPaperId
+        ? `Manuscript ${invitationPaperId}`
+        : "Advanced Engineering and Scientific Investigation"),
+    journal: invitationJournal || (isChemMofInvite ? "Scholarly Open: Chemistry" : invitationPaperId?.startsWith("SOENG") ? "Scholarly Open: Engineering" : invitationPaperId?.startsWith("SOBIO") ? "Scholarly Open: Biology" : "Scholarly Open"),
+    abstract: (foundPaper as any)?.abstract || (isChemMofInvite
+      ? "Review article evaluating Metal-Organic Framework (MOF)-based adsorbents for removing toxic synthetic dyes from industrial wastewater, covering adsorption kinetics, isotherms, structural stability, regeneration, and mechanistic interactions."
+      : "This manuscript was submitted for strict double-blind peer evaluation under Scholarly Open's peer-review and publication ethics standards."),
     date: new Date().toISOString().split('T')[0]
   }
 
@@ -7068,7 +7075,7 @@ Specific comments to the Author(s):
                   {/* Manuscript Overview Box */}
                   <div className="p-5 rounded-xl bg-slate-50 dark:bg-[#131418] border border-slate-200/70 dark:border-[#272832] space-y-3">
                     <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <span className="text-xs font-mono font-semibold text-[#0b99ff] bg-[#0b99ff]/10 px-2.5 py-0.5 rounded border border-[#0b99ff]/20">
+                      <span className="text-xs font-semibold text-primary bg-primary/10 px-2.5 py-0.5 rounded border border-primary/20">
                         {invitedManuscript.id}
                       </span>
                       <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
@@ -7086,7 +7093,7 @@ Specific comments to the Author(s):
                         {language === "de" ? "Doppelblind" : "Double-Blind"}
                       </span>
                       <span className="px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-[#1c1d24] border border-slate-200 dark:border-slate-800">
-                        COPE Guidelines
+                        {language === "de" ? "Gutachter-Ethik" : "Peer Review Ethics"}
                       </span>
                     </div>
 
@@ -7317,8 +7324,8 @@ Specific comments to the Author(s):
                           />
                           <span>
                             {language === "de"
-                              ? `Ich erstelle das Gutachten bis zum ${invitationCustomDeadline || getInvitationCalculatedDeadline(invitationDeadlineDays)} nach COPE-Standards.`
-                              : `I will submit the evaluation by ${invitationCustomDeadline || getInvitationCalculatedDeadline(invitationDeadlineDays)} according to COPE guidelines.`}
+                              ? `Ich erstelle das Gutachten bis zum ${invitationCustomDeadline || getInvitationCalculatedDeadline(invitationDeadlineDays)} nach den Ethikstandards von Scholarly Open.`
+                              : `I will submit the evaluation by ${invitationCustomDeadline || getInvitationCalculatedDeadline(invitationDeadlineDays)} according to Scholarly Open Peer Review Ethics.`}
                           </span>
                         </label>
                       </div>
@@ -7336,7 +7343,7 @@ Specific comments to the Author(s):
                                 : "Select your preferred recognition or fee support preference upon completing this evaluation:"}
                             </p>
                           </div>
-                          <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/40 text-[#0b99ff] border border-blue-200 dark:border-blue-800">
+                          <span className="text-[10px] font-semibold uppercase px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20">
                             {language === "de" ? "Gold OA · Nachhaltige Anerkennung" : "Gold OA · Sustainability & Equity"}
                           </span>
                         </div>
@@ -7346,35 +7353,35 @@ Specific comments to the Author(s):
                           {[
                             {
                               id: "apc_waiver",
-                              titleEn: "APC Publication Waiver",
-                              titleDe: "APC-Publikationserlass",
-                              descEn: "100% APC waiver applied to your or your research team's next submission in any Scholarly Open journal.",
-                              descDe: "100% Erlass der Publikationsgebühr (APC) für Ihre nächste Veröffentlichung in einem Scholarly Open Journal.",
-                              badge: "100% Waiver"
+                              titleEn: "25% Stackable APC Voucher",
+                              titleDe: "25 %-APC-Gutschein (stapelbar)",
+                              descEn: "Receive a 25% APC waiver voucher toward your or your team's next submission (stackable up to 100% across reviews).",
+                              descDe: "Erhalten Sie einen 25 %-APC-Gutschein für Ihre nächste Einreichung (bis zu 100 % stapelbar).",
+                              badge: "25% Voucher"
                             },
                             {
                               id: "low_income_fund",
-                              titleEn: "Donate to World Bank Low-Income Fund",
-                              titleDe: "Spende für einkommensschwache Volkswirtschaften",
-                              descEn: "Donate your fee waiver credit to support unfunded researchers and scholars from World Bank low-income economies.",
-                              descDe: "Übertragen Sie Ihr Guthaben zur Unterstützung von Forschern aus Ländern mit niedrigem Einkommen (World Bank Low-Income Economies).",
+                              titleEn: "Donate to Global LMIC Waiver Fund",
+                              titleDe: "Spende für LMIC- & Härtefall-Waiver",
+                              descEn: "Allocate your waiver credit toward our 10% Global Waivers Reserve supporting unfunded LMIC & hardship authors.",
+                              descDe: "Widmen Sie Ihr Guthaben unserem 10-%-Global-Waiver-Fonds für Autorinnen und Autoren aus LMIC-Ländern.",
                               badge: "Global Equity"
                             },
                             {
                               id: "library_fund",
-                              titleEn: "Donate to OA Library Fund",
-                              titleDe: "Spende an Universitätsbibliotheken",
-                              descEn: "Allocate your review contribution toward open-access university library funds and institutional repository initiatives.",
-                              descDe: "Widmen Sie Ihren Beitrag der Förderung von Open-Access-Bibliotheken und universitären Repositorien.",
-                              badge: "Library Fund"
+                              titleEn: "Paid-Cycle Recognition Pool*",
+                              titleDe: "Anerkennungs-Pool (5 %)*",
+                              descEn: "Quality-gated €15–€25 micro-honorarium funded strictly by the 5% pool on paid submissions (launch/waived papers earn vouchers).",
+                              descDe: "Qualitätsgeprüftes Mikro-Honorarium (15–25 €) aus dem 5-%-Pool bei bezahlten Einreichungen.",
+                              badge: "5% Pool*"
                             },
                             {
                               id: "certificate",
-                              titleEn: "Official Certificate & Masthead",
-                              titleDe: "Zertifikat & Impressums-Nennung",
-                              descEn: "Verified Certificate of Peer Review Merit + annual recognition in the official journal editorial masthead.",
-                              descDe: "Offizielles Gutachter-Zertifikat und jährliche Nennung im Journal-Impressum.",
-                              badge: "COPE Certified"
+                              titleEn: "Verified Certificate & ORCID Credit",
+                              titleDe: "Zertifikat & ORCID-Nachweis",
+                              descEn: "Official Certificate of Peer Review Merit, ORCID/Crossref reviewer credit, and annual journal masthead listing.",
+                              descDe: "Offizielles Gutachter-Zertifikat, ORCID-/Crossref-Nachweis und Nennung im Journal-Impressum.",
+                              badge: "ORCID & Masthead"
                             }
                           ].map((opt) => {
                             const isSelected = invitationPaymentMethod === opt.id
@@ -7384,12 +7391,12 @@ Specific comments to the Author(s):
                                 onClick={() => setInvitationPaymentMethod(opt.id as any)}
                                 className={`p-3 rounded-xl border text-left cursor-pointer transition-all ${
                                   isSelected
-                                    ? "border-[#0b99ff] bg-[#0b99ff]/5 ring-1 ring-[#0b99ff]"
+                                    ? "border-primary bg-primary/5 ring-1 ring-primary"
                                     : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 hover:border-slate-300 dark:hover:border-slate-700"
                                 }`}
                               >
                                 <div className="flex items-center justify-between gap-1 mb-1">
-                                  <span className={`text-xs font-bold ${isSelected ? "text-[#0b99ff]" : "text-slate-800 dark:text-slate-200"}`}>
+                                  <span className={`text-xs font-bold ${isSelected ? "text-primary" : "text-slate-800 dark:text-slate-200"}`}>
                                     {language === "de" ? opt.titleDe : opt.titleEn}
                                   </span>
                                   <span className="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
@@ -7405,7 +7412,7 @@ Specific comments to the Author(s):
                         </div>
 
                         <div className="p-2.5 rounded-lg bg-slate-100/70 dark:bg-slate-800/50 text-[11px] text-slate-600 dark:text-slate-400 flex items-start gap-2">
-                          <Info className="w-3.5 h-3.5 text-[#0b99ff] shrink-0 mt-0.5" />
+                          <Info className="w-3.5 h-3.5 text-primary shrink-0 mt-0.5" />
                           <span>
                             {language === "de"
                               ? "Scholarly Open arbeitet nach einem nachhaltigen Gold-Open-Access-Modell (Standard-APCs: €980–€1.480 EUR; 50% Launch: €490–€740 EUR). Bei bezahlten Einreichungen finanziert ein 5%-Anteil qualitätsgeprüfte Mikro-Honorare (€15–€25); bei erlassenen Manuskripten erhalten Gutachter ORCID-Verifizierung, Zertifikate und stapelbare 25%-APC-Gutscheine."
@@ -7419,7 +7426,7 @@ Specific comments to the Author(s):
                         <Button
                           type="button"
                           onClick={handleConfirmReviewerAcceptance}
-                          className="w-full sm:w-auto px-6 py-2.5 rounded-lg bg-[#0b99ff] hover:bg-[#0088e0] text-white font-medium text-xs sm:text-sm shadow-xs transition-colors cursor-pointer"
+                          className="w-full sm:w-auto px-6 py-2.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-medium text-xs sm:text-sm shadow-xs transition-colors cursor-pointer"
                         >
                           {language === "de" ? "Begutachtung annehmen" : "Accept Assignment"}
                         </Button>
