@@ -17,6 +17,24 @@ import mammoth from "mammoth"
 import { ManuscriptTriageScorecard } from "@/components/manuscript-triage-scorecard"
 import { ArticleMetricsStrip } from "@/components/article-metrics-strip"
 
+function OrcidMark() {
+  return (
+    <svg
+      viewBox="0 0 72 72"
+      className="h-full w-full"
+      role="img"
+      aria-label="ORCID iD"
+    >
+      <circle cx="36" cy="36" r="36" fill="#A6CE39" />
+      <g fill="#FFFFFF" transform="translate(18.868966 12.910345)">
+        <polygon points="5.03734929 39.1250878 0.695429861 39.1250878 0.695429861 9.14431787 5.03734929 9.14431787 5.03734929 22.6930505 5.03734929 39.1250878" />
+        <path d="M11.409257,9.14431787 L23.1380784,9.14431787 C34.303014,9.14431787 39.2088191,17.0664074 39.2088191,24.1486995 C39.2088191,31.846843 33.1470485,39.1530811 23.1944669,39.1530811 L11.409257,39.1530811 L11.409257,9.14431787 Z M15.7511765,35.2620194 L22.6587756,35.2620194 C32.49858,35.2620194 34.7541226,27.8438084 34.7541226,24.1486995 C34.7541226,18.1301509 30.8915059,13.0353795 22.4332213,13.0353795 L15.7511765,13.0353795 L15.7511765,35.2620194 Z" />
+        <path d="M5.71401206,2.90182329 C5.71401206,4.441452 4.44526937,5.72914146 2.86638958,5.72914146 C1.28750978,5.72914146 0.0187670918,4.441452 0.0187670918,2.90182329 C0.0187670918,1.33420133 1.28750978,0.0745051096 2.86638958,0.0745051096 C4.44526937,0.0745051096 5.71401206,1.36219458 5.71401206,2.90182329 Z" />
+      </g>
+    </svg>
+  )
+}
+
 interface ArticlePageProps {
   params: Promise<{
     journalSlug: string
@@ -305,18 +323,18 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                                     href="https://orcid.org/0009-0009-6801-4031"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex h-3.5 w-3.5 items-center justify-center text-[#A6CE39] hover:text-[#7c9e29]"
+                                    className="inline-flex h-4 w-4 items-center justify-center hover:opacity-80"
                                     aria-label="Sam Lee ORCID"
                                   >
-                                    <img src="/images/orcid-id.svg" alt="" className="h-full w-full" />
+                                    <OrcidMark />
                                   </a>
                                   <a
                                     href="mailto:Applied.EBM.Institute@proton.me"
-                                    className="inline-flex h-3.5 w-3.5 items-center justify-center text-muted-foreground hover:text-primary"
+                                    className="inline-flex h-4 w-4 items-center justify-center text-muted-foreground hover:text-primary"
                                     aria-label="Email corresponding author Sam Lee"
                                     title="Corresponding author"
                                   >
-                                    <Mail className="h-3 w-3" />
+                                    <Mail className="h-3.5 w-3.5" />
                                   </a>
                                   </sup>
                                 </span>
@@ -327,10 +345,10 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                                       href="https://orcid.org/0009-0003-3787-3908"
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className="inline-flex h-3.5 w-3.5 items-center justify-center text-[#A6CE39] hover:text-[#7c9e29]"
+                                      className="inline-flex h-4 w-4 items-center justify-center hover:opacity-80"
                                       aria-label="Frankie Lee ORCID"
                                     >
-                                      <img src="/images/orcid-id.svg" alt="" className="h-full w-full" />
+                                      <OrcidMark />
                                     </a>
                                   </sup>
                                 </span>
@@ -470,7 +488,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                 </div>
 
                 {/* Sidebar (Right Column) */}
-                <div className="space-y-6 lg:mt-[250px]">
+                <div className="space-y-6 lg:mt-0">
                   <ArticleMetricsStrip
                     trackId={article.trackId || article.id}
                     doi={article.doi}
@@ -590,51 +608,53 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                     </Card>
                   )}
 
-                  {/* Journal Info Card */}
-                  <Card className="border-border">
-                    <CardHeader>
-                      <CardTitle className="text-base font-bold">{isUnderReview ? "Preprint in" : "Published in"}</CardTitle>
-                      <CardDescription className="text-sm">{journalName}</CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4 text-sm">
-                      <p className="text-xs text-muted-foreground">
-                        A peer-reviewed open access journal published by Scholarly Open.
-                      </p>
-                      <Button variant="outline" className="w-full" asChild>
-                        <Link href={`/journals/${journalSlug}`}>
-                          Visit Journal Homepage
-                        </Link>
-                      </Button>
-                    </CardContent>
-                  </Card>
+                  <div className="grid grid-cols-2 gap-3">
+                    {/* Journal Info Card */}
+                    <Card className="border-border">
+                      <CardHeader className="px-4 pb-2">
+                        <CardTitle className="text-sm font-bold">{isUnderReview ? "Preprint in" : "Published in"}</CardTitle>
+                        <CardDescription className="text-xs">{journalName}</CardDescription>
+                      </CardHeader>
+                      <CardContent className="px-4 text-xs">
+                        <p className="text-[11px] text-muted-foreground">
+                          A peer-reviewed open access journal published by Scholarly Open.
+                        </p>
+                        <Button variant="outline" size="sm" className="mt-3 w-full text-[11px]" asChild>
+                          <Link href={`/journals/${journalSlug}`}>
+                            Visit Journal
+                          </Link>
+                        </Button>
+                      </CardContent>
+                    </Card>
 
-                  {/* Article Rights */}
-                  <Card className="border-border">
-                    <CardHeader>
-                      <CardTitle className="text-base font-bold">Licensing & Rights</CardTitle>
-                    </CardHeader>
-                    <CardContent className="text-xs text-muted-foreground">
-                      <div className="flex items-center gap-2">
-                        <a
-                          href="https://creativecommons.org/licenses/by/4.0/"
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex shrink-0"
-                          aria-label="Creative Commons Attribution 4.0 International"
-                        >
-                          <img
-                            src="https://licensebuttons.net/l/by/4.0/88x31.png"
-                            alt="Creative Commons Attribution 4.0 International"
-                            className="h-[23px] w-[64px]"
-                          />
-                        </a>
-                        <span>CC BY 4.0. Copyright retained by the authors.</span>
-                      </div>
-                      <Link href="/open-access" className="mt-3 inline-block text-xs font-medium text-primary hover:underline">
-                        Open Access Policy
-                      </Link>
-                    </CardContent>
-                  </Card>
+                    {/* Article Rights */}
+                    <Card className="border-border">
+                      <CardHeader className="px-4 pb-2">
+                        <CardTitle className="text-sm font-bold">Licensing &amp; Rights</CardTitle>
+                      </CardHeader>
+                      <CardContent className="px-4 text-[11px] text-muted-foreground">
+                        <div className="flex items-start gap-2">
+                          <a
+                            href="https://creativecommons.org/licenses/by/4.0/"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex shrink-0"
+                            aria-label="Creative Commons Attribution 4.0 International"
+                          >
+                            <img
+                              src="https://licensebuttons.net/l/by/4.0/88x31.png"
+                              alt="Creative Commons Attribution 4.0 International"
+                              className="h-[23px] w-[64px]"
+                            />
+                          </a>
+                          <span>CC BY 4.0. Copyright retained by the authors.</span>
+                        </div>
+                        <Link href="/open-access" className="mt-2 inline-block text-[11px] font-medium text-primary hover:underline">
+                          Open Access Policy
+                        </Link>
+                      </CardContent>
+                    </Card>
+                  </div>
               </div>
             </div>
           </>
