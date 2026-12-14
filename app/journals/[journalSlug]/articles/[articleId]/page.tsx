@@ -141,7 +141,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
     .replace("And", "&")
 
   const citationString = isUnderReview
-    ? `[Authors Redacted for Double-Blind Peer Review] (${article.publishedDate.split("-")[0]}). ${article.title}. Scholarly Open: ${journalName}, Track: ${article.trackId || article.id}.`
+    ? `${article.authors.join(", ")} (${article.publishedDate.split("-")[0]}). ${article.title}. [Preprint, under peer review, Round ${article.reviewRound || 1}] Scholarly Open: ${journalName}. Track: ${article.trackId || article.id}.`
     : isSample
       ? `${article.authors.join(", ")} (${article.publishedDate.split("-")[0]}). ${article.title}. Scholarly Open: ${journalName} [Demonstration Layout Preview · Inaugural Volume in Formation].`
       : `${article.authors.join(", ")} (${article.publishedDate.split("-")[0]}). ${article.title}. Scholarly Open: ${journalName}, DOI: ${article.doi}.`
@@ -404,7 +404,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                       ) : (
                         <span className="text-xs text-muted-foreground flex items-center gap-1.5">
                           <Calendar className="h-3.5 w-3.5" />
-                          Published: {article.publishedDate}
+                          {isUnderReview ? `Preprint posted: ${article.publishedDate}` : `Published: ${article.publishedDate}`}
                         </span>
                       )}
                       <Badge variant="secondary" className="text-xs">
@@ -412,7 +412,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                       </Badge>
                     </div>
 
-                    <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-foreground leading-tight">
+                    <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-foreground leading-tight">
                       {article.title}
                     </h1>
 
@@ -446,6 +446,15 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                               </span>
                               <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
                                 Crossref Deposit Active Upon Publication
+                              </span>
+                            </div>
+                          ) : isUnderReview ? (
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-mono text-xs sm:text-sm text-muted-foreground font-medium">
+                                DOI: Assigned upon acceptance
+                              </span>
+                              <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
+                                Preprint Track: {article.trackId || article.id}
                               </span>
                             </div>
                           ) : (

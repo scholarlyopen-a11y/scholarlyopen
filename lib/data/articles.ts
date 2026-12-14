@@ -39,7 +39,7 @@ export const articles: Article[] = [
     title: "Prevent Earlier, Recognize Sooner, Treat Faster: An Evidence-Based Healthcare Operations Approach to Acute Aortic Dissection",
     authors: [
       "Sam Lee, M.D., Ph.D.",
-      "Frankie Lee"
+      "Frankie Lee, Ph.D."
     ],
     abstract: "Acute aortic dissection is a life-threatening emergency requiring early recognition, rapid diagnosis, timely definitive intervention, and coordinated healthcare delivery. This perspective proposes an Evidence-Based Medicine-Integrated Rapid Response Framework (EBM-IRRF) as an operational implementation overlay for established clinical guidelines, regional aortic care networks, and existing emergency pathways. The framework integrates risk-based prevention and surveillance, early recognition, coordinated referral and interhospital transfer, multidisciplinary emergency readiness, appropriate evidence support, clinically supervised digital assistance, and accountable organizational leadership. EBM-IRRF is a conceptual, unvalidated operational framework rather than a clinical decision-making substitute, and it explicitly requires emergency care to proceed without delay.",
     keywords: [

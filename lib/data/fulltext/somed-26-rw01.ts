@@ -96,6 +96,15 @@ export const samLeeArticleFullText: PeerJArticle = {
       "email": "Applied.EBM.Institute@proton.me",
       "phone": "[Redacted for Double-Blind Review]",
       "corresponding": true
+    },
+    {
+      "name": "Frankie Lee, Ph.D.",
+      "affiliations": [
+        "Applied Clinical EBM Institute (ACEI), Honolulu, Hawaii, USA"
+      ],
+      "email": "",
+      "phone": "",
+      "corresponding": false
     }
   ],
   "date": "October 26, 2026",
