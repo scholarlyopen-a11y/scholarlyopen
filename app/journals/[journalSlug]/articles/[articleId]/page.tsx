@@ -260,9 +260,39 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                         </span>
                       </div>
                       <p className="text-[11px] text-muted-foreground">
-                        {article.peerReviewMode === "single-blind"
-                          ? "Authors visible via open preprint; reviewers remain strictly anonymous · Modest Gold OA APCs or 100% waivers apply upon acceptance"
-                          : "Under active peer review · Modest Gold OA APCs or 100% waivers apply upon formal acceptance"}
+                        {article.peerReviewMode === "single-blind" ? (
+                          <>
+                            <Link href="/open-access" className="hover:text-primary underline underline-offset-2">
+                              Authors visible via open preprint
+                            </Link>
+                            {"; "}
+                            <Link href="/peer-review" className="hover:text-primary underline underline-offset-2">
+                              reviewers remain strictly anonymous
+                            </Link>
+                            {" · "}
+                            <Link href="/apc-fees" className="hover:text-primary underline underline-offset-2">
+                              Modest Gold OA APCs apply upon acceptance; eligible authors may request 100% waivers
+                            </Link>
+                            {" · "}
+                            <Link href="/publication-ethics" className="hover:text-primary underline underline-offset-2">
+                              COPE & ICMJE-aligned standards
+                            </Link>
+                          </>
+                        ) : (
+                          <>
+                            <Link href="/peer-review" className="hover:text-primary underline underline-offset-2">
+                              Under active peer review
+                            </Link>
+                            {" · "}
+                            <Link href="/apc-fees" className="hover:text-primary underline underline-offset-2">
+                              Modest Gold OA APCs apply upon formal acceptance; eligible authors may request 100% waivers
+                            </Link>
+                            {" · "}
+                            <Link href="/publication-ethics" className="hover:text-primary underline underline-offset-2">
+                              COPE & ICMJE-aligned standards
+                            </Link>
+                          </>
+                        )}
                       </p>
                     </div>
                   </div>
