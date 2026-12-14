@@ -130,6 +130,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
     review: "Review Article",
     methodology: "Methodology Paper",
     editorial: "Editorial",
+    perspective: "Perspective Article",
   }
 
   // Format journal name nicely from slug

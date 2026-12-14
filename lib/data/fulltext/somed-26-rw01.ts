@@ -85,7 +85,7 @@ export const samLeeArticleFullText: PeerJArticle = {
   "id": "SOMED-26-RW01",
   "journalSlug": "medicine",
   "journalName": "Scholarly Open: Medicine",
-  "title": "Prevent Earlier, Recognize Sooner, Treat Faster: A Proposed Evidence-Based Medicine–Integrated Rapid Response Framework (EBM-IRRF) for Acute Aortic Dissection",
+  "title": "Prevent Earlier, Recognize Sooner, Treat Faster: An Evidence-Based Healthcare Operations Approach to Acute Aortic Dissection",
   "authors": [
     {
       "name": "Sam Lee, M.D., Ph.D.",
@@ -99,13 +99,13 @@ export const samLeeArticleFullText: PeerJArticle = {
     }
   ],
   "date": "October 26, 2026",
-  "originalSubmissionDate": "August 12, 2026",
-  "revisedDate": "October 20, 2026",
-  "acceptedDate": "October 24, 2026",
+  "originalSubmissionDate": "September 27, 2026",
+  "revisedDate": "December 7, 2026",
+  "acceptedDate": "Not accepted — manuscript is under peer review",
   "handlingEditor": {
-    "name": "Prof. Weihua Gong, M.D., Ph.D.",
-    "title": "Professor of Surgery, Shanghai Jiao Tong University School of Medicine",
-    "role": "Associate Editor, Scholarly Open: Medicine"
+    "name": "S. K. Kanthlal, M.Pharm., Ph.D.",
+    "title": "Professor, Kerala University of Health Sciences",
+    "role": "Handling Editor, Scholarly Open: Medicine"
   },
   "accessionId": "SOMED-26-RW01",
   "doiStatus": "Pending Crossref Deposit (Publisher Identifier: SOMED-26-RW01)",
