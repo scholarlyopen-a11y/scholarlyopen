@@ -270,10 +270,6 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                               reviewers remain strictly anonymous
                             </Link>
                             {" · "}
-                            <Link href="/apc-fees" className="hover:text-primary underline underline-offset-2">
-                              Modest Gold OA APCs apply upon acceptance; eligible authors may request 100% waivers
-                            </Link>
-                            {" · "}
                             <Link href="/publication-ethics" className="hover:text-primary underline underline-offset-2">
                               COPE & ICMJE-aligned standards
                             </Link>
@@ -282,10 +278,6 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                           <>
                             <Link href="/peer-review" className="hover:text-primary underline underline-offset-2">
                               Under active peer review
-                            </Link>
-                            {" · "}
-                            <Link href="/apc-fees" className="hover:text-primary underline underline-offset-2">
-                              Modest Gold OA APCs apply upon formal acceptance; eligible authors may request 100% waivers
                             </Link>
                             {" · "}
                             <Link href="/publication-ethics" className="hover:text-primary underline underline-offset-2">
