@@ -2,16 +2,20 @@ import { notFound } from "next/navigation"
 import Link from "next/link"
 import {
   Calendar, FileText, Users, ExternalLink, ArrowLeft,
-  Quote, Tag, BookOpen, Download, Check, Globe, Send,
-  AlertCircle, ShieldCheck, Clock, CheckCircle2, Activity
+  Quote, Tag, BookOpen, Check, Globe, Send, Mail,
+  AlertCircle, ShieldCheck, Clock, CheckCircle2
 } from "lucide-react"
 import { Header } from "@/components/header"
 import { Footer } from "@/components/footer"
+import { ArticleReadingPane } from "@/components/article-reading-pane"
 import { articles, isSampleArticle } from "@/lib/data/articles"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { slugify } from "@/lib/utils"
+import mammoth from "mammoth"
+import { ManuscriptTriageScorecard } from "@/components/manuscript-triage-scorecard"
+import { ArticleMetricsStrip } from "@/components/article-metrics-strip"
 
 interface ArticlePageProps {
   params: Promise<{
@@ -124,6 +128,24 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
 
   const isSample = isSampleArticle(article)
   const isUnderReview = article.lifecycleStatus === "under_review" || article.lifecycleStatus === "revision_requested"
+  const readerSource = article.id === "SOMED-26-RW01"
+    ? `/api/manuscripts/${article.trackId || article.id}/view`
+    : article.pdfUrl || null
+
+  let revisedHtml: string | null = null
+  if (article.id === "SOMED-26-RW01") {
+    try {
+      const response = await fetch(article.pdfUrl!, { cache: "no-store" })
+      if (response.ok) {
+        const converted = await mammoth.convertToHtml({
+          buffer: Buffer.from(await response.arrayBuffer()),
+        })
+        revisedHtml = converted.value
+      }
+    } catch {
+      revisedHtml = null
+    }
+  }
 
   const articleTypeLabels: Record<string, string> = {
     research: "Research Article",
@@ -147,7 +169,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
       : `${article.authors.join(", ")} (${article.publishedDate.split("-")[0]}). ${article.title}. Scholarly Open: ${journalName}, DOI: ${article.doi}.`
 
   // Only emit ScholarlyArticle JSON-LD for real publications to prevent Google Scholar indexing mock entries
-  const jsonLd = !isSample ? {
+  const jsonLd = !isSample && !isUnderReview ? {
     "@context": "https://schema.org",
     "@type": "ScholarlyArticle",
     "headline": article.title,
@@ -205,150 +227,6 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                 </div>
               </div>
 
-              {isUnderReview && (
-                <div className="mb-8 rounded-2xl border border-blue-200 dark:border-blue-900/50 bg-gradient-to-br from-blue-50/80 via-indigo-50/30 to-slate-50 dark:from-[#111319] dark:via-blue-950/20 dark:to-[#161820] p-6 shadow-sm space-y-6">
-                  {/* Top Bar */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-blue-100 dark:border-blue-900/40 pb-4">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <Badge variant="outline" className="bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30 text-xs font-bold flex items-center gap-1.5 py-1 px-3">
-                        <span className="relative flex h-2 w-2">
-                          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                          <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
-                        </span>
-                        In Active Peer Review · Round {article.reviewRound || 1}
-                      </Badge>
-                      <span className="text-xs font-mono font-semibold bg-white/80 dark:bg-slate-800/80 text-blue-900 dark:text-blue-200 px-2.5 py-1 rounded-md border border-blue-200/60 dark:border-blue-800/60">
-                        Track ID: {article.trackId || article.id}
-                      </span>
-                    </div>
-
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <Calendar className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                      <span>Submitted: {article.submissionDate || article.publishedDate}</span>
-                    </div>
-                  </div>
-
-                  {/* Handling Editor & Review Stage */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="p-3.5 rounded-xl bg-white/70 dark:bg-slate-900/60 border border-blue-100 dark:border-blue-900/30 space-y-1">
-                      <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block">Assigned Handling Editor</span>
-                      <div className="flex items-center gap-2">
-                        <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                        {article.handlingEditorSlug ? (
-                          <Link href={`/editors/${article.handlingEditorSlug}`} className="text-sm font-bold text-foreground hover:text-primary transition-colors">
-                            {article.handlingEditor}
-                          </Link>
-                        ) : (
-                          <span className="text-sm font-bold text-foreground">{article.handlingEditor}</span>
-                        )}
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-semibold border border-emerald-200 dark:border-emerald-800">
-                          Active Desk
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-muted-foreground">Scholarly Open: {journalName} · Peer Review Oversight</p>
-                    </div>
-
-                    <div className="p-3.5 rounded-xl bg-white/70 dark:bg-slate-900/60 border border-blue-100 dark:border-blue-900/30 space-y-1">
-                      <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider block">Publication Status</span>
-                      <div className="flex items-center gap-2">
-                        <Globe className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
-                        <span className="text-sm font-bold text-foreground">
-                          {article.peerReviewMode === "single-blind" ? "Open Access Preprint · Single-Blind Review" : "Open Access Preprint"}
-                        </span>
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 font-semibold border border-blue-200 dark:border-blue-800">
-                          CC BY 4.0
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-muted-foreground">
-                        {article.peerReviewMode === "single-blind" ? (
-                          <>
-                            <Link href="/open-access" className="hover:text-primary underline underline-offset-2">
-                              Authors visible via open preprint
-                            </Link>
-                            {"; "}
-                            <Link href="/peer-review" className="hover:text-primary underline underline-offset-2">
-                              reviewers remain strictly anonymous
-                            </Link>
-                            {" · "}
-                            <Link href="/publication-ethics" className="hover:text-primary underline underline-offset-2">
-                              COPE & ICMJE-aligned standards
-                            </Link>
-                          </>
-                        ) : (
-                          <>
-                            <Link href="/peer-review" className="hover:text-primary underline underline-offset-2">
-                              Under active peer review
-                            </Link>
-                            {" · "}
-                            <Link href="/publication-ethics" className="hover:text-primary underline underline-offset-2">
-                              COPE & ICMJE-aligned standards
-                            </Link>
-                          </>
-                        )}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Visual Review Progress Tracker */}
-                  <div className="space-y-2 pt-1">
-                    <span className="text-xs font-bold text-slate-900 dark:text-slate-100 flex items-center gap-1.5">
-                      <Activity className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                      Peer Review Progress
-                    </span>
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-                      <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300">
-                        <div className="flex items-center gap-1.5 text-xs font-bold">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                          <span>1. Submission</span>
-                        </div>
-                        <span className="text-[10px] text-muted-foreground block mt-0.5">Received {article.submissionDate || article.publishedDate}</span>
-                      </div>
-
-                      <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300">
-                        <div className="flex items-center gap-1.5 text-xs font-bold">
-                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                          <span>2. Editorial Triage</span>
-                        </div>
-                        <span className="text-[10px] text-muted-foreground block mt-0.5">Completed Initial PQA</span>
-                      </div>
-
-                      <div className="p-2.5 rounded-xl bg-blue-500/15 border border-blue-500/40 text-blue-800 dark:text-blue-200 shadow-xs">
-                        <div className="flex items-center gap-1.5 text-xs font-bold">
-                          <Clock className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
-                          <span>3. Peer Review</span>
-                        </div>
-                        <span className="text-[10px] text-blue-700 dark:text-blue-300 font-semibold block mt-0.5">Under Evaluation (Round {article.reviewRound || 1})</span>
-                      </div>
-
-                      <div className="p-2.5 rounded-xl bg-slate-100/60 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 text-slate-500">
-                        <div className="flex items-center gap-1.5 text-xs font-semibold">
-                          <span className="w-3.5 h-3.5 rounded-full border border-slate-400 shrink-0 flex items-center justify-center text-[9px]">4</span>
-                          <span>4. Version of Record</span>
-                        </div>
-                        <span className="text-[10px] text-muted-foreground block mt-0.5">Pending Final Decision</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Actions & Policy Notice */}
-                  <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-muted-foreground border-t border-blue-100 dark:border-blue-900/40">
-                    <p className="max-w-xl text-[11px] leading-relaxed">
-                      This manuscript is an unedited open-access preprint currently under peer evaluation. Citations should reference this work using identifier <strong>{article.trackId}</strong>.
-                    </p>
-                    <div className="flex items-center gap-2 shrink-0">
-                      {article.pdfUrl && (
-                        <Button size="sm" variant="default" asChild className="text-xs font-semibold shadow-xs">
-                          <a href={isUnderReview && article.id === "SOCHEM-26-RW101" && article.peerReviewMode !== "single-blind" ? "/manuscripts/SOCHEM-26-RW101-manuscript-blinded.docx" : article.pdfUrl} target="_blank" rel="noopener noreferrer">
-                            <Download className="w-3.5 h-3.5 mr-1.5" />
-                            {isUnderReview ? (article.peerReviewMode === "single-blind" ? "Open Preprint" : "Download Blinded Manuscript") : "Download Manuscript"}
-                          </a>
-                        </Button>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              )}
-
               {/* Option A: Demonstration Layout Preview & Call for Papers Banner */}
               {isSample && (
                 <div className="mb-8 rounded-2xl border border-amber-500/30 bg-amber-500/10 dark:bg-amber-500/5 p-5 sm:p-6 shadow-sm">
@@ -397,22 +275,14 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                       <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 text-xs font-semibold px-3 py-1">
                         {articleTypeLabels[article.articleType] || "Research Article"}
                       </Badge>
-                      {isSample ? (
+                      {isSample && (
                         <Badge variant="outline" className="bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30 text-xs font-semibold">
                           Layout Preview
                         </Badge>
-                      ) : (
-                        <span className="text-xs text-muted-foreground flex items-center gap-1.5">
-                          <Calendar className="h-3.5 w-3.5" />
-                          {isUnderReview ? `Preprint posted: ${article.publishedDate}` : `Published: ${article.publishedDate}`}
-                        </span>
-                      )}
-                      <Badge variant="secondary" className="text-xs">
-                        Open Access (CC BY 4.0)
-                      </Badge>
+                        )}
                     </div>
 
-                    <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-foreground leading-tight">
+                    <h1 className="text-xl sm:text-2xl md:text-[28px] font-bold tracking-tight text-foreground leading-tight">
                       {article.title}
                     </h1>
 
@@ -426,14 +296,56 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                         </>
                       ) : (
                         <>
-                          <Users className="h-4 w-4 shrink-0 text-primary" />
-                          <span>{article.authors.join(" • ")}</span>
+                          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1.5 text-[12px] leading-5 text-foreground">
+                            {isUnderReview && article.id === "SOMED-26-RW01" ? (
+                              <>
+                                <span>
+                                  Sam Lee, M.D., Ph.D.<sup className="ml-1 inline-flex items-baseline gap-1 align-super">
+                                  <a
+                                    href="https://orcid.org/0009-0009-6801-4031"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex h-3.5 w-3.5 items-center justify-center text-[#A6CE39] hover:text-[#7c9e29]"
+                                    aria-label="Sam Lee ORCID"
+                                  >
+                                    <img src="/images/orcid-id.svg" alt="" className="h-full w-full" />
+                                  </a>
+                                  <a
+                                    href="mailto:Applied.EBM.Institute@proton.me"
+                                    className="inline-flex h-3.5 w-3.5 items-center justify-center text-muted-foreground hover:text-primary"
+                                    aria-label="Email corresponding author Sam Lee"
+                                    title="Corresponding author"
+                                  >
+                                    <Mail className="h-3 w-3" />
+                                  </a>
+                                  </sup>
+                                </span>
+                                <span aria-hidden="true" className="text-slate-500 dark:text-slate-400">•</span>
+                                <span>
+                                  Frankie Lee, Ph.D.<sup className="ml-1 inline-flex align-super">
+                                    <a
+                                      href="https://orcid.org/0009-0003-3787-3908"
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex h-3.5 w-3.5 items-center justify-center text-[#A6CE39] hover:text-[#7c9e29]"
+                                      aria-label="Frankie Lee ORCID"
+                                    >
+                                      <img src="/images/orcid-id.svg" alt="" className="h-full w-full" />
+                                    </a>
+                                  </sup>
+                                </span>
+                              </>
+                            ) : (
+                              <span>{article.authors.join(" • ")}</span>
+                            )}
+                          </div>
                         </>
                       )}
                     </div>
                   </div>
 
                   {/* DOI and Quick links */}
+                  {!isUnderReview && (
                   <Card className="bg-muted/30 border-border">
                     <CardContent className="p-4 sm:p-6 flex flex-wrap items-center justify-between gap-4">
                       <div className="space-y-1">
@@ -473,9 +385,9 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                       <div className="flex gap-2">
                         {article.pdfUrl ? (
                           <Button asChild variant="default" size="sm">
-                            <a href={isUnderReview && article.id === "SOCHEM-26-RW101" ? "/manuscripts/SOCHEM-26-RW101-manuscript-blinded.docx" : article.pdfUrl} target="_blank" rel="noopener noreferrer">
-                              <Download className="h-4 w-4 mr-2" />
-                              {isUnderReview ? "Download Blinded Manuscript" : "Download PDF"}
+                            <a href="#reading-pane">
+                              <BookOpen className="h-4 w-4 mr-2" />
+                              Read Article
                             </a>
                           </Button>
                         ) : (
@@ -489,17 +401,32 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                       </div>
                     </CardContent>
                   </Card>
+                  )}
 
                   {/* Abstract Section */}
                   <div className="space-y-3 pt-2">
-                    <h2 className="text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
+                    <h2 className="text-lg font-bold tracking-tight text-foreground flex items-center gap-2">
                       <BookOpen className="h-5 w-5 text-primary" />
                       Abstract
                     </h2>
-                    <div className="prose dark:prose-invert max-w-none text-muted-foreground leading-relaxed text-base bg-card p-6 rounded-2xl border border-border">
+                    <div className="max-w-none text-[15px] leading-7 text-muted-foreground bg-card py-1">
                       <p>{article.abstract}</p>
                     </div>
                   </div>
+
+                  {article.id === "SOMED-26-RW01" && revisedHtml ? (
+                    <ArticleReadingPane
+                      html={revisedHtml}
+                      title="Revised manuscript clean reading copy"
+                      heading="Revised Article"
+                    />
+                  ) : readerSource && (
+                    <ArticleReadingPane
+                      src={readerSource}
+                      title={isUnderReview ? `Revised Round ${article.reviewRound || 1} manuscript reading pane` : "Article reading pane"}
+                      heading={isUnderReview ? "Revised Article" : "Article"}
+                    />
+                  )}
 
                   {/* Keywords */}
                   <div className="space-y-3 pt-2">
@@ -543,7 +470,85 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                 </div>
 
                 {/* Sidebar (Right Column) */}
-                <div className="space-y-6">
+                <div className="space-y-6 lg:mt-[250px]">
+                  <ArticleMetricsStrip
+                    trackId={article.trackId || article.id}
+                    doi={article.doi}
+                    reviewRound={isUnderReview ? article.reviewRound : undefined}
+                    accessLabel={isUnderReview ? "Open" : "CC BY"}
+                    referenceCount={40}
+                    license="CC BY"
+                  />
+                  {isUnderReview && (
+                    <Card className="border-border">
+                      <CardHeader className="pb-3">
+                        <CardTitle className="text-sm font-bold">
+                          Peer-Review Roadmap
+                        </CardTitle>
+                        <CardDescription className="text-xs">
+                          Preprint posted {article.publishedDate} · CC BY 4.0
+                        </CardDescription>
+                      </CardHeader>
+                      <CardContent className="space-y-4">
+                        <div className="rounded-lg border border-border p-3">
+                          <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Handling Editor</div>
+                          {article.handlingEditorSlug ? (
+                            <Link href={`/editors/${article.handlingEditorSlug}`} className="mt-1 block text-xs font-bold text-foreground hover:text-primary">
+                              {article.handlingEditor}
+                            </Link>
+                          ) : (
+                            <div className="mt-1 text-xs font-bold text-foreground">{article.handlingEditor}</div>
+                          )}
+                        </div>
+                        <div className="academic-roadmap-grid">
+                          {[
+                            { title: "Submission", date: "Received · 14 Aug 2026", complete: true },
+                            { title: "Editorial triage", date: "Completed · 15 Aug 2026", complete: true },
+                            { title: "Round 1 review", date: "Completed · 10 Oct 2026", complete: true },
+                            { title: "Revision submitted", date: "Submitted · 20 Oct 2026", complete: true },
+                            { title: "Round 2 review", date: "In progress · 7 Dec 2026", complete: false, active: true },
+                            { title: "Final decision", date: "Pending", complete: false }
+                          ].map((step, index) => (
+                            <div key={step.title} className="relative flex items-start gap-3 text-left">
+                              <div className={`absolute -left-8 z-10 h-5 w-5 rounded-full border-2 ${
+                                step.complete
+                                  ? "border-emerald-600 bg-emerald-600 shadow-[0_0_0_4px_rgba(16,185,129,0.12)]"
+                                  : step.active
+                                    ? "border-blue-500 bg-white dark:bg-slate-900 shadow-[0_0_0_4px_rgba(59,130,246,0.12)]"
+                                    : "border-slate-300 bg-slate-100 dark:border-slate-700 dark:bg-slate-800"
+                              }`}>
+                                {step.complete && <CheckCircle2 className="absolute inset-0 m-auto h-3 w-3 text-white" />}
+                                {step.active && <span className="absolute inset-0 m-auto h-1.5 w-1.5 animate-pulse rounded-full bg-blue-500" />}
+                              </div>
+                              <div className="min-w-0">
+                                <div className="text-[10.5px] font-semibold leading-tight text-slate-800 dark:text-slate-200">
+                                  {index + 1}. {step.title}
+                                </div>
+                                <div className={`mt-0.5 text-[9px] leading-snug ${
+                                  step.active ? "font-semibold text-blue-700 dark:text-blue-300" : "text-muted-foreground"
+                                }`}>
+                                  {step.date}
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                        {article.pdfUrl && (
+                          <Button size="sm" variant="default" asChild className="w-full text-xs">
+                            <a href="#reading-pane">
+                              <BookOpen className="mr-1.5 h-3.5 w-3.5" />
+                              Read Revised Article
+                            </a>
+                          </Button>
+                        )}
+                      </CardContent>
+                    </Card>
+                  )}
+
+                  {isUnderReview && (
+                    <ManuscriptTriageScorecard trackId={article.trackId || article.id} />
+                  )}
+
                   {/* Call for Papers Card */}
                   {isSample && (
                     <Card className="border-primary/20 bg-primary/5 shadow-sm">
@@ -588,7 +593,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                   {/* Journal Info Card */}
                   <Card className="border-border">
                     <CardHeader>
-                      <CardTitle className="text-base font-bold">Published In</CardTitle>
+                      <CardTitle className="text-base font-bold">{isUnderReview ? "Preprint in" : "Published in"}</CardTitle>
                       <CardDescription className="text-sm">{journalName}</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4 text-sm">
@@ -608,16 +613,26 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                     <CardHeader>
                       <CardTitle className="text-base font-bold">Licensing & Rights</CardTitle>
                     </CardHeader>
-                    <CardContent className="space-y-3 text-xs text-muted-foreground">
-                      <p>
-                        <strong className="text-foreground">Creative Commons Attribution (CC BY 4.0):</strong> Anyone may read, download, copy, distribute, print, or link to this article.
-                      </p>
-                      <p>
-                        Copyright remains with the authors under open access policy.
-                      </p>
-                      <Button variant="link" size="sm" asChild className="p-0 text-primary h-auto">
-                        <Link href="/open-access">Learn about Open Access Policy</Link>
-                      </Button>
+                    <CardContent className="text-xs text-muted-foreground">
+                      <div className="flex items-center gap-2">
+                        <a
+                          href="https://creativecommons.org/licenses/by/4.0/"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex shrink-0"
+                          aria-label="Creative Commons Attribution 4.0 International"
+                        >
+                          <img
+                            src="https://licensebuttons.net/l/by/4.0/88x31.png"
+                            alt="Creative Commons Attribution 4.0 International"
+                            className="h-[23px] w-[64px]"
+                          />
+                        </a>
+                        <span>CC BY 4.0. Copyright retained by the authors.</span>
+                      </div>
+                      <Link href="/open-access" className="mt-3 inline-block text-xs font-medium text-primary hover:underline">
+                        Open Access Policy
+                      </Link>
                     </CardContent>
                   </Card>
               </div>

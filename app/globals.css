@@ -1,6 +1,94 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
+@keyframes academic-roadmap-progress {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes academic-roadmap-travel {
+  0%, 100% { left: 0; transform: translate(-50%, -50%) scale(0.85); }
+  50% { left: 84%; transform: translate(-50%, -50%) scale(1); }
+}
+
+.academic-roadmap-progress {
+  animation: academic-roadmap-progress 1.8s ease-out both;
+}
+
+.academic-roadmap-travel {
+  animation: academic-roadmap-travel 3.2s ease-in-out infinite;
+}
+
+.academic-roadmap-mobile-line {
+  position: absolute;
+  inset: 1.55rem 8.333% 1.1rem;
+  width: 83.334%;
+  height: calc(100% - 2.65rem);
+  pointer-events: none;
+  opacity: 0.75;
+}
+
+.article-reading-document p {
+  margin: 0 0 0.75rem;
+  line-height: 1.65;
+}
+
+.article-reading-document h1,
+.article-reading-document h2,
+.article-reading-document h3,
+.article-reading-document h4 {
+  margin: 1.25rem 0 0.75rem;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.article-reading-document table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.75rem;
+}
+
+.article-reading-document th,
+.article-reading-document td {
+  border: 1px solid var(--border);
+  padding: 0.5rem;
+  vertical-align: top;
+}
+
+.article-reading-document th {
+  background: var(--muted);
+  font-weight: 700;
+}
+
+.article-reading-document img {
+  max-width: 100%;
+  height: auto;
+}
+
+.article-reading-document del {
+  display: none;
+}
+
+.academic-roadmap-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  row-gap: 1.25rem;
+  padding-left: 2rem;
+}
+
+.academic-roadmap-grid::before {
+  content: "";
+  position: absolute;
+  left: 0.625rem;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  width: 2px;
+  border-radius: 9999px;
+  background: linear-gradient(to bottom, rgb(16 185 129) 0 66.666%, rgb(59 130 246) 66.666% 84%, rgb(203 213 225) 84% 100%);
+}
+
 @custom-variant dark (&:is(.dark, .dark *));
 
 /* Scholarly Open Brand Palette: Leafy Green + Yellow */
@@ -9,49 +97,49 @@
   /* Background & Surface */
   --background: oklch(0.98 0.01 135);
   --foreground: oklch(0.12 0.03 145);
-  
+
   /* Cards & Popovers */
   --card: oklch(0.99 0.005 135);
   --card-foreground: oklch(0.12 0.03 145);
   --popover: oklch(0.99 0.005 135);
   --popover-foreground: oklch(0.12 0.03 145);
-  
+
   /* Primary: Leafy green */
   --primary: oklch(0.32 0.16 140);
   --primary-mid: oklch(0.24 0.14 140);
   --primary-dark: oklch(0.16 0.18 140);
   --primary-foreground: oklch(0.98 0.005 145);
-  
+
   /* Secondary: Soft green surface */
   --secondary: oklch(0.90 0.03 140);
   --secondary-foreground: oklch(0.18 0.04 140);
-  
+
   /* Accent: Warm yellow */
   --accent: oklch(0.88 0.18 95);
   --accent-foreground: oklch(0.10 0.02 95);
-  
+
   /* Muted surfaces */
   --muted: oklch(0.96 0.01 135);
   --muted-foreground: oklch(0.22 0.05 145);
-  
+
   /* Destructive */
   --destructive: oklch(0.55 0.22 25);
   --destructive-foreground: oklch(1 0 0);
-  
+
   /* Borders & Inputs */
   --border: oklch(0.88 0.01 135);
   --input: oklch(0.94 0.008 135);
   --ring: oklch(0.32 0.16 140);
-  
+
   /* Charts - Green / Yellow palette */
   --chart-1: oklch(0.32 0.16 140);
   --chart-2: oklch(0.88 0.18 95);
   --chart-3: oklch(0.30 0.12 150);
   --chart-4: oklch(0.27 0.10 120);
   --chart-5: oklch(0.35 0.14 160);
-  
+
   --radius: 0.5rem;
-  
+
   /* Sidebar */
   --sidebar: oklch(0.22 0.06 140);
   --sidebar-foreground: oklch(0.97 0.01 140);
@@ -61,7 +149,7 @@
   --sidebar-accent-foreground: oklch(0.97 0.01 140);
   --sidebar-border: oklch(0.40 0.06 140);
   --sidebar-ring: oklch(0.88 0.18 95);
-  
+
   /* Custom: Footer/CTA gradient */
   --cta-gradient-start: oklch(0.32 0.16 140);
   --cta-gradient-mid: oklch(0.88 0.18 95);
@@ -72,39 +160,39 @@
   /* Scholarly Open Brand Dark Palette: Deep Forest + Brand Green + Gold */
   --background: #111412;
   --foreground: #f1f5f9;
-  
+
   --card: #161b17;
   --card-foreground: #f1f5f9;
   --popover: #161b17;
   --popover-foreground: #f1f5f9;
-  
+
   --primary: oklch(0.38 0.16 140);
   --primary-mid: oklch(0.28 0.14 140);
   --primary-dark: oklch(0.18 0.18 140);
   --primary-foreground: #ffffff;
-  
+
   --secondary: #1a221c;
   --secondary-foreground: #f1f5f9;
-  
+
   --accent: #f59e0b;
   --accent-foreground: #121316;
-  
+
   --muted: #161b17;
   --muted-foreground: #94a3b8;
-  
+
   --destructive: #ef4444;
   --destructive-foreground: #ffffff;
-  
+
   --border: #232d25;
   --input: #1a221c;
   --ring: oklch(0.38 0.16 140);
-  
+
   --chart-1: oklch(0.45 0.16 140);
   --chart-2: #f59e0b;
   --chart-3: #10b981;
   --chart-4: #8b5cf6;
   --chart-5: #06b6d4;
-  
+
   --sidebar: #131714;
   --sidebar-foreground: #f1f5f9;
   --sidebar-primary: oklch(0.38 0.16 140);
@@ -113,7 +201,7 @@
   --sidebar-accent-foreground: #f1f5f9;
   --sidebar-border: #232d25;
   --sidebar-ring: oklch(0.38 0.16 140);
-  
+
   --cta-gradient-start: #0e1711;
   --cta-gradient-mid: #16241b;
   --cta-gradient-end: #0e1711;
@@ -173,33 +261,46 @@
   * {
     @apply border-border outline-ring/50;
   }
+
   body {
     font-family: var(--font-sans);
     @apply bg-background text-foreground;
   }
+
   h1 {
     font-family: var(--font-jakarta), var(--font-inter), system-ui, sans-serif !important;
-    font-size: 1.875rem; /* text-3xl / 30px */
+    font-size: 1.875rem;
+    /* text-3xl / 30px */
     line-height: 2.25rem;
-    font-weight: 700; /* font-bold / bold */
-    letter-spacing: -0.025em; /* tracking-tight */
+    font-weight: 700;
+    /* font-bold / bold */
+    letter-spacing: -0.025em;
+    /* tracking-tight */
   }
+
   @media (min-width: 640px) {
     h1 {
-      font-size: 2.25rem; /* text-4xl / 36px */
+      font-size: 2.25rem;
+      /* text-4xl / 36px */
       line-height: 2.5rem;
     }
   }
+
   h2 {
     font-family: var(--font-jakarta), var(--font-inter), system-ui, sans-serif !important;
-    font-size: 1.5rem; /* text-2xl / 24px */
+    font-size: 1.5rem;
+    /* text-2xl / 24px */
     line-height: 2rem;
-    font-weight: 700; /* font-bold / bold */
-    letter-spacing: -0.025em; /* tracking-tight */
+    font-weight: 700;
+    /* font-bold / bold */
+    letter-spacing: -0.025em;
+    /* tracking-tight */
   }
+
   @media (min-width: 640px) {
     h2 {
-      font-size: 1.875rem; /* text-3xl / 30px */
+      font-size: 1.875rem;
+      /* text-3xl / 30px */
       line-height: 2.25rem;
     }
   }
@@ -207,12 +308,10 @@
 
 /* Scholarly Open gradient for footer and CTA sections */
 .brand-gradient {
-  background: linear-gradient(
-    135deg,
-    var(--cta-gradient-start) 0%,
-    var(--cta-gradient-mid) 50%,
-    var(--cta-gradient-end) 100%
-  );
+  background: linear-gradient(135deg,
+      var(--cta-gradient-start) 0%,
+      var(--cta-gradient-mid) 50%,
+      var(--cta-gradient-end) 100%);
 }
 
 @layer utilities {
@@ -285,7 +384,3 @@ netlify-badge {
   opacity: 0 !important;
   pointer-events: none !important;
 }
-
-
-
-
