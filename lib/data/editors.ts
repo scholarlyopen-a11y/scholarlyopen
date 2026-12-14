@@ -1296,13 +1296,13 @@ With over two decades of clinical and research experience, Dr. Gong has establis
         type: "career"
       },
       {
-        year: "2005-2007",
+        year: "2005-2008",
         title: "Research Associate in Molecular Pharmacology",
         description: "St. Jude Children's Research Hospital, Memphis, TN, USA. Investigated anticancer agent mechanisms targeting topoisomerases.",
         type: "career"
       },
       {
-        year: "2007-2016",
+        year: "2008-2010",
         title: "Research Associate in Genetics & Neurobiology",
         description: "University of Tennessee Health Science Center (UTHSC), Memphis, TN, USA. Created BXD mouse brain RNA-seq dataset for UCSC Genome Browser.",
         type: "career"
