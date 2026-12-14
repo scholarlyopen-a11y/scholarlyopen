@@ -485,6 +485,22 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                       )}
                     </CardContent>
                   </Card>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-3">
+                    <div>
+                      <div className="text-sm font-bold text-foreground">
+                        {isUnderReview ? "Preprint in" : "Published in"} {journalName}
+                      </div>
+                      <div className="mt-0.5 text-[11px] text-muted-foreground">
+                        A peer-reviewed open access journal published by Scholarly Open.
+                      </div>
+                    </div>
+                    <Button variant="outline" size="sm" asChild>
+                      <Link href={`/journals/${journalSlug}`}>
+                        Visit Journal
+                      </Link>
+                    </Button>
+                  </div>
                 </div>
 
                 {/* Sidebar (Right Column) */}
@@ -608,58 +624,34 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                     </Card>
                   )}
 
-                  <div className="grid grid-cols-2 gap-3">
-                    {/* Journal Info Card */}
-                    <Card className="border-border">
-                      <CardHeader className="px-4 pb-2">
-                        <CardTitle className="text-sm font-bold">{isUnderReview ? "Preprint in" : "Published in"}</CardTitle>
-                        <CardDescription className="text-xs">{journalName}</CardDescription>
-                      </CardHeader>
-                      <CardContent className="px-4 text-xs">
-                        <p className="text-[11px] text-muted-foreground">
-                          A peer-reviewed open access journal published by Scholarly Open.
-                        </p>
-                        <Button variant="outline" size="sm" className="mt-3 w-full text-[11px]" asChild>
-                          <Link href={`/journals/${journalSlug}`}>
-                            Visit Journal
-                          </Link>
-                        </Button>
-                      </CardContent>
-                    </Card>
-
-                    {/* Article Rights */}
-                    <Card className="border-border">
-                      <CardHeader className="px-4 pb-2">
-                        <CardTitle className="text-sm font-bold">Licensing &amp; Rights</CardTitle>
-                      </CardHeader>
-                      <CardContent className="px-4 text-[11px] text-muted-foreground">
-                        <div className="flex items-start gap-2">
-                          <a
-                            href="https://creativecommons.org/licenses/by/4.0/"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex shrink-0"
-                            aria-label="Creative Commons Attribution 4.0 International"
-                          >
-                            <img
-                              src="https://licensebuttons.net/l/by/4.0/88x31.png"
-                              alt="Creative Commons Attribution 4.0 International"
-                              className="h-[23px] w-[64px]"
-                            />
-                          </a>
-                          <span>CC BY 4.0. Copyright retained by the authors.</span>
-                        </div>
-                        <Link href="/open-access" className="mt-2 inline-block text-[11px] font-medium text-primary hover:underline">
-                          Open Access Policy
-                        </Link>
-                      </CardContent>
-                    </Card>
-                  </div>
               </div>
             </div>
           </>
         </div>
       </main>
+
+      <div className="border-t border-border">
+        <div className="container mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-2 px-4 py-4 text-[11px] text-muted-foreground">
+          <a
+            href="https://creativecommons.org/licenses/by/4.0/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex shrink-0"
+            aria-label="Creative Commons Attribution 4.0 International"
+          >
+            <img
+              src="https://licensebuttons.net/l/by/4.0/88x31.png"
+              alt="Creative Commons Attribution 4.0 International"
+              className="h-[23px] w-[64px]"
+            />
+          </a>
+          <span>CC BY 4.0. Copyright retained by the authors.</span>
+          <span aria-hidden="true">·</span>
+          <Link href="/open-access" className="font-medium text-primary hover:underline">
+            Open Access Policy
+          </Link>
+        </div>
+      </div>
 
       <Footer />
     </div>
