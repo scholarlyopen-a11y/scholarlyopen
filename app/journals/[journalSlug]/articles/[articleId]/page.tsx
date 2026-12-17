@@ -188,6 +188,9 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
       timeZone: "UTC",
     }).format(new Date(`${date}T00:00:00Z`))
   const revisedDateLabel = article.revisedDate ? formatArticleDate(article.revisedDate) : null
+  const submissionDateLabel = article.submissionDate
+    ? formatArticleDate(article.submissionDate)
+    : formatArticleDate(article.publishedDate)
   const hasPdfFile = Boolean(article.pdfUrl?.split("?")[0].toLowerCase().endsWith(".pdf"))
   const firstAuthorAffiliations = article.authorAffiliationNumbers?.[0]?.join(",")
   const secondAuthorAffiliations = article.authorAffiliationNumbers?.[1]?.join(",")
@@ -301,17 +304,28 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                 <div className="lg:col-span-2 space-y-8">
                   {/* Header Card */}
                   <div className="space-y-4">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 text-xs font-semibold px-3 py-1">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[11px] leading-5">
+                      <span className="font-semibold uppercase tracking-wider text-foreground">
                         {articleTypeLabels[article.articleType] || "Research Article"}
-                      </Badge>
+                      </span>
                       {isUnderReview && (
-                        <Badge variant="outline" className="border-blue-500/30 bg-blue-500/10 text-blue-800 dark:text-blue-200 text-xs font-semibold">
-                          Preprint · {article.reviewStatusText || `Under peer review · Round ${article.reviewRound || 1}`}
-                        </Badge>
+                        <>
+                          <span aria-hidden="true" className="text-border">•</span>
+                          <span className="inline-flex items-center gap-1.5 font-medium text-blue-700 dark:text-blue-300">
+                            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-blue-500" />
+                            Preprint · {article.reviewStatusText || `Under Peer Review · Round ${article.reviewRound || 1}`}
+                          </span>
+                          <span aria-hidden="true" className="text-border">•</span>
+                          <span className="text-muted-foreground">
+                            Track: {article.trackId || article.id}
+                          </span>
+                        </>
                       )}
                       {isUnderReview && revisedDateLabel && (
-                        <span className="text-xs text-muted-foreground">Revised {revisedDateLabel}</span>
+                        <>
+                          <span aria-hidden="true" className="text-border">•</span>
+                          <span className="text-muted-foreground">Revised {revisedDateLabel}</span>
+                        </>
                       )}
                       {isSample && (
                         <Badge variant="outline" className="bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30 text-xs font-semibold">
@@ -567,11 +581,11 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                         </div>
                         <div className="academic-roadmap-grid">
                           {[
-                            { title: "Submission", date: "Received · 14 Aug 2026", complete: true },
+                            { title: "Submission", date: `Submitted · ${submissionDateLabel}`, complete: true },
                             { title: "Editorial triage", date: "Completed · 15 Aug 2026", complete: true },
                             { title: "Round 1 review", date: "Completed · 10 Oct 2026", complete: true },
                             { title: "Round 1 revision", date: "Submitted · 20 Oct 2026", complete: true },
-                            { title: "Round 2 revision", date: "Submitted · 7 Dec 2026", complete: true },
+                            { title: "Round 2 revision", date: `Revised · ${revisedDateLabel || submissionDateLabel}`, complete: true },
                             { title: "Round 2 review", date: "In progress", complete: false, active: true },
                             { title: "Final decision", date: "Pending", complete: false }
                           ].map((step, index) => (
