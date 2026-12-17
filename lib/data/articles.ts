@@ -6,8 +6,11 @@ export interface Article {
   keywords: string[]
   doi: string
   publishedDate: string
+  revisedDate?: string
   articleType: "research" | "review" | "methodology" | "editorial" | "perspective"
   journalSlug: string
+  affiliations?: string[]
+  authorAffiliationNumbers?: number[][]
   section?: string
   pdfUrl?: string
   isUnpublishedProof?: boolean
@@ -36,12 +39,12 @@ export function isSampleArticle(article: { doi?: string; id?: string }): boolean
 export const articles: Article[] = [
   {
     id: "SOMED-26-RW01",
-    title: "Prevent Earlier, Recognize Sooner, Treat Faster: An Evidence-Based Healthcare Operations Approach to Acute Aortic Dissection",
+    title: "Can We Prevent Earlier, Recognize Sooner, Treat Faster in Acute Aortic Dissection? A Proposed Evidence-Based Medicine–Integrated Rapid Response Framework (EBM-IRRF)",
     authors: [
-      "Sam Lee, M.D., Ph.D.",
+      "Sam Lee, Ph.D.",
       "Frankie Lee, Ph.D."
     ],
-    abstract: "Acute aortic dissection is a life-threatening emergency requiring early recognition, rapid diagnosis, timely definitive intervention, and coordinated healthcare delivery. This perspective proposes an Evidence-Based Medicine-Integrated Rapid Response Framework (EBM-IRRF) as an operational implementation overlay for established clinical guidelines, regional aortic care networks, and existing emergency pathways. The framework integrates risk-based prevention and surveillance, early recognition, coordinated referral and interhospital transfer, multidisciplinary emergency readiness, appropriate evidence support, clinically supervised digital assistance, and accountable organizational leadership. EBM-IRRF is a conceptual, unvalidated operational framework rather than a clinical decision-making substitute, and it explicitly requires emergency care to proceed without delay.",
+    abstract: "Background: Population-based studies of acute aortic dissection (AAD) reported mortality before hospital treatment of 23.3% in Sweden and 32.8% in rural Japan, while a UK national audit identified diagnostic, transfer-related, or receiving-center delays in 47.3% of patients undergoing surgery for acute type A aortic dissection (ATAAD).¹⁻³ ATAAD generally requires immediate, complex, high-risk cardiovascular surgery involving cardiopulmonary bypass, with treatment delays potentially eliminating the opportunity for life-saving intervention.⁴˒⁵\n\nObjective: To stimulate scientific discussion on opportunities to Prevent Earlier, Recognize Sooner, Treat Faster through an integrated approach to the AAD healthcare ecosystem.\n\nMethods: This Perspective draws upon targeted narrative evidence examination and professional expertise, informed by evidence-based medicine (EBM), Donabedian’s structure–process–outcome model, and the updated Consolidated Framework for Implementation Research (CFIR 2.0).⁶˒⁷\n\nFramework: EBM-IRRF is a patient-centered, systems-oriented conceptual framework linking three established clinical priorities with five proposed cross-cutting components: continuous EBM support, responsible artificial intelligence (AI) applications, organizational leadership and quality improvement, medical innovation adoption, and patient and family engagement. Together, these eight components address interconnected challenges across the AAD healthcare ecosystem.\n\nConclusion: EBM-IRRF provides a conceptual basis for integrating established clinical practices with operational accountability and continuous quality improvement. Future studies should determine whether this integration improves surveillance adherence, diagnostic accuracy, treatment timeliness, and clinical outcomes compared with existing care pathways.",
     keywords: [
       "Acute aortic dissection",
       "Evidence-based medicine",
@@ -52,9 +55,15 @@ export const articles: Article[] = [
     ],
     doi: "Pending Editorial Decision (Track: SOMED-26-RW01)",
     publishedDate: "2026-12-07",
-    submissionDate: "2026-09-27",
+    revisedDate: "2026-12-07",
+    submissionDate: "2026-08-14",
     articleType: "perspective",
     journalSlug: "medicine",
+    affiliations: [
+      "Applied Clinical EBM Institute (ACEI), Honolulu, Hawaii, USA",
+      "College of Doctoral Studies, Grand Canyon University, Phoenix, Arizona, USA"
+    ],
+    authorAffiliationNumbers: [[1, 2], [2]],
     section: "Cardiovascular Medicine & Emergency Care",
     pdfUrl: "https://lfnwqbzcwticwdjowsmv.supabase.co/storage/v1/object/public/manuscripts/SOMED-26-RW01/revision_1796085935910_SOMED-26-RW01_Round_2_Revised_Manuscript_TRACKED.docx",
     lifecycleStatus: "under_review",

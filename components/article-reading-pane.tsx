@@ -51,7 +51,9 @@ export function ArticleReadingPane({ src, html, children, title, heading }: Arti
           </Button>
         </div>
       </div>
-      <div className="h-[680px] overflow-auto rounded-xl border border-border bg-slate-100 p-2 sm:p-4 dark:bg-slate-950">
+      <div className={html
+        ? "overflow-visible"
+        : "h-[min(80vh,900px)] min-h-[480px] overflow-auto rounded-xl border border-border bg-slate-100 p-2 sm:p-4 dark:bg-slate-950"}>
         {src ? (
           <iframe
             title={title}
@@ -62,7 +64,7 @@ export function ArticleReadingPane({ src, html, children, title, heading }: Arti
           />
         ) : html ? (
           <div
-            className="article-reading-document origin-top-left min-h-full rounded-sm bg-white p-6 shadow-sm sm:p-10"
+            className="article-reading-document origin-top-left rounded-xl border border-border bg-white p-6 shadow-sm sm:p-10"
             style={{ width: "100%", zoom: zoom / 100 }}
             dangerouslySetInnerHTML={{ __html: html }}
           />

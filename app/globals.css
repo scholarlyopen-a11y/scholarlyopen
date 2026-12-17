@@ -28,9 +28,74 @@
   opacity: 0.75;
 }
 
+.article-reading-document {
+  font-size: 0.875rem;
+  line-height: 1.65;
+  color: #172033;
+}
+
+.article-reading-document .manuscript-toc {
+  margin: 0 0 1.75rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--muted);
+  font-size: 0.875rem;
+}
+
+.article-reading-document .manuscript-toc summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.article-reading-document .manuscript-toc ol {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.article-reading-document .manuscript-toc li {
+  margin: 0.3rem 0;
+}
+
+.article-reading-document .manuscript-toc li[data-level="2"] {
+  padding-left: 0.875rem;
+}
+
+.article-reading-document .manuscript-toc li[data-level="3"],
+.article-reading-document .manuscript-toc li[data-level="4"] {
+  padding-left: 1.75rem;
+}
+
+.article-reading-document .manuscript-toc a,
+.article-reading-document .article-citation {
+  color: #075985;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.article-reading-document .article-citation {
+  font-weight: 600;
+}
+
+.article-reading-document h1[id],
+.article-reading-document h2[id],
+.article-reading-document h3[id],
+.article-reading-document h4[id],
+.article-reading-document li[id] {
+  scroll-margin-top: 1rem;
+}
+
 .article-reading-document p {
   margin: 0 0 0.75rem;
-  line-height: 1.65;
+  line-height: inherit;
+}
+
+.article-reading-document > p:first-child {
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
 }
 
 .article-reading-document h1,
@@ -42,11 +107,45 @@
   font-weight: 700;
 }
 
+.article-reading-document h1 {
+  font-size: 1.25rem;
+}
+
+.article-reading-document h2 {
+  font-size: 1.125rem;
+}
+
+.article-reading-document h3 {
+  font-size: 1rem;
+}
+
+.article-reading-document h4 {
+  font-size: 0.9375rem;
+}
+
+.article-reading-document ol {
+  margin: 0 0 0.75rem;
+  padding-left: 1.5rem;
+  list-style-type: decimal;
+}
+
+.article-reading-document ol > li {
+  padding-left: 0.25rem;
+}
+
+.article-reading-document sup {
+  position: relative;
+  top: -0.5em;
+  vertical-align: baseline;
+  font-size: 0.75em;
+  line-height: 0;
+}
+
 .article-reading-document table {
   width: 100%;
   border-collapse: collapse;
   margin: 1rem 0;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
 }
 
 .article-reading-document th,
@@ -54,6 +153,12 @@
   border: 1px solid var(--border);
   padding: 0.5rem;
   vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.article-reading-document th p,
+.article-reading-document td p {
+  margin: 0;
 }
 
 .article-reading-document th {

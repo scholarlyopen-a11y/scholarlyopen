@@ -9,6 +9,7 @@ interface ArticleMetricsStripProps {
   accessLabel?: string
   referenceCount?: number
   license?: string
+  showPdfDownloads?: boolean
 }
 
 type InternalMetrics = {
@@ -61,6 +62,7 @@ export function ArticleMetricsStrip({
   accessLabel,
   referenceCount,
   license,
+  showPdfDownloads = true,
 }: ArticleMetricsStripProps) {
   const [internal, setInternal] = useState<InternalMetrics>({ abstractViews: 0, pdfDownloads: 0 })
   const [citations, setCitations] = useState<CitationMetrics>({
@@ -154,6 +156,7 @@ export function ArticleMetricsStrip({
   }, [normalizedDoi])
 
   useEffect(() => {
+    if (!showPdfDownloads) return
     const trackPdfDownload = (event: MouseEvent) => {
       const target = event.target as HTMLElement
       const link = target.closest<HTMLAnchorElement>("a")
@@ -168,7 +171,7 @@ export function ArticleMetricsStrip({
     }
     document.addEventListener("click", trackPdfDownload)
     return () => document.removeEventListener("click", trackPdfDownload)
-  }, [trackId])
+  }, [showPdfDownloads, trackId])
 
   const metric = (label: string, value: string, spark?: number[]) => (
     <div className="flex items-center gap-2 border-b border-border px-3 py-2.5">
@@ -190,7 +193,7 @@ export function ArticleMetricsStrip({
       </div>
       <div className="grid grid-cols-2">
         {metric("Abstract Views", compactNumber(internal.abstractViews))}
-        {metric("PDF Downloads", compactNumber(internal.pdfDownloads))}
+        {showPdfDownloads && metric("PDF Downloads", compactNumber(internal.pdfDownloads))}
         {reviewRound !== undefined && metric("Review Round", String(reviewRound))}
         {accessLabel && metric("Access Status", accessLabel)}
         {referenceCount !== undefined && metric("References", String(referenceCount))}

@@ -16,6 +16,7 @@ import { slugify } from "@/lib/utils"
 import mammoth from "mammoth"
 import { ManuscriptTriageScorecard } from "@/components/manuscript-triage-scorecard"
 import { ArticleMetricsStrip } from "@/components/article-metrics-strip"
+import { prepareManuscriptHtml } from "@/lib/manuscript-html"
 
 function OrcidMark() {
   return (
@@ -158,7 +159,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
         const converted = await mammoth.convertToHtml({
           buffer: Buffer.from(await response.arrayBuffer()),
         })
-        revisedHtml = converted.value
+        revisedHtml = prepareManuscriptHtml(converted.value)
       }
     } catch {
       revisedHtml = null
@@ -179,6 +180,17 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
     .join(" ")
     .replace("And", "&")
+  const formatArticleDate = (date: string) =>
+    new Intl.DateTimeFormat("en", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    }).format(new Date(`${date}T00:00:00Z`))
+  const revisedDateLabel = article.revisedDate ? formatArticleDate(article.revisedDate) : null
+  const hasPdfFile = Boolean(article.pdfUrl?.split("?")[0].toLowerCase().endsWith(".pdf"))
+  const firstAuthorAffiliations = article.authorAffiliationNumbers?.[0]?.join(",")
+  const secondAuthorAffiliations = article.authorAffiliationNumbers?.[1]?.join(",")
 
   const citationString = isUnderReview
     ? `${article.authors.join(", ")} (${article.publishedDate.split("-")[0]}). ${article.title}. [Preprint, under peer review, Round ${article.reviewRound || 1}] Scholarly Open: ${journalName}. Track: ${article.trackId || article.id}.`
@@ -293,6 +305,14 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                       <Badge variant="outline" className="bg-primary/5 text-primary border-primary/20 text-xs font-semibold px-3 py-1">
                         {articleTypeLabels[article.articleType] || "Research Article"}
                       </Badge>
+                      {isUnderReview && (
+                        <Badge variant="outline" className="border-blue-500/30 bg-blue-500/10 text-blue-800 dark:text-blue-200 text-xs font-semibold">
+                          Preprint · {article.reviewStatusText || `Under peer review · Round ${article.reviewRound || 1}`}
+                        </Badge>
+                      )}
+                      {isUnderReview && revisedDateLabel && (
+                        <span className="text-xs text-muted-foreground">Revised {revisedDateLabel}</span>
+                      )}
                       {isSample && (
                         <Badge variant="outline" className="bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30 text-xs font-semibold">
                           Layout Preview
@@ -318,7 +338,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                             {isUnderReview && article.id === "SOMED-26-RW01" ? (
                               <>
                                 <span>
-                                  Sam Lee, M.D., Ph.D.<sup className="ml-1 inline-flex items-baseline gap-1 align-super">
+                                  Sam Lee, Ph.D.<sup className="ml-0.5 align-super text-[9px] leading-none" aria-label="Corresponding author and affiliations">{`${firstAuthorAffiliations ? `${firstAuthorAffiliations},` : ""}*`}</sup><sup className="ml-1 inline-flex items-baseline gap-1 align-super">
                                   <a
                                     href="https://orcid.org/0009-0009-6801-4031"
                                     target="_blank"
@@ -340,7 +360,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                                 </span>
                                 <span aria-hidden="true" className="text-slate-500 dark:text-slate-400">•</span>
                                 <span>
-                                  Frankie Lee, Ph.D.<sup className="ml-1 inline-flex align-super">
+                                  Frankie Lee, Ph.D.{secondAuthorAffiliations && <sup className="ml-0.5 align-super text-[9px] leading-none" aria-label={`Affiliation${secondAuthorAffiliations.includes(",") ? "s" : ""} ${secondAuthorAffiliations}`}>{secondAuthorAffiliations}</sup>}<sup className="ml-1 inline-flex align-super">
                                     <a
                                       href="https://orcid.org/0009-0003-3787-3908"
                                       target="_blank"
@@ -360,6 +380,16 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                         </>
                       )}
                     </div>
+                    {article.affiliations && (
+                      <div className="space-y-1 text-xs leading-relaxed text-muted-foreground">
+                        {article.affiliations.map((affiliation, index) => (
+                          <p key={affiliation}>
+                            <sup className="mr-1">{index + 1}</sup>
+                            {affiliation}
+                          </p>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   {/* DOI and Quick links */}
@@ -428,21 +458,21 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                       Abstract
                     </h2>
                     <div className="max-w-none text-[15px] leading-7 text-muted-foreground bg-card py-1">
-                      <p>{article.abstract}</p>
+                      <p className="whitespace-pre-line">{article.abstract}</p>
                     </div>
                   </div>
 
                   {article.id === "SOMED-26-RW01" && revisedHtml ? (
                     <ArticleReadingPane
                       html={revisedHtml}
-                      title="Revised manuscript clean reading copy"
-                      heading="Revised Article"
+                      title="Full text of revised article"
+                      heading="Full text: revised article"
                     />
                   ) : readerSource && (
                     <ArticleReadingPane
                       src={readerSource}
                       title={isUnderReview ? `Revised Round ${article.reviewRound || 1} manuscript reading pane` : "Article reading pane"}
-                      heading={isUnderReview ? "Revised Article" : "Article"}
+                      heading={isUnderReview ? "Full text: revised article" : "Article"}
                     />
                   )}
 
@@ -510,8 +540,9 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                     doi={article.doi}
                     reviewRound={isUnderReview ? article.reviewRound : undefined}
                     accessLabel={isUnderReview ? "Open" : "CC BY"}
-                    referenceCount={40}
+                    referenceCount={30}
                     license="CC BY"
+                    showPdfDownloads={hasPdfFile}
                   />
                   {isUnderReview && (
                     <Card className="border-border">
@@ -520,7 +551,7 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                           Peer-Review Roadmap
                         </CardTitle>
                         <CardDescription className="text-xs">
-                          Preprint posted {article.publishedDate} · CC BY 4.0
+                          Preprint posted {formatArticleDate(article.publishedDate)} · CC BY 4.0
                         </CardDescription>
                       </CardHeader>
                       <CardContent className="space-y-4">
@@ -539,8 +570,9 @@ export default async function ArticleDetailPage({ params }: ArticlePageProps) {
                             { title: "Submission", date: "Received · 14 Aug 2026", complete: true },
                             { title: "Editorial triage", date: "Completed · 15 Aug 2026", complete: true },
                             { title: "Round 1 review", date: "Completed · 10 Oct 2026", complete: true },
-                            { title: "Revision submitted", date: "Submitted · 20 Oct 2026", complete: true },
-                            { title: "Round 2 review", date: "In progress · 7 Dec 2026", complete: false, active: true },
+                            { title: "Round 1 revision", date: "Submitted · 20 Oct 2026", complete: true },
+                            { title: "Round 2 revision", date: "Submitted · 7 Dec 2026", complete: true },
+                            { title: "Round 2 review", date: "In progress", complete: false, active: true },
                             { title: "Final decision", date: "Pending", complete: false }
                           ].map((step, index) => (
                             <div key={step.title} className="relative flex items-start gap-3 text-left">
