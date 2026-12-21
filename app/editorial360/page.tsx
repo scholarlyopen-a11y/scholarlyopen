@@ -4193,14 +4193,14 @@ Specific comments to the Author(s):
   const [jmIntegrityAlerts, setJmIntegrityAlerts] = useState(true)
 
   // Handling Editor / Editor-in-Chief profile states
-  const [editorName, setEditorName] = useState("Prof. Aris Thorne")
-  const [editorRank, setEditorRank] = useState("Professor & Editor-in-Chief")
-  const [editorInstitution, setEditorInstitution] = useState("Charité – Universitätsmedizin Berlin")
-  const [editorCountry, setEditorCountry] = useState("Germany")
-  const [editorJournal, setEditorJournal] = useState("Scholarly Open: Medicine & Applied Sciences")
-  const [editorEmail, setEditorEmail] = useState("a.thorne@scholarlyopen.org")
+  const [editorName, setEditorName] = useState("")
+  const [editorRank, setEditorRank] = useState("")
+  const [editorInstitution, setEditorInstitution] = useState("")
+  const [editorCountry, setEditorCountry] = useState("")
+  const [editorJournal, setEditorJournal] = useState("")
+  const [editorEmail, setEditorEmail] = useState("")
   const [editorPhotoUrl, setEditorPhotoUrl] = useState("")
-  const [editorOrcid, setEditorOrcid] = useState("0000-0002-9842-1102")
+  const [editorOrcid, setEditorOrcid] = useState("")
 
   // Dynamically scoped manuscripts for currently logged-in editor
   const editorScopedManuscripts = useMemo(() => {
@@ -4954,6 +4954,32 @@ Specific comments to the Author(s):
           setEditorOrcid(currentEditorOrcid)
           setEditorPhotoUrl(currentEditorPhotoUrl)
           setEditorEmail(cleanEmail)
+        } else if (
+          (() => {
+            const obList = Array.isArray((onboardingData as any)?.onboardedEditors) ? (onboardingData as any).onboardedEditors : []
+            const obMatch = obList.find((e: any) => e?.email?.toLowerCase() === cleanEmail.toLowerCase())
+            const stMatch = staticEditors.find((e: any) => e?.email?.toLowerCase() === cleanEmail.toLowerCase() || (obMatch?.slug && e?.slug === obMatch.slug))
+            const match = obMatch || stMatch
+            if (!match) return false
+            currentEditorName = match.name || matchedCloudUser?.name || currentEditorName
+            currentEditorRank = match.role || stMatch?.role || (matchedCloudUser as any)?.staffRole || "Editorial Board Member & Handling Editor"
+            currentEditorJournal = match.journal || (stMatch?.journalSlug ? `Scholarly Open: ${stMatch.journalSlug.replace(/-/g, " ").replace(/\b\w/g, (l: string) => l.toUpperCase())}` : "Scholarly Open")
+            currentEditorInstitution = (match.affiliation || stMatch?.affiliation || matchedCloudUser?.affiliation || "Academic Institution").replace(/\n/g, ", ")
+            currentEditorCountry = match.country || matchedCloudUser?.country || "International"
+            currentEditorOrcid = match.orcid || stMatch?.orcid || (matchedCloudUser as any)?.orcid || ""
+            currentEditorPhotoUrl = match.photoUrl || stMatch?.imageUrl || (matchedCloudUser as any)?.photoUrl || ""
+            setEditorName(currentEditorName)
+            setEditorRank(currentEditorRank)
+            setEditorJournal(currentEditorJournal)
+            setEditorInstitution(currentEditorInstitution)
+            setEditorCountry(currentEditorCountry)
+            setEditorOrcid(currentEditorOrcid)
+            if (currentEditorPhotoUrl) setEditorPhotoUrl(currentEditorPhotoUrl)
+            setEditorEmail(cleanEmail)
+            return true
+          })()
+        ) {
+          // Resolved from onboardedEditors / staticEditors
         } else if (matchedCloudUser && matchedCloudUser.email.toLowerCase() === cleanEmail.toLowerCase()) {
           currentEditorName = matchedCloudUser.name
           currentEditorRank = (matchedCloudUser as any).staffRole || "Editorial Board Member & Handling Editor"
