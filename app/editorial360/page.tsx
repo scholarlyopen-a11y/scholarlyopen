@@ -7,6 +7,23 @@ import { useTheme } from "next-themes"
 import { useLanguage } from "@/lib/language-context"
 import onboardingData from "@/lib/data/editorial-board-onboarding.json"
 import { editors as staticEditors } from "@/lib/data/editors"
+import { APC_MODEL_SUMMARY, JOURNAL_APC_CATALOG } from "@/lib/data/apc-pricing"
+
+function getLaunchApcLabel(journal?: string): string {
+  if (journal) {
+    const normalized = journal.toLowerCase()
+    const match = JOURNAL_APC_CATALOG.find(
+      (j) =>
+        normalized.includes(j.shortName.toLowerCase()) ||
+        normalized.includes(j.slug.toLowerCase()) ||
+        j.name.toLowerCase() === normalized
+    )
+    if (match) {
+      return `€${match.launchApcEur} EUR (50% Launch APC)`
+    }
+  }
+  return `${APC_MODEL_SUMMARY.launchRange} (50% Launch APC)`
+}
 import { 
   ShieldCheck, 
   Mail, 
@@ -14762,8 +14779,8 @@ Specific comments to the Author(s):
                         </div>
                         <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed mt-0.5">
                           {language === "de"
-                            ? "Scholarly Open arbeitet im Gold-Open-Access-Modell (CC BY 4.0). Die reguläre APC (€980–€1.480 EUR; mit 50% Launch-Rabatt €490–€740 EUR) wird erst nach endgültiger Annahme fällig (keine Einreichungsgebühr). Länder-, Härtefall- oder 25%-Beirats-/Gutachter-Erlasse werden direkt abgezogen."
-                            : "Scholarly Open operates on a sustainable Gold Open Access model (CC BY 4.0). Standard APCs of €980–€1,480 EUR (50% Inaugural Launch: €490–€740 EUR) apply only upon final acceptance (never any submission fee). Institutional, LMIC, hardship, or 25% Editor/Reviewer waivers are deducted prior to invoicing."}
+                            ? "Scholarly Open arbeitet im Gold-Open-Access-Modell (CC BY 4.0). Die 50% Launch-APC (€490–€740 EUR) wird erst nach endgültiger Annahme fällig (keine Einreichungsgebühr). Länder-, Härtefall- oder 25%-Beirats-/Gutachter-Erlasse werden direkt abgezogen."
+                            : "Scholarly Open operates on a sustainable Gold Open Access model (CC BY 4.0). The 50% Inaugural Launch APC (€490–€740 EUR) applies only upon final acceptance (never any submission fee). Institutional, LMIC, hardship, or 25% Editor/Reviewer waivers are deducted prior to invoicing."}
                         </p>
                       </div>
                     </div>
@@ -18426,7 +18443,7 @@ Specific comments to the Author(s):
                             {(selectedManuscriptDetails.id === "SOCHEM-26-RW101" || selectedManuscriptDetails.authorEmail?.toLowerCase().includes("verpoort") || selectedManuscriptDetails.authorName?.toLowerCase().includes("verpoort")) ? (
                               <span className="text-emerald-600 dark:text-emerald-400 font-bold">100% Waived (€0 / Full Author Grant Applied)</span>
                             ) : (
-                              <span>50% Launch Discount Active</span>
+                              <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{getLaunchApcLabel(selectedManuscriptDetails.journal)}</span>
                             )}
                           </p>
                         </div>
