@@ -5,6 +5,8 @@ import { notFound } from "next/navigation"
 import Link from "next/link"
 import { useTheme } from "next-themes"
 import { useLanguage } from "@/lib/language-context"
+import onboardingData from "@/lib/data/editorial-board-onboarding.json"
+import { editors as staticEditors } from "@/lib/data/editors"
 import { 
   ShieldCheck, 
   Mail, 
@@ -5016,7 +5018,45 @@ Specific comments to the Author(s):
           setEditorOrcid(currentEditorOrcid)
           setEditorPhotoUrl(currentEditorPhotoUrl)
           setEditorEmail(cleanEmail)
-        } else if (editorName && editorName !== "Dr. Verified Researcher" && !editorName.includes("Verified")) {
+        } else if (
+          (() => {
+            const obList = Array.isArray((onboardingData as any)?.onboardedEditors) ? (onboardingData as any).onboardedEditors : []
+            const obMatch = obList.find((e: any) => e?.email?.toLowerCase() === cleanEmail.toLowerCase())
+            const stMatch = staticEditors.find((e: any) => e?.email?.toLowerCase() === cleanEmail.toLowerCase() || (obMatch?.slug && e?.slug === obMatch.slug))
+            const match = obMatch || stMatch
+            if (!match) return false
+            currentEditorName = match.name || currentEditorName
+            currentEditorRank = match.role || (stMatch?.role) || "Editorial Board Member & Handling Editor"
+            currentEditorJournal = match.journal || (stMatch?.journalSlug ? `Scholarly Open: ${stMatch.journalSlug.replace(/-/g, " ").replace(/\b\w/g, (l: string) => l.toUpperCase())}` : currentEditorJournal)
+            currentEditorInstitution = (match.affiliation || stMatch?.affiliation || "Academic Institution").replace(/\n/g, ", ")
+            currentEditorCountry = match.country || "International"
+            currentEditorOrcid = match.orcid || stMatch?.orcid || ""
+            currentEditorPhotoUrl = match.photoUrl || stMatch?.imageUrl || ""
+            setEditorName(currentEditorName)
+            setEditorRank(currentEditorRank)
+            setEditorJournal(currentEditorJournal)
+            setEditorInstitution(currentEditorInstitution)
+            setEditorCountry(currentEditorCountry)
+            setEditorOrcid(currentEditorOrcid)
+            if (currentEditorPhotoUrl) setEditorPhotoUrl(currentEditorPhotoUrl)
+            setEditorEmail(cleanEmail)
+            return true
+          })()
+        ) {
+          // Resolved from onboardedEditors / staticEditors
+        } else if (cleanEmail.toLowerCase() === "a.thorne@scholarlyopen.org" || cleanEmail.toLowerCase().includes("thorne")) {
+          currentEditorName = "Prof. Aris Thorne"
+          currentEditorRank = "Professor & Editor-in-Chief"
+          currentEditorJournal = "Scholarly Open: Medicine & Applied Sciences"
+          currentEditorInstitution = "Charité – Universitätsmedizin Berlin"
+          currentEditorCountry = "Germany"
+          setEditorName(currentEditorName)
+          setEditorRank(currentEditorRank)
+          setEditorJournal(currentEditorJournal)
+          setEditorInstitution(currentEditorInstitution)
+          setEditorCountry(currentEditorCountry)
+          setEditorEmail(cleanEmail)
+        } else if (editorName && editorName !== "Prof. Aris Thorne" && editorName !== "Dr. Verified Researcher" && !editorName.includes("Verified")) {
           // Keep existing or onboarded editor name
           currentEditorName = editorName
           setEditorEmail(cleanEmail)

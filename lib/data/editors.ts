@@ -1304,7 +1304,7 @@ With over two decades of clinical and research experience, Dr. Gong has establis
       {
         year: "2008-2010",
         title: "Research Associate in Genetics & Neurobiology",
-        description: "University of Tennessee Health Science Center (UTHSC), Memphis, TN, USA. Created BXD mouse brain RNA-seq dataset for UCSC Genome Browser.",
+        description: "University of Tennessee Health Science Center (UTHSC), Memphis, TN, USA. Performed whole-brain RNA sequencing of BXD mouse strains for a public dataset released through GeneNetwork (GN590) and the UCSC Genome Browser.",
         type: "career"
       },
       {
@@ -1314,7 +1314,7 @@ With over two decades of clinical and research experience, Dr. Gong has establis
         type: "career"
       },
       {
-        year: "2024-Present",
+        year: "2023-Present",
         title: "Doctor of Health Administration (DHA) Candidate",
         description: "College of Doctoral Studies, Grand Canyon University, Phoenix, AZ, USA.",
         type: "education"
@@ -1331,7 +1331,7 @@ With over two decades of clinical and research experience, Dr. Gong has establis
 In the U.S., he performed total RNA sequencing of brain tissue from BXD mouse strains and shared the dataset publicly through GeneNetwork (GN590) and the UCSC Genome Browser. His peer-reviewed publications address early cancer detection and telomerase-targeted cancer research; the identification of a novel gene, kynurenine aminotransferase III (KAT III), involved in brain-active tryptophan metabolism; and gene regulatory networks underlying behavioral differences in mice relevant to human neurological and psychiatric disorders.
 
 His current research examines how hospital management factors relate to quality of care, patient safety, and patient outcomes, complemented by EBM-informed integrative health coaching and patient advocacy. He is the Principal EBM Scientist of the Applied Clinical EBM Institute (ACEI) in Honolulu, Hawaii, and a Doctor of Health Administration candidate at Grand Canyon University in the U.S.`,
-    publicationsNote: "Due to a legal name change, publications appear under his former name ZhengSheng Li and are indexed as Li, Z. or Li, D. Both names refer to the same author.",
+    publicationsNote: "Due to a legal name change, publications appear under his former name Zhengsheng Li and are indexed as Li, Z. or Li, D. Both names refer to the same author.",
     personalPublications: [
       {
         title: "A transposon in COMT generates mRNA variants and causes widespread expression and behavioral differences among mice",
